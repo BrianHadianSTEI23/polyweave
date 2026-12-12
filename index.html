@@ -91,8 +91,8 @@
             <tr>
               <td><strong>H1</strong></td>
               <td><strong>Predictability&ndash;Abstraction Mismatch:</strong> Shared entropy patching can produce language-dependent segmentation misaligned with linguistic abstraction.</td>
-              <td>E1 BLT-1B: <code>73.75</code> ID vs. <code>28.42</code> EN patches (<code>1.56</code> vs. <code>3.78</code> B/patch). E2 bigram proxy: lang-cond. patching narrows B/patch gap (<code>0.623 &rarr; 0.247</code>) at parity <code>bpb</code> (<code>4.237</code> vs. <code>4.225</code>) and higher MRR (<code>0.657</code> vs. <code>0.398</code>).</td>
-              <td><span class="badge badge-warn">Supported preliminarily (proxy / Exp. A pending)</span></td>
+              <td>E1 BLT-1B: <code>73.75</code> ID vs. <code>28.42</code> EN patches (<code>1.56</code> vs. <code>3.78</code> B/patch). E2 bigram proxy: lang-cond. calibration shifts B/patch diff (<code>0.623 &rarr; 0.247</code>; observed max <code>8</code> B ID / <code>10</code> B EN) at ~similar <code>bpb</code> (<code>4.237</code> vs. <code>4.225</code>) and MRR (<code>0.657</code> vs. <code>0.398</code>), but per-language quantile thresholds normalize distributions by construction.</td>
+              <td><span class="badge badge-warn">Mechanism-level calibration effect only</span><br/><small>Language-conditioned patch calibration demonstrates a preliminary mechanism-level effect; the core predictability&ndash;abstraction mismatch hypothesis remains unvalidated pending structural and linguistic boundary evaluation.</small></td>
             </tr>
             <tr>
               <td><strong>H2</strong></td>

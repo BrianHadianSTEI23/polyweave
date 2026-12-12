@@ -5,9 +5,11 @@
 *Shared byte substrate. Context-specific linguistic meaning.*
 
 - **Canonical Repository:** https://github.com/BrianHadianSTEI23/polyweave
-- **Target GitHub Pages URL:** https://brianhadianstei23.github.io/polyweave/ *(requires enabling GitHub Actions as the Pages source; remote deployment not yet verified)*
+- **Live GitHub Pages URL:** https://brianhadianstei23.github.io/polyweave/ *(GitHub Actions Pages deployment workflow verified succeeding on `main`)*
 
-> **Project Status:** Research proposal, architectural specification (`LC-HBLT`), experimental protocol, IEEE LaTeX proposal paper, static GitHub Pages website, and CPU-compatible dataset validation infrastructure. **No model-level training runs or empirical experiments have yet been executed, and no hypotheses (`H1`–`H4`) are claimed to be confirmed.**
+> **Project Status:** Architectural specification (`LC-HBLT`), four-stage experimental protocol, validated CPU dataset infrastructure (53 automated unit tests), IEEE LaTeX manuscript (`paper/build/paper.pdf`), live GitHub Pages site, and **two bounded single-researcher empirical pilots (`E1` & `E2`)** on 24 Indonesian–English utterances (`human_reviewed_single`; 9 exact pairs across 5 propositions; `0/12` independently adjudicated pairs):
+> - **Completed:** **E1** (frozen official Meta `facebook/blt-1b` + `facebook/blt-entropy` inference on external Colab A100 followed by local CPU 6-fold LOSO proposition-level evaluation), **E2** (trainable `38,128`-parameter LC-HBLT CPU proof-of-concept and four-variant LOSO comparison), researcher-annotated pilot dataset & validation, and IEEE paper + GitHub Pages updates.
+> - **Still Pending:** Independent multi-annotator adjudication (`0/12` canonical pairs), full-scale LC-HBLT training, Experiment A (proper linguistic structural & patch-boundary stress testing), Experiment C (larger scale-matched controlled training), Experiment D (causal interchange validation), and general multilingual / statistical significance validation. **No hypothesis (`H1`–`H4`) is claimed to be conclusively confirmed.**
 
 ---
 
@@ -27,14 +29,14 @@ Neighboring architectures—**H-Net** (Hwang, Wang, & Gu, ICLR 2026; content- an
 
 > **Central Hypothesis:** Multilingual language models should not necessarily force all equivalent communicative content into a completely shared representation. They should share genuinely transferable information while retaining language- and context-conditioned information needed to represent pragmatic and sociolinguistic distinctions.
 
-| ID | Hypothesis (All Falsifiable & Untested) | Primary Experimental Test |
-| :--- | :--- | :--- |
-| **H1** | **Predictability–Abstraction Mismatch:** Entropy-based patching may fail to allocate computation proportionally to low-entropy grammatical structures or long-range dependencies. | Experiment A (scale/FLOPs controlled) |
-| **H2** | **Pragmatic Divergence:** Equivalent propositions require divergent pragmatic realizations across Indonesian and English contexts; fully shared representations risk negative transfer. | Experiments B & C |
-| **H3** | **Selective Representation Sharing:** Shared 256-byte primitives + language-conditioned local encoders/patchers + factorized higher latents preserve propositional transfer while retaining pragmatic fidelity. | Experiments C & D |
-| **H4** | **Hierarchical Predictive Advantage:** Multi-scale predictive objectives improve compositional and longer-range generalization over a flat language-conditioned BLT. | Experiments A & C (Ablation D) |
+| ID | Hypothesis (All Falsifiable) | Bounded Pilot Status (`E1` & `E2`, `n=24`) | Full-Scale Test |
+| :--- | :--- | :--- | :--- |
+| **H1** | **Predictability–Abstraction Mismatch:** Entropy-based patching may fail to allocate computation proportionally to low-entropy grammatical structures or long-range dependencies. | **Language-conditioned patch calibration demonstrates a preliminary mechanism-level effect; the core predictability–abstraction mismatch hypothesis remains unvalidated pending structural and linguistic boundary evaluation.** | Experiment A (pending) |
+| **H2** | **Pragmatic Divergence:** Equivalent propositions require divergent pragmatic realizations across Indonesian and English contexts; fully shared representations risk negative transfer. | **Not supported in E2 from-scratch** (`LC-HBLT` register `0.375` < `ByteFlat` `0.500` and below `0.458` shuffled ctrl); mixed/exploratory signal in frozen E1 (`C0` `0.417` vs `C2` `0.667`). | Experiments B & C (pending) |
+| **H3** | **Selective Representation Sharing:** Shared 256-byte primitives + language-conditioned local encoders/patchers + factorized higher latents preserve propositional transfer while retaining pragmatic fidelity. | **Preliminary retrieval advantage** (`LC-HBLT` MRR `0.657` vs `ByteFlat` `0.278`), **inconclusive overall** due to pragmatic/`bpb` trade-offs and unexecuted causal validation. | Experiments C & D (pending) |
+| **H4** | **Hierarchical Predictive Advantage:** Multi-scale predictive objectives improve compositional and longer-range generalization over a flat language-conditioned BLT. | **Not supported overall:** weak ablation gain over `LC-HBLT-NoHier` (held-out `bpb` `4.237` vs `4.308` in 5/6 folds; MRR `0.657` vs `0.578`), but outperformed by `ByteFlat` on `bpb` (`3.988`). | Experiments A & C (pending) |
 
-Full formal statements and falsification criteria: [docs/hypotheses.md](docs/hypotheses.md).
+Full formal statements, pilot evidence, and falsification criteria: [docs/hypotheses.md](docs/hypotheses.md) · [E1 Report](outputs/experiments/blt1b_pilot/research_report.md) · [E2 Report](outputs/experiments/lc_hblt_pilot/research_report.md).
 
 ---
 
@@ -53,10 +55,12 @@ Full architectural specification and BLT integration roadmap: [docs/architecture
 
 | Stage | Scope | Current Status |
 | :--- | :--- | :--- |
-| **Experiment A** | BLT structural stress testing (morphology, long-range syntax, negation scope, nesting, patch density vs. importance) | Documented design only (not executed) |
-| **Experiment B** | Indonesian–English pragmatic divergence across 6 factorial axes with multiple acceptable realizations | Schema with strict input typing, 24-record **provisional seed**, blank annotation/adjudication CSVs, strict pair-level `L_content` eligibility gate (`0/12` seed pairs eligible), and 31 CPU tests implemented; **native adjudication pending** |
-| **Experiment C** | Compute-matched comparison of 6 architectures (fully shared BLT → LC-HBLT) + Ablations A–F | Documented design only (not executed) |
-| **Experiment D** | Fail-closed causal interchange validation on $z_{\mathrm{proposition}}^{(2)}$ vs. $z_{\mathrm{pragmatic}, l, c}^{(2)}$ with matched controls | **Blocked** pending trained checkpoints & adjudicated pairs |
+| **Pilot E1 (Completed)** | Frozen official Meta `facebook/blt-1b` + `facebook/blt-entropy` on external Colab A100 (`26,441.55 MiB` VRAM) + local CPU 6-fold LOSO proposition-level evaluation (`C0`/`C1`/`C2`) | **Completed (single-researcher pilot, `n=24`)** — see [outputs/experiments/blt1b_pilot/research_report.md](outputs/experiments/blt1b_pilot/research_report.md) |
+| **Pilot E2 (Completed)** | Minimal trainable `38,128`-parameter LC-HBLT CPU proof-of-concept vs. `ByteFlat`, `LC-HBLT-SharedPatch`, and `LC-HBLT-NoHier` across 6 LOSO folds | **Completed (small-scale CPU pilot, `n=24`)** — see [outputs/experiments/lc_hblt_pilot/research_report.md](outputs/experiments/lc_hblt_pilot/research_report.md) |
+| **Experiment A** | Full linguistic structural and patch-boundary stress testing (morphology, long-range syntax, negation scope, nesting) | **Pending** (E1 telemetry + E2 bigram proxy do not substitute for Exp. A) |
+| **Experiment B** | Indonesian–English pragmatic divergence across 6 factorial axes with independent multi-annotator adjudication | Schema, 24-record provisional seed, single-researcher pilot CSV/JSONL (`human_reviewed_single`), strict pair-level `L_content` gate (`0/12` canonical pairs eligible), and 53 CPU tests implemented; **independent multi-annotator adjudication pending** |
+| **Experiment C** | Larger scale-matched controlled training of 6 architectures (fully shared BLT → LC-HBLT) + Ablations A–F | **Pending** (requires expanded adjudicated corpus & multi-GPU compute) |
+| **Experiment D** | Fail-closed causal interchange validation on $z_{\mathrm{proposition}}^{(2)}$ vs. $z_{\mathrm{pragmatic}, l, c}^{(2)}$ with matched controls | **Blocked / Pending** awaiting scale-matched checkpoints & adjudicated pairs |
 
 Full protocol, baselines, and ablations: [docs/experimental_protocol.md](docs/experimental_protocol.md).
 
@@ -114,21 +118,24 @@ polyweave/
 │   ├── IEEEtran.cls / IEEEtran.bst
 │   ├── sections/                                 # Modular proposal sections
 │   ├── figures/                                  # Vector PDF figures exported from SVGs
-│   └── build/paper.pdf                           # Compiled 9-page IEEE proposal PDF
+│   └── build/paper.pdf                           # Compiled 11-page IEEE manuscript PDF
 ├── website/assets/
 │   ├── css/style.css
 │   ├── js/main.js
 │   └── images/                                   # Vector SVG architecture & pipeline diagrams
 └── outputs/
     ├── README.md
-    └── seed_dataset_summary.json                 # Descriptive summary of provisional seed
+    ├── seed_dataset_summary.json                 # Descriptive summary of provisional seed
+    └── experiments/
+        ├── blt1b_pilot/                          # Pilot E1: Frozen official Meta BLT-1B
+        └── lc_hblt_pilot/                        # Pilot E2: 38.1K LC-HBLT CPU proof-of-concept
 ```
 
 ---
 
 ## 6. Reproduction (CPU-Only, No GPU Required)
 
-Core validation and splitting modules require only **Python 3.10+ standard library** (no PyTorch, CUDA, or foundation model weights required). Optional test runner: `pytest` (installed in `/home/brian-hadian/vs-code-data/hdl/project-haphaestus/.venv`).
+Core validation and splitting modules require only **Python 3.10+ standard library** (no PyTorch or foundation model weights required). Experiment E2 and the full 53-test suite run on CPU in the dedicated project virtual environment (`torch`, `numpy`, `pytest`).
 
 ```bash
 # 1. Validate provisional JSONL dataset, UTF-8 multibyte byte offsets, pair integrity, and zero-leakage splits
@@ -137,13 +144,16 @@ python3 scripts/validate_dataset.py --check-splits
 # 2. Generate descriptive dataset summary (and optionally re-export blank CSV annotation worksheets)
 python3 scripts/summarize_dataset.py --json-out outputs/seed_dataset_summary.json
 
-# 3. Run full automated unit-test suite (31 tests)
-/home/brian-hadian/vs-code-data/hdl/project-haphaestus/.venv/bin/python -m pytest -v
+# 3. Run full automated unit-test suite (53 tests)
+python3 -m pytest -q
 
-# 4. (Optional) Recompile the IEEE LaTeX proposal PDF
+# 4. Reproduce Experiment E2 (38.1K LC-HBLT CPU proof-of-concept, seed 42)
+python3 scripts/run_lc_hblt_pilot.py --seed 42 --epochs 40
+
+# 5. (Optional) Recompile the IEEE LaTeX manuscript PDF (11 pages)
 cd paper && mkdir -p build
 pdflatex -interaction=nonstopmode -output-directory=build main.tex
-BIBINPUTS=. BSTINPUTS=. bibtex build/main
+(cd build && BIBINPUTS=..: BSTINPUTS=..: bibtex main)
 pdflatex -interaction=nonstopmode -output-directory=build main.tex
 pdflatex -interaction=nonstopmode -output-directory=build main.tex
 cp build/main.pdf build/paper.pdf
@@ -156,12 +166,12 @@ python3 -m http.server 8000
 # Open http://localhost:8000/index.html
 ```
 
-A minimal GitHub Actions deployment workflow is provided at `.github/workflows/pages.yml` using the official GitHub Pages actions (`actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`). To publish the static site at `https://brianhadianstei23.github.io/polyweave/`, enable **Settings → Pages → Build and deployment → Source: GitHub Actions** in the GitHub repository settings (remote deployment has not yet been verified).
+The static site is deployed via `.github/workflows/pages.yml` (`actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`) to `https://brianhadianstei23.github.io/polyweave/`; the GitHub Actions deployment workflow has been verified succeeding on `main`.
 
 ---
 
 ## 7. Limitations & Epistemic Caveats
 
-- All 24 records in `data/seed/id_en_pragmatic_seed.jsonl` are explicitly labeled `synthetic_provisional` and **must not** be used as validated linguistic ground truth.
-- External baselines (`BLT`, `H-Net`, `HiLP`, `H-JEPA`) are cited from their published papers/preprints; none have been trained or reproduced inside this repository.
-- Local development hardware (CPU + 4 GiB RTX 3050 Laptop GPU) supports CPU validation infrastructure and small diagnostic prototyping, but not full-scale BLT or LC-HBLT pretraining. See [docs/limitations.md](docs/limitations.md) and [docs/ethics.md](docs/ethics.md).
+- All 24 records in `data/seed/id_en_pragmatic_seed.jsonl` remain `synthetic_provisional`, and all 24 records in `data/annotation/researcher_annotated_pilot.jsonl` are `human_reviewed_single` (`0/12` independently adjudicated canonical pairs); no statistical significance or general multilingual conclusions are claimed.
+- Official Meta `facebook/blt-1b` + `facebook/blt-entropy` were executed frozen in E1 on an external Colab A100 (`26,441.55 MiB` VRAM), which does not establish local RTX 3050 (`4,096 MiB` VRAM) compatibility. External architectures `H-Net`, `HiLP`, and `H-JEPA` are cited from published literature rather than reproduced locally.
+- E2 (`38,128`-parameter CPU prototype on `12th Gen Intel(R) Core(TM) i5-12500H`) uses a training-fold bigram byte-surprisal proxy (not `facebook/blt-entropy`) and is not capacity-matched to BLT-1B. See [docs/limitations.md](docs/limitations.md) and [docs/ethics.md](docs/ethics.md).

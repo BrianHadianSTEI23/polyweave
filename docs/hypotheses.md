@@ -1,6 +1,6 @@
 # Research Questions and Falsifiable Hypotheses
 
-**Research Status:** Proposal and experimental design only. **None of the hypotheses below have been empirically tested or confirmed.**
+**Research Status:** Bounded empirical pilots **E1** (frozen official Meta `facebook/blt-1b` on external A100 + local CPU LOSO probing) and **E2** (`38,128`-parameter trainable LC-HBLT CPU proof-of-concept and four-variant LOSO comparison) have been executed on 24 single-researcher annotated utterances (`human_reviewed_single`; 9 exact pairs across 5 propositions; `0` independently adjudicated pairs). **Full-scale Experiments A, C, and D and independent multi-annotator adjudication remain pending; none of `H1`–`H4` is claimed to be conclusively confirmed.**
 
 ## Central Research Hypothesis
 
@@ -66,11 +66,11 @@ A literal translation often preserves lexical surface overlap while failing prag
 
 ---
 
-## Epistemic Status Summary
+## Epistemic Status Summary (Post E1 & E2 Bounded Pilots)
 
-| Hypothesis | Current Status | Primary Tests | Primary Confounds to Control |
+| Hypothesis | Current Status (E1 & E2, `n=24`, `human_reviewed_single`) | Full-Scale Tests Pending | Primary Confounds to Control |
 | :--- | :--- | :--- | :--- |
-| **H1** Predictability–abstraction mismatch | Untested / Falsifiable | Experiment A | Data scale, optimization, FLOPs allocation |
-| **H2** Pragmatic divergence & negative transfer | Seed schema only; untested | Experiments B, C | Translationese bias, small sample, capacity bottleneck |
-| **H3** Selective representation sharing | Architecture designed; untested | Experiments C, D | Parameter mismatch, probe-only correlation fallacy |
-| **H4** Hierarchical predictive advantage | Objective designed; untested | Experiments A, C (Ablation D) | Representation collapse, auxiliary loss tuning |
+| **H1** Predictability–abstraction mismatch | **Language-conditioned patch calibration demonstrates a preliminary mechanism-level effect; the core predictability–abstraction mismatch hypothesis remains unvalidated pending structural and linguistic boundary evaluation.** *(E1 BLT-1B: `73.75` ID vs. `28.42` EN patches; E2 bigram proxy narrows B/patch gap `0.623 → 0.247` at parity `4.237` vs. `4.225` bpb and MRR `0.657` vs. `0.398`, but per-language quantile thresholds normalize boundary distributions by construction.)* | Experiment A (structural/morphological boundary stress testing) | Data scale, optimization, FLOPs allocation, quantile-normalization artifact |
+| **H2** Pragmatic divergence & negative transfer | **Not supported in E2 from-scratch** (`LC-HBLT` register `0.375` < `ByteFlat` `0.500` and below `0.458` shuffled control); mixed/exploratory degradation in E1 pooled `C0` (`register` `0.417`, `social_rel` `0.458`). | Independent multi-annotator Exp. B & scale-matched Exp. C | Translationese bias, tiny sample (`10` utt./lang/fold), capacity bottleneck |
+| **H3** Selective representation sharing | **Preliminary retrieval advantage** (`LC-HBLT` MRR `0.657` vs. `ByteFlat` `0.278`; `E1 C2` MRR `0.744`), **inconclusive overall** due to pragmatic/`bpb` trade-offs and unexecuted causal validation. | Scale-matched Exp. C & causal Exp. D | Parameter mismatch, coverage asymmetry (`20/24` vs `24/24`), probe-only correlation fallacy |
+| **H4** Hierarchical predictive advantage | **Not supported overall:** weak ablation gain over `LC-HBLT-NoHier` (held-out `bpb` `4.237` vs. `4.308` in 5/6 folds; MRR `0.657` vs. `0.578`), but outperformed by `ByteFlat` on held-out `bpb` (`3.988`). | Structural Exp. A & scale-matched Exp. C (Ablation D) | Representation collapse, auxiliary loss tuning, small prototype capacity |

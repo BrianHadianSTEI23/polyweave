@@ -1,6 +1,10 @@
 # Experimental Protocol, Baselines, and Ablations
 
-**Execution Status:** Experimental protocol specified; dataset validation infrastructure implemented for Experiment B's provisional seed; **no model-level experiments (Experiments A, C, D, or model evaluation on Experiment B) have been executed yet.**
+**Execution Status:**
+- **Completed Bounded Pilots (`n = 24`, single-researcher `human_reviewed_single`, 6-fold LOSO, `0/12` independently adjudicated pairs):**
+  - **Pilot E1:** Frozen official Meta `facebook/blt-1b` + `facebook/blt-entropy` inference on external Colab A100 (`26,441.55 MiB` VRAM) followed by local CPU proposition-level multi-positive alignment and pragmatic evaluation (`outputs/experiments/blt1b_pilot/research_report.md`).
+  - **Pilot E2:** Minimal trainable `38,128`-parameter LC-HBLT CPU proof-of-concept compared against `ByteFlat` (`48,104` params), `LC-HBLT-SharedPatch`, and `LC-HBLT-NoHier` across all four hypotheses (`outputs/experiments/lc_hblt_pilot/research_report.md`).
+- **Still Pending (Full Four-Stage Program Below):** Independent multi-annotator adjudication (Experiment B), proper linguistic structural and patch-boundary stress testing (Experiment A), larger scale-matched controlled training (Experiment C), and causal interchange validation (Experiment D).
 
 ---
 

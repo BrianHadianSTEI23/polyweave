@@ -28,7 +28,7 @@
 | `d_level1_shared` / `d_level1_specific` | `16` / `16` | Level-1 factorized patch latents `z_l^(1)` |
 | `d_prop` / `d_prag` | `16` / `16` | Level-2 factorized communicative latents `z_l^(2)` |
 | `ByteFlat` hidden / latent dim | `64` / `32` | Parameter-comparable flat baseline |
-| Patching proxy | Training-fold bigram byte-surprisal (`quantile=0.65`, `max_patch_bytes=8`, UTF-8-safe) | Explicit H1 proxy (NOT `facebook/blt-entropy`) |
+| Patching proxy | Training-fold bigram byte-surprisal (`quantile=0.65`, nominal boundary target `max_patch_bytes=8`, UTF-8 codepoint-start boundaries only) | Explicit H1 proxy (NOT `facebook/blt-entropy`). Because splits trigger at UTF-8 codepoint starts when `(idx - patch_start) >= 8`, a trailing multibyte character starting at offset `< 8` is kept intact rather than split, allowing observed maximum patch sizes of `8` bytes (ID) and `10` bytes (EN, e.g., 7 ASCII bytes + 3-byte `“` or `—`). |
 | Optimizer / Schedule | `AdamW(lr=3e-3, weight_decay=1e-2)`, `epochs=40`, `grad_clip=1.0` | Identical across all 4 variants and all 6 LOSO folds |
 | Objective coefficients | `lambda_hier=0.5` (`0.0` in `LC-HBLT-NoHier`), `alpha_content=1.0`, `beta_pragmatic=1.0`, `gamma_reg=0.2`, `temperature=0.2` | Fixed pre-registered coefficients |
 | Pragmatic class-support filter | `min_train_class_support=2`, training-only (per language for LC-HBLT, pooled for ByteFlat) | Identical to E1 (`2c032ef`) |
