@@ -9,7 +9,7 @@
   "official_entropy_model_requested": "facebook/blt-entropy",
   "model_substituted": false,
   "preflight": {
-    "timestamp_utc": "2026-12-12T20:58:29Z",
+    "timestamp_utc": "2026-12-12T21:23:06Z",
     "official_checkpoints": {
       "blt_repo": "facebook/blt-1b",
       "entropy_repo": "facebook/blt-entropy",
@@ -29,15 +29,15 @@
       },
       "memory": {
         "ram_total_gib": 7.48,
-        "ram_available_gib": 3.14,
+        "ram_available_gib": 2.73,
         "swap_total_gib": 12.0,
-        "swap_free_gib": 8.96
+        "swap_free_gib": 9.25
       },
       "disk": {
         "mount_checked": "/home/brian-hadian",
         "total_gib": 439.21,
-        "used_gib": 408.25,
-        "free_gib": 10.41
+        "used_gib": 408.45,
+        "free_gib": 10.21
       }
     },
     "software": {
@@ -51,7 +51,7 @@
       },
       "bytelatent_installed": true,
       "xformers_installed": true,
-      "hf_auth_present": false,
+      "hf_auth_present": true,
       "blt_1b_locally_cached": false,
       "blt_entropy_locally_cached": false
     },
@@ -126,29 +126,28 @@
           }
         ]
       },
-      "blt_1b_config_http_unauthenticated": 401
+      "blt_1b_config_http_unauthenticated": 401,
+      "hf_gated_access_with_current_token": {
+        "facebook/blt-1b": "GatedRepoError",
+        "facebook/blt-entropy": "GatedRepoError"
+      }
     },
     "ready_for_real_blt1b_inference": false,
     "hard_blockers": [
-      "BLOCKED_HF_GATED_ACCESS_MISSING_AUTH",
-      "BLOCKED_INSUFFICIENT_DISK_SPACE"
+      "BLOCKED_HF_GATED_APPROVAL_PENDING_403"
     ],
     "diagnostics": [
       {
-        "code": "BLOCKED_HF_GATED_ACCESS_MISSING_AUTH",
-        "detail": "facebook/blt-1b and facebook/blt-entropy require manual Hugging Face access approval (HTTP 401 without token); no local cache or HF token detected."
+        "code": "BLOCKED_HF_GATED_APPROVAL_PENDING_403",
+        "detail": "Hugging Face token is authenticated, but account is not yet authorized for gated repositories {'facebook/blt-1b': 'GatedRepoError', 'facebook/blt-entropy': 'GatedRepoError'}. Request/confirm Meta access approval at https://huggingface.co/facebook/blt-1b and https://huggingface.co/facebook/blt-entropy (and ensure fine-grained tokens include gated repo read permission)."
       },
       {
-        "code": "BLOCKED_INSUFFICIENT_DISK_SPACE",
-        "detail": "Only 10.41 GiB free disk on /home/brian-hadian, while official facebook/blt-1b + facebook/blt-entropy require ~9.66 GB for weights alone before virtual environment dependencies."
+        "code": "WARNING_VRAM_REQUIRES_HYBRID_CPU_EMBEDDING_OFFLOAD",
+        "detail": "RTX 3050 has 3621 MiB free / 4096 MiB total VRAM, whereas facebook/blt-1b model.safetensors is ~9.07 GB (dominated by hash n-gram tables + ~1B transformer weights). Stage A uses hybrid placement (CPU memory-mapped hash n-gram embeddings + bf16 GPU transformer)."
       },
       {
-        "code": "WARNING_VRAM_BELOW_BLT1B_CHECKPOINT_SIZE",
-        "detail": "RTX 3050 has 3621 MiB free / 4096 MiB total VRAM, whereas facebook/blt-1b model.safetensors is ~9.07 GB (dominated by hash n-gram tables + 1B weights); full GPU placement is infeasible without CPU-offloaded hash embeddings."
-      },
-      {
-        "code": "WARNING_LOW_SYSTEM_RAM_FOR_CPU_OFFLOAD",
-        "detail": "Host has 7.48 GiB total RAM (3.14 GiB available; 8.96 GiB free swap), creating severe OOM/swap-thrash risk when loading a 9.07 GB checkpoint onto CPU."
+        "code": "WARNING_LOW_SYSTEM_RAM_REQUIRES_MMAP_LOADING",
+        "detail": "Host has 7.48 GiB total RAM (2.73 GiB available; 9.25 GiB free swap); Stage A uses safetensors mmap to avoid materializing unused hash n-gram rows in RAM."
       }
     ]
   },

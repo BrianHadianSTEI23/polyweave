@@ -183,6 +183,23 @@ def run_hardware_and_blt_preflight(check_remote_hf: bool = True) -> dict[str, An
                 ),
             }
         )
+    elif not blt_cached and hf_auth_present and check_remote_hf:
+        try:
+            from huggingface_hub import get_hf_file_metadata, hf_hub_url  # type: ignore
+
+            get_hf_file_metadata(hf_hub_url(OFFICIAL_BLT_REPO, "config.json"))
+            get_hf_file_metadata(hf_hub_url(OFFICIAL_ENTROPY_REPO, "config.json"))
+        except Exception as exc:
+            blockers.append(
+                {
+                    "code": "BLOCKED_HF_GATED_ACCESS_NOT_APPROVED",
+                    "detail": (
+                        f"Hugging Face auth token is present, but gated access to {OFFICIAL_BLT_REPO} "
+                        f"or {OFFICIAL_ENTROPY_REPO} failed ({type(exc).__name__}). Request/await manual "
+                        "approval on the Hugging Face model pages."
+                    ),
+                }
+            )
     if not bytelatent_installed:
         blockers.append(
             {
@@ -390,12 +407,22 @@ def extract_blt1b_representations(
 
     load_seconds = round(time.perf_counter() - t_load_start, 3)
 
-    # Register forward hooks on primary (global_transformer) and secondary (local_encoder) modules
+    # Register forward hooks on primary (global_transformer) and secondary (local_encoder) modules.
+    # Note: in official bytelatent/model/blt.py:
+    # - local_encoder(...) returns ((h_encoder, h_cross), cache_encoder)
+    # - global_transformer(...) returns (h, cache)
     captured: dict[str, Any] = {}
+
+    def _extract_first_tensor(obj: Any) -> Any:
+        if isinstance(obj, torch.Tensor):
+            return obj
+        if isinstance(obj, (tuple, list)) and len(obj) > 0:
+            return _extract_first_tensor(obj[0])
+        return None
 
     def _make_hook(name: str):
         def _hook(_mod, _inp, output):
-            tensor = output[0] if isinstance(output, (tuple, list)) else output
+            tensor = _extract_first_tensor(output)
             if isinstance(tensor, torch.Tensor):
                 captured[name] = tensor.detach().float().cpu()
         return _hook
@@ -418,7 +445,9 @@ def extract_blt1b_representations(
                 t0 = time.perf_counter()
                 tok_ids = tokenizer.encode(rec.text, add_bos=True, add_eos=False)
                 tokens = torch.tensor([tok_ids], dtype=torch.long, device=target_device)
-                patch_lengths, patch_scores = patcher.patch(tokens, include_next_token=False)
+                # Official bytelatent/generate_blt.py passes include_next_token=True so
+                # decoder_patch_ids_from_lengths invariants hold.
+                patch_lengths, patch_scores = patcher.patch(tokens, include_next_token=True)
                 logits = blt_model(tokens, patch_lengths=patch_lengths)
                 if use_cuda:
                     torch.cuda.synchronize()
