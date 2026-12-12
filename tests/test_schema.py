@@ -143,3 +143,78 @@ def test_human_reviewed_record_requires_complete_annotations() -> None:
     report = validate_records([rec_id, rec_en])
     assert not report.valid
     assert any("missing required" in err for err in report.errors)
+
+
+def test_strict_type_validation_rejects_wrong_record_field_types() -> None:
+    # Numeric text
+    with pytest.raises(ValueError, match="Field 'text' must be a string"):
+        PolyWeaveRecord.from_dict(_sample_record(text=12345))
+
+    # Boolean language
+    with pytest.raises(ValueError, match="Field 'language' must be a string"):
+        PolyWeaveRecord.from_dict(_sample_record(language=True))
+
+    # Null record_id
+    with pytest.raises(ValueError, match="Field 'record_id' must be a string"):
+        PolyWeaveRecord.from_dict(_sample_record(record_id=None))
+
+
+def test_strict_type_validation_rejects_wrong_marker_span_types() -> None:
+    # Floating-point UTF-8 byte offsets
+    with pytest.raises(ValueError, match="marker_span.byte_end"):
+        MarkerSpan.from_dict(
+            {
+                "label": "mitigator",
+                "text": "Mohon maaf",
+                "char_start": 0,
+                "char_end": 10,
+                "byte_start": 0,
+                "byte_end": 10.0,
+            }
+        )
+
+    # Boolean character offset (bool is a subclass of int in Python)
+    with pytest.raises(ValueError, match="marker_span.char_start"):
+        MarkerSpan.from_dict(
+            {
+                "label": "mitigator",
+                "text": "Mohon maaf",
+                "char_start": False,
+                "char_end": 10,
+                "byte_start": 0,
+                "byte_end": 10,
+            }
+        )
+
+    # Non-string marker label
+    with pytest.raises(ValueError, match="marker_span.label"):
+        MarkerSpan.from_dict(
+            {
+                "label": 99,
+                "text": "Mohon maaf",
+                "char_start": 0,
+                "char_end": 10,
+                "byte_start": 0,
+                "byte_end": 10,
+            }
+        )
+
+
+def test_strict_type_validation_rejects_wrong_annotation_types() -> None:
+    base_ann = _sample_record()["pragmatic_annotations"]
+
+    bad_bool_score = dict(base_ann, naturalness=True)
+    with pytest.raises(ValueError, match="pragmatic_annotations.naturalness"):
+        PragmaticAnnotations.from_dict(bad_bool_score)
+
+    bad_float_score = dict(base_ann, annotation_confidence=4.5)
+    with pytest.raises(ValueError, match="pragmatic_annotations.annotation_confidence"):
+        PragmaticAnnotations.from_dict(bad_float_score)
+
+    bad_directness = dict(base_ann, directness=1)
+    with pytest.raises(ValueError, match="pragmatic_annotations.directness"):
+        PragmaticAnnotations.from_dict(bad_directness)
+
+    bad_notes = dict(base_ann, notes=123)
+    with pytest.raises(ValueError, match="pragmatic_annotations.notes"):
+        PragmaticAnnotations.from_dict(bad_notes)

@@ -82,6 +82,40 @@ REQUIRED_PRAGMATIC_ANNOTATION_KEYS: tuple[str, ...] = (
 )
 
 
+def _require_str(val: Any, field_name: str) -> str:
+    if not isinstance(val, str):
+        raise ValueError(f"Field '{field_name}' must be a string, got {type(val).__name__}")
+    return val
+
+
+def _optional_str(val: Any, field_name: str) -> str | None:
+    if val is None:
+        return None
+    if not isinstance(val, str):
+        raise ValueError(
+            f"Field '{field_name}' must be a string or null, got {type(val).__name__}"
+        )
+    return val
+
+
+def _require_strict_int(val: Any, field_name: str) -> int:
+    if isinstance(val, bool) or not isinstance(val, int):
+        raise ValueError(
+            f"Field '{field_name}' must be an integer (not bool/float), got {type(val).__name__}"
+        )
+    return val
+
+
+def _optional_strict_int(val: Any, field_name: str) -> int | None:
+    if val is None:
+        return None
+    if isinstance(val, bool) or not isinstance(val, int):
+        raise ValueError(
+            f"Field '{field_name}' must be an integer or null (not bool/float), got {type(val).__name__}"
+        )
+    return val
+
+
 @dataclass(frozen=True)
 class MarkerSpan:
     """Character- and UTF-8 byte-aligned pragmatic or grammatical marker span."""
@@ -95,17 +129,19 @@ class MarkerSpan:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "MarkerSpan":
+        if not isinstance(data, dict):
+            raise ValueError(f"MarkerSpan must be a JSON object, got {type(data).__name__}")
         required = ("label", "text", "char_start", "char_end", "byte_start", "byte_end")
         missing = [k for k in required if k not in data]
         if missing:
             raise ValueError(f"MarkerSpan missing required keys: {missing}")
         return cls(
-            label=str(data["label"]),
-            text=str(data["text"]),
-            char_start=int(data["char_start"]),
-            char_end=int(data["char_end"]),
-            byte_start=int(data["byte_start"]),
-            byte_end=int(data["byte_end"]),
+            label=_require_str(data["label"], "marker_span.label"),
+            text=_require_str(data["text"], "marker_span.text"),
+            char_start=_require_strict_int(data["char_start"], "marker_span.char_start"),
+            char_end=_require_strict_int(data["char_end"], "marker_span.char_end"),
+            byte_start=_require_strict_int(data["byte_start"], "marker_span.byte_start"),
+            byte_end=_require_strict_int(data["byte_end"], "marker_span.byte_end"),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -141,40 +177,52 @@ class PragmaticAnnotations:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "PragmaticAnnotations":
         if not isinstance(data, dict):
-            raise ValueError("pragmatic_annotations must be a JSON object")
+            raise ValueError(
+                f"pragmatic_annotations must be a JSON object, got {type(data).__name__}"
+            )
         missing = [k for k in REQUIRED_PRAGMATIC_ANNOTATION_KEYS if k not in data]
         if missing:
             raise ValueError(f"pragmatic_annotations missing required keys: {missing}")
-        raw_spans = data.get("marker_spans", [])
+        raw_spans = data["marker_spans"]
         if not isinstance(raw_spans, list):
-            raise ValueError("pragmatic_annotations.marker_spans must be a list")
+            raise ValueError(
+                f"pragmatic_annotations.marker_spans must be a list, got {type(raw_spans).__name__}"
+            )
         spans = tuple(MarkerSpan.from_dict(item) for item in raw_spans)
 
-        def _opt_int(val: Any) -> int | None:
-            if val is None:
-                return None
-            if isinstance(val, bool) or not isinstance(val, int):
-                raise ValueError(f"Expected integer or null, got {type(val).__name__}")
-            return val
-
-        def _opt_str(val: Any) -> str | None:
-            if val is None:
-                return None
-            if not isinstance(val, str):
-                raise ValueError(f"Expected string or null, got {type(val).__name__}")
-            return val
+        raw_notes = data.get("notes", "")
+        notes = _require_str(raw_notes, "pragmatic_annotations.notes")
 
         return cls(
-            propositional_equivalence=_opt_str(data["propositional_equivalence"]),
-            speech_act_preservation=_opt_str(data["speech_act_preservation"]),
-            naturalness=_opt_int(data["naturalness"]),
-            pragmatic_appropriateness=_opt_int(data["pragmatic_appropriateness"]),
-            directness=_opt_str(data["directness"]),
-            register_verified=_opt_str(data["register_verified"]),
-            social_relationship_verified=_opt_str(data["social_relationship_verified"]),
-            annotation_confidence=_opt_int(data["annotation_confidence"]),
+            propositional_equivalence=_optional_str(
+                data["propositional_equivalence"],
+                "pragmatic_annotations.propositional_equivalence",
+            ),
+            speech_act_preservation=_optional_str(
+                data["speech_act_preservation"],
+                "pragmatic_annotations.speech_act_preservation",
+            ),
+            naturalness=_optional_strict_int(
+                data["naturalness"], "pragmatic_annotations.naturalness"
+            ),
+            pragmatic_appropriateness=_optional_strict_int(
+                data["pragmatic_appropriateness"],
+                "pragmatic_annotations.pragmatic_appropriateness",
+            ),
+            directness=_optional_str(data["directness"], "pragmatic_annotations.directness"),
+            register_verified=_optional_str(
+                data["register_verified"], "pragmatic_annotations.register_verified"
+            ),
+            social_relationship_verified=_optional_str(
+                data["social_relationship_verified"],
+                "pragmatic_annotations.social_relationship_verified",
+            ),
+            annotation_confidence=_optional_strict_int(
+                data["annotation_confidence"],
+                "pragmatic_annotations.annotation_confidence",
+            ),
             marker_spans=spans,
-            notes=str(data.get("notes", "")),
+            notes=notes,
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -220,37 +268,45 @@ class PolyWeaveRecord:
 
     @property
     def is_ground_truth_eligible(self) -> bool:
+        """Record-level prerequisite for ground truth.
+
+        Note: Cross-lingual alignment supervision (`L_content`) requires full
+        pair-level verification via `check_pair_alignment_eligibility()`.
+        """
         return (
             self.native_review_status == GROUND_TRUTH_ELIGIBLE_STATUS
             and self.equivalence_status == "verified_propositional_equivalent"
+            and self.pragmatic_annotations.propositional_equivalence == "exact"
         )
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "PolyWeaveRecord":
         if not isinstance(data, dict):
-            raise ValueError("Record must be a JSON object")
+            raise ValueError(f"Record must be a JSON object, got {type(data).__name__}")
         missing = [k for k in REQUIRED_RECORD_FIELDS if k not in data]
         if missing:
             raise ValueError(f"Record missing required fields: {missing}")
         annotations = PragmaticAnnotations.from_dict(data["pragmatic_annotations"])
         return cls(
-            record_id=str(data["record_id"]),
-            scenario_id=str(data["scenario_id"]),
-            pair_id=str(data["pair_id"]),
-            language=str(data["language"]),
-            text=str(data["text"]),
-            proposition_id=str(data["proposition_id"]),
-            speech_act=str(data["speech_act"]),
-            register=str(data["register"]),
-            social_relationship=str(data["social_relationship"]),
-            imposition=str(data["imposition"]),
-            context=str(data["context"]),
+            record_id=_require_str(data["record_id"], "record_id"),
+            scenario_id=_require_str(data["scenario_id"], "scenario_id"),
+            pair_id=_require_str(data["pair_id"], "pair_id"),
+            language=_require_str(data["language"], "language"),
+            text=_require_str(data["text"], "text"),
+            proposition_id=_require_str(data["proposition_id"], "proposition_id"),
+            speech_act=_require_str(data["speech_act"], "speech_act"),
+            register=_require_str(data["register"], "register"),
+            social_relationship=_require_str(data["social_relationship"], "social_relationship"),
+            imposition=_require_str(data["imposition"], "imposition"),
+            context=_require_str(data["context"], "context"),
             pragmatic_annotations=annotations,
-            equivalence_status=str(data["equivalence_status"]),
-            native_review_status=str(data["native_review_status"]),
-            source=str(data["source"]),
-            license=str(data["license"]),
-            split_group=str(data["split_group"]),
+            equivalence_status=_require_str(data["equivalence_status"], "equivalence_status"),
+            native_review_status=_require_str(
+                data["native_review_status"], "native_review_status"
+            ),
+            source=_require_str(data["source"], "source"),
+            license=_require_str(data["license"], "license"),
+            split_group=_require_str(data["split_group"], "split_group"),
         )
 
     def to_dict(self) -> dict[str, Any]:

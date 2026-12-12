@@ -7,7 +7,7 @@ authors:
     given-names: Brian
     email: bri.hadian@gmail.com
 repository-code: "https://github.com/BrianHadianSTEI23/polyweave"
-url: "https://BrianHadianSTEI23.github.io/polyweave-blt/"
+url: "https://brianhadianstei23.github.io/polyweave/"
 abstract: >-
   Research proposal and reproducible dataset/validation infrastructure for
   Language-Conditioned Hierarchical Byte Latent Modeling (LC-HBLT), investigating

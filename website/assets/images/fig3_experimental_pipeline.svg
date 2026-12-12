@@ -44,7 +44,7 @@
   <text class="body" x="316" y="218">  speech act, imposition, context</text>
   <text class="body" x="316" y="235">• Multiple valid realizations</text>
   <text class="body" x="316" y="252">• UTF-8 alignment + 0-leak splits</text>
-  <text class="body" x="316" y="276" font-weight="700" fill="#065f46">Implemented (CPU, 19 tests):</text>
+  <text class="body" x="316" y="276" font-weight="700" fill="#065f46">Implemented (CPU, 31 tests):</text>
   <text class="body" x="316" y="293">24 provisional seed records +</text>
   <text class="body" x="316" y="310">blank native annotation &amp;</text>
   <text class="body" x="316" y="327">adjudication CSV templates</text>
@@ -89,6 +89,6 @@
   <!-- Bottom status strip -->
   <rect x="28" y="368" width="1064" height="44" rx="8" fill="#0f172a" />
   <text x="560" y="394" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#e2e8f0">
-    Current Repository Milestone: Research Specification + CPU-Only Dataset/Validation Suite (19/19 Tests Passing) · Zero Fabricated Model Results
+    Current Repository Milestone: Research Specification + CPU-Only Dataset/Validation Suite (31/31 Tests Passing) · Zero Fabricated Model Results
   </text>
 </svg>

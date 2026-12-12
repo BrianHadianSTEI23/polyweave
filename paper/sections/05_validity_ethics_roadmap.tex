@@ -22,7 +22,7 @@ At its current stage, this work has four explicit limitations: (1) \emph{no mode
 
 \section{Research Roadmap}
 \begin{enumerate}
-  \item \textbf{Phase 0 (Completed in Repository):} Research specification, falsifiable hypotheses, IEEE proposal, GitHub Pages site, JSONL schema, UTF-8 byte-offset alignment, pair-integrity validator, zero-leakage scenario-grouped splitting, provisional seed corpus, and 19 automated CPU tests.
+  \item \textbf{Phase 0 (Completed in Repository):} Research specification, falsifiable hypotheses, IEEE proposal, GitHub Pages site, strictly typed JSONL schema, UTF-8 byte-offset alignment, pair-level alignment eligibility gate, zero-leakage scenario-grouped and 4-fold splitting, provisional seed corpus, and 31 automated CPU tests.
   \item \textbf{Phase 1 (Native Annotation \& Experiment B):} Expand scenarios across Indonesian and English registers/relationships, recruit at least two independent native annotators per language, compute inter-annotator agreement, and adjudicate all disagreements before unlocking ground-truth status.
   \item \textbf{Phase 2 (BLT Integration \& Experiment A):} Integrate official BLT modules (\texttt{facebookresearch/blt}) on external GPU compute and execute controlled structural stress tests (morphology, long-range dependencies, negation scope, patch-density diagnostics).
   \item \textbf{Phase 3 (LC-HBLT Training \& Experiment C):} Implement Level-0 language adapters/patchers, Level-1/2 factorized latents, EMA hierarchical predictors ($P_1, P_2$), and selective $L_{\mathrm{content}}$ alignment; execute compute-matched Conditions~C1--C6 and Ablations~A--F.

@@ -28,20 +28,22 @@ PolyWeave sits at the intersection of four research threads: byte-level dynamic 
 ByT5 \cite{xue2022byt5} & TACL 2022 (Peer-rev.) & Raw bytes (none) & No & No & No & No \\
 MEGABYTE \cite{yu2023megabyte} & NeurIPS 2023 (Peer-rev.) & Fixed patches & No & No & No & No \\
 BLT \cite{pagnoni2025blt} & ACL 2025 (Peer-rev.) & Entropy-based & No & No & No & No \\
-H-Net \cite{hwang2026hnet} & ICLR 2026 (Peer-rev.) & Learned multi-stage & No & No & No & No \\
+H-Net \cite{hwang2026hnet} & ICLR 2026 (Peer-rev.) & Content/context-dep.\ multi-stage & No & No & No & No \\
 H-JEPA \cite{zhang2026hjepa} & arXiv:2610.06805 (Preprint) & N/A (visual) & Yes (multi-horizon) & N/A & N/A & Planning ablations \\
 HiLP \cite{shi2026hilp} & arXiv:2608.05806 (Preprint) & No (tokenized) & Yes (aux.\ latent) & No & No & No \\
 MAD-X \cite{pfeiffer2020madx} & EMNLP 2020 (Peer-rev.) & No (subword) & No & Yes (adapters) & Task/lang only & No \\
+Zhang et al.\ \cite{zhang2026oneform} & EMNLP 2026 (Peer-rev.) & No (orth./rom./IPA) & No & Script equalization & No & No \\
 \midrule
 \textbf{LC-HBLT (Proposed)} & \textbf{Proposal (Unexecuted)} & \textbf{Lang-cond.\ entropy} & \textbf{Yes (L1 \& L2)} & \textbf{Yes (Level 0)} & \textbf{Yes ($z_{\mathrm{prop}}$ vs.\ $z_{\mathrm{prag}}$)} & \textbf{Planned (Exp.\ D)} \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\subsection{Why Multi-Stage Chunking or Latent Prediction Alone Is Insufficient}
-Two neighboring architectures make clear why PolyWeave cannot claim novelty merely by stacking segmentation stages or adding latent prediction:
+\subsection{Positioning Against Neighboring 2026 Work}
+Three neighboring lines of work clarify what is already established and why PolyWeave cannot claim novelty merely by stacking segmentation stages, equalizing orthography, or adding latent prediction:
 \begin{itemize}
-  \item \textbf{H-Net} \cite{hwang2026hnet} replaces heuristic entropy patching with end-to-end differentiable dynamic chunking across multiple hierarchical stages, demonstrating strong byte-level scaling and nearly $4\times$ data-efficiency improvements in domains with weak tokenization heuristics (Chinese, code, DNA). However, H-Net investigates \emph{unconditional dynamic segmentation}, not language-conditioned local byte interpretation, cross-lingual pragmatic divergence, or selective propositional versus pragmatic representation sharing.
+  \item \textbf{H-Net} \cite{hwang2026hnet} replaces heuristic entropy patching with an end-to-end differentiable dynamic chunking mechanism that learns \emph{content- and context-dependent segmentation strategies jointly with the model} across multiple hierarchical stages, demonstrating strong byte-level scaling and nearly $4\times$ data-efficiency improvements in domains with weak tokenization heuristics (Chinese, code, DNA). Adding hierarchical chunking alone is therefore not sufficient novelty for PolyWeave; rather, whereas H-Net investigates learned multi-stage dynamic chunking, PolyWeave investigates language-conditioned local byte interpretation, selective cross-lingual representation sharing, and pragmatic preservation.
   \item \textbf{HiLP} \cite{shi2026hilp} introduces an auxiliary higher-level abstract latent predictor in tokenized language models to reduce compounding rollout error during multi-step latent prediction, improving reasoning coherence and speculative decoding efficiency. However, HiLP operates over standard subword tokens without raw byte primitives, language-conditioned local adapters, or pragmatic representation preservation.
+  \item \textbf{Orthographic Transfer \& Pragmatic Bottlenecks (2026):} Zhang et al.\ \cite{zhang2026oneform} compare native orthography, IPA, and romanization during autoregressive multilingual pretraining across eight languages (467M--1.03B), establishing that romanized pretraining improves cross-lingual transfer across distinct scripts. While directly relevant to low-level orthographic substrate sharing, their findings concern cross-script input equalization and must not be construed as direct evidence of Indonesian--English pragmatic negative transfer (both languages already share Latin orthography). Complementarily, Nasim et al.\ \cite{nasim2026implicit} and Liu et al.\ \cite{liu2026culture} document implicit pragmatic adaptation deficits and cultural-distance bottlenecks in cross-lingual transfer—motivating PolyWeave's pragmatic focus without establishing a deficiency specific to BLT.
 \end{itemize}
 PolyWeave specifically targets the \emph{interaction} among shared UTF-8 byte primitives, language-conditioned local encoding and patching, multi-horizon latent prediction, selective cross-lingual propositional alignment, and causal preservation of pragmatic structure—an intersection that remains experimentally unresolved.

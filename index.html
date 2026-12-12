@@ -39,7 +39,7 @@
       <p class="subtitle">Investigating whether multilingual byte-level language modeling benefits from separating reusable low-level UTF-8 byte computation from language-conditioned linguistic interpretation and selectively shared higher-level propositional vs. pragmatic representations.</p>
       <div class="authors"><strong>Brian Hadian</strong></div>
       <div class="meta">
-        Proposed Architecture: <code>LC-HBLT</code> · Initial Languages: <code>Indonesian (id)</code> &amp; <code>English (en)</code> · Repository: <code>polyweave-blt</code> / <code>polyweave</code>
+        Proposed Architecture: <code>LC-HBLT</code> · Initial Languages: <code>Indonesian (id)</code> &amp; <code>English (en)</code> · Repository: <code>BrianHadianSTEI23/polyweave</code>
       </div>
       <div class="status-pill" role="status">
         Research proposal and experimental infrastructure — empirical validation pending.
@@ -56,7 +56,7 @@
     <!-- 2. TL;DR -->
     <section id="tldr">
       <div class="tldr">
-        <strong>TL;DR:</strong> PolyWeave proposes <strong>LC-HBLT</strong> (Language-Conditioned Hierarchical Byte Latent Transformer), combining (1) tokenization-free <strong>BLT</strong> dynamic byte patching, (2) <strong>H-JEPA</strong>-inspired multi-horizon latent prediction, and (3) <strong>selective cross-lingual representation sharing</strong> tested initially on Indonesian and English. Rather than forcing all equivalent propositions into a single collapsed multilingual representation—risking negative transfer and pragmatic flattening—LC-HBLT aligns only a dedicated propositional subspace (<code>z_proposition^(2)</code>) on independently human-adjudicated pairs while preserving language- and context-conditioned pragmatic latents (<code>z_pragmatic,l,c^(2)</code>). Currently, this repository delivers the full specification, IEEE conference proposal, and CPU-compatible dataset validation infrastructure (19/19 unit tests passing); <strong>no model-level experiments have yet been executed</strong>.
+        <strong>TL;DR:</strong> PolyWeave proposes <strong>LC-HBLT</strong> (Language-Conditioned Hierarchical Byte Latent Transformer), combining (1) tokenization-free <strong>BLT</strong> dynamic byte patching, (2) <strong>H-JEPA</strong>-inspired multi-horizon latent prediction, and (3) <strong>selective cross-lingual representation sharing</strong> tested initially on Indonesian and English. Rather than forcing all equivalent propositions into a single collapsed multilingual representation—risking negative transfer and pragmatic flattening—LC-HBLT aligns only a dedicated propositional subspace (<code>z_proposition^(2)</code>) on independently human-adjudicated pairs while preserving language- and context-conditioned pragmatic latents (<code>z_pragmatic,l,c^(2)</code>). Currently, this repository delivers the full specification, IEEE conference proposal, and CPU-compatible dataset validation infrastructure (31/31 unit tests passing; 0/12 provisional pairs ground-truth eligible); <strong>no model-level experiments have yet been executed</strong>.
       </div>
     </section>
 
@@ -67,8 +67,8 @@
       <p>Yet three critical scientific gaps remain unresolved:</p>
       <ul>
         <li><strong>Computational hierarchy &ne; proven linguistic hierarchy:</strong> BLT's byte &rarr; patch &rarr; global dataflow reduces sequence length via local entropy, but does not prove distinct morphological, syntactic, propositional, and pragmatic latent spaces—nor guarantee sufficient compute on low-entropy grammatical markers (negation, agreement, affixes).</li>
-        <li><strong>Multi-stage chunking or latent prediction alone is not enough:</strong> H-Net establishes learned multi-stage dynamic chunking, while HiLP adds auxiliary latent prediction to tokenized LMs. Neither investigates the interaction between shared raw bytes, language-conditioned local interpretation, and selective preservation of pragmatic distinctions.</li>
-        <li><strong>Pragmatic divergence &amp; negative transfer:</strong> Equivalent propositions in Indonesian and English diverge systematically in honorifics (<em>Bapak/Ibu</em>, <em>Kak</em>), directness, mitigation (<em>belum bisa</em>, preparatory apologies), and register. Forcing complete cross-lingual representational sharing risks negative interference and translationese flattening.</li>
+        <li><strong>Multi-stage chunking or latent prediction alone is not enough:</strong> H-Net establishes learned, content- and context-dependent multi-stage dynamic chunking trained jointly with the model, while HiLP adds auxiliary latent prediction to tokenized LMs, and Zhang et al. (EMNLP 2026) evaluate romanized/IPA input equalization across writing systems. None of these resolves the interaction between shared raw UTF-8 bytes, language-conditioned local interpretation, selective cross-lingual representation sharing, and preservation of pragmatic distinctions.</li>
+        <li><strong>Pragmatic divergence &amp; cultural transfer bottlenecks:</strong> Equivalent propositions in Indonesian and English diverge systematically in honorifics (<em>Bapak/Ibu</em>, <em>Kak</em>), directness, mitigation (<em>belum bisa</em>, preparatory apologies), and register. Recent 2026 studies—Nasim et al. (Findings of EMNLP 2026) on weak implicit pragmatic adaptation and Liu, Yang, &amp; Wang (ACL 2026) on cultural distance as an independent negative predictor of cross-lingual sentiment transfer—motivate studying pragmatic preservation (without claiming a demonstrated deficiency of BLT).</li>
       </ul>
     </section>
 
@@ -187,14 +187,14 @@
         </div>
         <div class="card">
           <div class="stat">Zero Leakage</div>
-          <div class="label">Scenario-grouped train/val/test &amp; GroupKFold splitting preserving pair cohesion</div>
+          <div class="label">Scenario-grouped train/val/test &amp; 4-fold GroupKFold preserving pair cohesion</div>
         </div>
         <div class="card">
-          <div class="stat">19 / 19 Tests Passing</div>
-          <div class="label">CPU-only Python stdlib suite verifying schema, UTF-8, pairs, and splits</div>
+          <div class="stat">31 / 31 Tests Passing</div>
+          <div class="label">CPU-only Python stdlib suite verifying strict types, UTF-8, pair eligibility, &amp; splits</div>
         </div>
       </div>
-      <p>Four strict provenance tiers are enforced in code (<code>src/polyweave/schema.py</code> &amp; <code>validation.py</code>): <code>synthetic_provisional</code> &rarr; <code>machine_candidate</code> &rarr; <code>human_reviewed_single</code> &rarr; <code>independently_adjudicated</code>. Automated validation rejects any provisional record claiming <code>verified_propositional_equivalent</code> status and requires all 8 human annotation ratings (propositional equivalence, speech-act preservation, naturalness, pragmatic appropriateness, directness, register, social relationship, confidence) before promoting records to human-reviewed tiers.</p>
+      <p>Four strict provenance tiers are enforced in code (<code>src/polyweave/schema.py</code> &amp; <code>validation.py</code>): <code>synthetic_provisional</code> &rarr; <code>machine_candidate</code> &rarr; <code>human_reviewed_single</code> &rarr; <code>independently_adjudicated</code>. Strict input type validation rejects silent JSON coercion (e.g., numeric text, boolean offsets, float byte indices). Beyond record-level validation—which rejects verified equivalence without independent adjudication or contradicting <code>partial</code>/<code>non_equivalent</code> annotations—an explicit <strong>pair-level <code>L_content</code> alignment gate</strong> admits a pair only when all eight conditions pass (exact <code>id</code>/<code>en</code> pair, both <code>independently_adjudicated</code>, both <code>verified_propositional_equivalent</code>, both annotated <code>exact</code>, identical metadata, and zero validation errors). Currently <code>0/24</code> records and <code>0/12</code> pairs in the provisional seed are ground-truth eligible.</p>
     </section>
 
     <!-- 9. BASELINES AND ABLATIONS -->
@@ -241,9 +241,9 @@
               <td><code>docs/*.md</code>, <code>paper/main.tex</code>, compiled <code>paper/build/paper.pdf</code> (9 pages)</td>
             </tr>
             <tr>
-              <td>Dataset schema, UTF-8 alignment, validator &amp; zero-leak splits</td>
+              <td>Dataset schema, UTF-8 alignment, pair eligibility gate &amp; zero-leak splits</td>
               <td><span class="badge badge-ok">Implemented &amp; Tested</span></td>
-              <td><code>src/polyweave/</code>; 19/19 CPU unit tests passing; CLI validator passing</td>
+              <td><code>src/polyweave/</code>; 31/31 CPU unit tests passing (incl. 4-fold CV &amp; negative controls); CLI validator passing</td>
             </tr>
             <tr>
               <td>Indonesian&ndash;English pragmatic seed &amp; CSV worksheets</td>
@@ -275,7 +275,7 @@ python3 scripts/validate_dataset.py --check-splits
 # 2. Print descriptive dataset &amp; UTF-8 multibyte summary
 python3 scripts/summarize_dataset.py
 
-# 3. Run full automated unit-test suite (19 tests)
+# 3. Run full automated unit-test suite (31 tests)
 pytest -v</code></pre>
       <p>Core documentation &amp; artifacts (relative links):
         <a href="docs/architecture.md">architecture.md</a> &middot;
@@ -322,6 +322,9 @@ pytest -v</code></pre>
         <li>S. Blum-Kulka and E. Olshtain, "Requests and Apologies: A Cross-Cultural Study of Speech Act Realization Patterns (CCSARP)," <em>Applied Linguistics</em>, 5(3):196&ndash;213, 1984. <span class="badge badge-ok">Peer-reviewed</span> <a href="https://doi.org/10.1093/applin/5.3.196">DOI</a></li>
         <li>A. Wierzbicka, <em>Cross-Cultural Pragmatics: The Semantics of Human Interaction</em> (2nd ed.), De Gruyter Mouton, 2003. <span class="badge badge-ok">Peer-reviewed</span> <a href="https://doi.org/10.1515/9783110220964">DOI</a></li>
         <li>A. Geiger, H. Lu, T. Icard, and C. Potts, "Causal Abstractions of Neural Networks," <em>NeurIPS 2021</em>; F. Zhang and N. Nanda, "Towards Best Practices of Activation Patching in Language Models: Metrics and Methods," <em>ICLR 2024</em>. <span class="badge badge-ok">Peer-reviewed</span></li>
+        <li>M. Nasim et al., "Do LLMs Use Cultural Knowledge Without Being Told? A Multilingual Evaluation of Implicit Pragmatic Adaptation," <em>Findings of EMNLP 2026</em>, pp. 44383&ndash;44402, 2026. <span class="badge badge-ok">Peer-reviewed</span> <a href="https://doi.org/10.18653/2026.findings-emnlp.2085">DOI</a> &middot; <a href="https://aclanthology.org/2026.findings-emnlp.2085/">ACL Anthology</a></li>
+        <li>A. Liu, H. Yang, and C. Wang, "An Experimental Study on the Influence of Culture on Cross-Lingual Sentiment Transfer," <em>Proc. ACL 2026 (Vol. 1: Long Papers)</em>, pp. 30936&ndash;30955, 2026. <span class="badge badge-ok">Peer-reviewed</span> <a href="https://doi.org/10.18653/v1/2026.acl-long.1429">DOI</a> &middot; <a href="https://aclanthology.org/2026.acl-long.1429/">ACL Anthology</a></li>
+        <li>M. Zhang, A. Jencks, K. Badikela, Y. Tsvetkov, and S. Kumar, "One Form to Transfer Them All: Pretraining Multilingual Language Models Beyond Native Orthography," <em>Proc. EMNLP 2026</em>, pp. 41808&ndash;41824, 2026. <span class="badge badge-ok">Peer-reviewed</span> <a href="https://doi.org/10.18653/2026.emnlp-main.1838">DOI</a> &middot; <a href="https://aclanthology.org/2026.emnlp-main.1838/">ACL Anthology</a></li>
       </ol>
     </section>
 

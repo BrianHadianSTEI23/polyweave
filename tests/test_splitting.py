@@ -52,6 +52,33 @@ def test_group_kfold_has_zero_scenario_or_pair_overlap() -> None:
     assert seen_val_records == {r.record_id for r in records}
 
 
+def test_four_fold_group_kfold_matches_dataset_config_with_zero_leakage() -> None:
+    records = load_jsonl_records(SEED_PATH)
+    folds_a = make_group_kfold(records, n_folds=4, seed=42)
+    folds_b = make_group_kfold(records, n_folds=4, seed=42)
+    assert len(folds_a) == 4
+    assert [([r.record_id for r in tr], [r.record_id for r in va]) for tr, va in folds_a] == [
+        ([r.record_id for r in tr], [r.record_id for r in va]) for tr, va in folds_b
+    ]
+
+    seen_val_records: list[str] = []
+    for train_recs, val_recs in folds_a:
+        assert len(train_recs) > 0
+        assert len(val_recs) > 0
+        assert len(train_recs) + len(val_recs) == len(records)
+
+        assert {r.scenario_id for r in train_recs}.isdisjoint({r.scenario_id for r in val_recs})
+        assert {r.pair_id for r in train_recs}.isdisjoint({r.pair_id for r in val_recs})
+        assert {r.proposition_id for r in train_recs}.isdisjoint(
+            {r.proposition_id for r in val_recs}
+        )
+        assert {r.split_group for r in train_recs}.isdisjoint({r.split_group for r in val_recs})
+        seen_val_records.extend(r.record_id for r in val_recs)
+
+    assert len(seen_val_records) == len(records)
+    assert set(seen_val_records) == {r.record_id for r in records}
+
+
 def test_verify_no_split_leakage_detects_pair_straddling() -> None:
     records = load_jsonl_records(SEED_PATH)
     splits = assign_grouped_splits(records, seed=42)

@@ -43,7 +43,11 @@ from .splitting import (
     verify_no_split_leakage,
 )
 from .validation import (
+    PairEligibilityResult,
     ValidationReport,
+    check_pair_alignment_eligibility,
+    evaluate_alignment_eligibility,
+    get_eligible_alignment_pairs,
     validate_dataset_file,
     validate_records,
 )
@@ -63,6 +67,7 @@ __all__ = [
     "GROUND_TRUTH_ELIGIBLE_STATUS",
     "PROVISIONAL_REVIEW_STATUSES",
     "MarkerSpan",
+    "PairEligibilityResult",
     "PragmaticAnnotations",
     "PolyWeaveRecord",
     "ValidationReport",
@@ -72,9 +77,12 @@ __all__ = [
     "byte_length",
     "byte_span_to_char_span",
     "char_span_to_byte_span",
+    "check_pair_alignment_eligibility",
     "count_multibyte_chars",
+    "evaluate_alignment_eligibility",
     "export_annotation_templates",
     "find_substring_span",
+    "get_eligible_alignment_pairs",
     "load_jsonl_records",
     "make_group_kfold",
     "summarize_records",

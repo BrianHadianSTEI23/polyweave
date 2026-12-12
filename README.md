@@ -1,8 +1,11 @@
-# PolyWeave (`polyweave-blt` / `polyweave`)
+# PolyWeave (`polyweave`)
 
 **Language-Conditioned Hierarchical Byte Latent Modeling: Preserving Shared Communicative Content and Language-Specific Pragmatic Representations**
 
 *Shared byte substrate. Context-specific linguistic meaning.*
+
+- **Canonical Repository:** https://github.com/BrianHadianSTEI23/polyweave
+- **Target GitHub Pages URL:** https://brianhadianstei23.github.io/polyweave/ *(requires enabling GitHub Actions as the Pages source; remote deployment not yet verified)*
 
 > **Project Status:** Research proposal, architectural specification (`LC-HBLT`), experimental protocol, IEEE LaTeX proposal paper, static GitHub Pages website, and CPU-compatible dataset validation infrastructure. **No model-level training runs or empirical experiments have yet been executed, and no hypotheses (`H1`–`H4`) are claimed to be confirmed.**
 
@@ -16,7 +19,7 @@ PolyWeave investigates whether multilingual byte-level language modeling benefit
 2. **Hierarchical predictive representation learning** inspired by **H-JEPA** (Zhang et al., arXiv:2610.06805), transferred cautiously to language without assuming isomorphism between continuous visual world models and discrete linguistic/pragmatic structure.
 3. **Selective cross-lingual representation sharing**, motivated by multilingual negative interference and cross-cultural pragmatics: equivalent propositions across Indonesian and English diverge systematically in register, honorifics, directness, mitigation, and social framing.
 
-Neighboring architectures—**H-Net** (Hwang, Wang, & Gu, ICLR 2026; learned multi-stage dynamic chunking) and **HiLP** (Shi et al., arXiv:2608.05806; auxiliary hierarchical latent prediction)—establish that multi-stage segmentation or latent prediction alone is insufficient novelty. PolyWeave specifically targets the interaction among shared byte primitives, language-conditioned local interpretation, multi-horizon latent prediction, selective propositional alignment, and causal preservation of pragmatic representations.
+Neighboring architectures—**H-Net** (Hwang, Wang, & Gu, ICLR 2026; content- and context-dependent multi-stage dynamic chunking learned jointly with the model), **HiLP** (Shi et al., arXiv:2608.05806; auxiliary hierarchical latent prediction), and **Zhang et al.** (EMNLP 2026; orthographic vs. romanized/IPA multilingual pretraining)—establish that hierarchical chunking, latent prediction, or cross-script input equalization alone is insufficient novelty. Complementarily, **Nasim et al.** (Findings of EMNLP 2026) and **Liu, Yang, & Wang** (ACL 2026) motivate PolyWeave's pragmatic focus by documenting weak implicit pragmatic adaptation and cultural-distance transfer bottlenecks in multilingual LMs (without demonstrating an architectural deficiency of BLT). PolyWeave specifically targets the interaction among shared byte primitives, language-conditioned local interpretation, multi-horizon latent prediction, selective propositional alignment, and causal preservation of pragmatic representations.
 
 ---
 
@@ -51,7 +54,7 @@ Full architectural specification and BLT integration roadmap: [docs/architecture
 | Stage | Scope | Current Status |
 | :--- | :--- | :--- |
 | **Experiment A** | BLT structural stress testing (morphology, long-range syntax, negation scope, nesting, patch density vs. importance) | Documented design only (not executed) |
-| **Experiment B** | Indonesian–English pragmatic divergence across 6 factorial axes with multiple acceptable realizations | Schema, 24-record **provisional seed**, blank annotation/adjudication CSVs, and 19 CPU tests implemented; **native adjudication pending** |
+| **Experiment B** | Indonesian–English pragmatic divergence across 6 factorial axes with multiple acceptable realizations | Schema with strict input typing, 24-record **provisional seed**, blank annotation/adjudication CSVs, strict pair-level `L_content` eligibility gate (`0/12` seed pairs eligible), and 31 CPU tests implemented; **native adjudication pending** |
 | **Experiment C** | Compute-matched comparison of 6 architectures (fully shared BLT → LC-HBLT) + Ablations A–F | Documented design only (not executed) |
 | **Experiment D** | Fail-closed causal interchange validation on $z_{\mathrm{proposition}}^{(2)}$ vs. $z_{\mathrm{pragmatic}, l, c}^{(2)}$ with matched controls | **Blocked** pending trained checkpoints & adjudicated pairs |
 
@@ -69,6 +72,7 @@ polyweave/
 ├── requirements.txt
 ├── .gitignore
 ├── .nojekyll
+├── .github/workflows/pages.yml                   # Minimal GitHub Actions workflow for root static Pages
 ├── index.html                                    # Responsive GitHub Pages research site
 ├── config/
 │   ├── dataset.yaml                              # Controlled vocabularies & zero-leak split config
@@ -99,10 +103,11 @@ polyweave/
 │   ├── validate_dataset.py                       # CLI validator (Python stdlib only)
 │   └── summarize_dataset.py                      # CLI summary & template exporter
 ├── tests/
-│   ├── test_schema.py
-│   ├── test_utf8_alignment.py
-│   ├── test_pair_integrity.py
-│   └── test_splitting.py
+│   ├── test_alignment_eligibility.py             # Pair-level L_content gate & negative controls
+│   ├── test_schema.py                            # Schema, provenance, & strict JSON type checks
+│   ├── test_utf8_alignment.py                    # Multibyte UTF-8 round-trip & span checks
+│   ├── test_pair_integrity.py                    # ID-EN pair completeness & metadata consistency
+│   └── test_splitting.py                         # Zero-leakage grouped & 4-fold GroupKFold splits
 ├── paper/
 │   ├── main.tex                                  # IEEE conference research proposal
 │   ├── references.bib                            # Verified BibTeX bibliography
@@ -132,7 +137,7 @@ python3 scripts/validate_dataset.py --check-splits
 # 2. Generate descriptive dataset summary (and optionally re-export blank CSV annotation worksheets)
 python3 scripts/summarize_dataset.py --json-out outputs/seed_dataset_summary.json
 
-# 3. Run full automated unit-test suite (19 tests)
+# 3. Run full automated unit-test suite (31 tests)
 /home/brian-hadian/vs-code-data/hdl/project-haphaestus/.venv/bin/python -m pytest -v
 
 # 4. (Optional) Recompile the IEEE LaTeX proposal PDF
@@ -144,12 +149,14 @@ pdflatex -interaction=nonstopmode -output-directory=build main.tex
 cp build/main.pdf build/paper.pdf
 ```
 
-### Local Website Preview
+### Local Website Preview & GitHub Pages Deployment
 
 ```bash
 python3 -m http.server 8000
 # Open http://localhost:8000/index.html
 ```
+
+A minimal GitHub Actions deployment workflow is provided at `.github/workflows/pages.yml` using the official GitHub Pages actions (`actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`). To publish the static site at `https://brianhadianstei23.github.io/polyweave/`, enable **Settings → Pages → Build and deployment → Source: GitHub Actions** in the GitHub repository settings (remote deployment has not yet been verified).
 
 ---
 

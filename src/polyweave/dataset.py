@@ -61,6 +61,12 @@ def summarize_records(records: list[PolyWeaveRecord]) -> dict[str, Any]:
     provisional_count = sum(1 for r in records if r.is_provisional)
     ground_truth_count = sum(1 for r in records if r.is_ground_truth_eligible)
 
+    # Late import to avoid circular dependency while reporting strict pair-level eligibility
+    from .validation import evaluate_alignment_eligibility
+
+    pair_verdicts = evaluate_alignment_eligibility(records)
+    eligible_pair_count = sum(1 for v in pair_verdicts.values() if v.eligible)
+
     return {
         "total_records": len(records),
         "unique_scenarios": len(scenarios),
@@ -68,7 +74,12 @@ def summarize_records(records: list[PolyWeaveRecord]) -> dict[str, Any]:
         "unique_propositions": len(propositions),
         "provisional_records": provisional_count,
         "ground_truth_eligible_records": ground_truth_count,
-        "is_validated_ground_truth": ground_truth_count == len(records) and len(records) > 0,
+        "ground_truth_eligible_pairs": eligible_pair_count,
+        "is_validated_ground_truth": (
+            ground_truth_count == len(records)
+            and eligible_pair_count == len(pairs)
+            and len(records) > 0
+        ),
         "counts": {
             "language": dict(sorted(by_language.items())),
             "speech_act": dict(sorted(by_speech_act.items())),
