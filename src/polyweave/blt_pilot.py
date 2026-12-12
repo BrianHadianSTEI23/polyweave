@@ -575,6 +575,39 @@ def _l2_norm_backward(grad_z: Any, z: Any, denom: Any) -> Any:
     return (grad_z - z * dot) / denom
 
 
+def _build_proposition_positive_mask(
+    prop_ids_id: list[str] | None,
+    prop_ids_en: list[str] | None,
+    n: int,
+) -> Any:
+    """Build boolean positive mask M[i, j] = (prop_ids_id[i] == prop_ids_en[j])."""
+    import numpy as np  # type: ignore
+
+    if prop_ids_id is None and prop_ids_en is None:
+        return np.eye(n, dtype=bool)
+    if prop_ids_id is None or prop_ids_en is None:
+        raise ValueError("Provide both prop_ids_id and prop_ids_en, or neither.")
+    if len(prop_ids_id) != n or len(prop_ids_en) != n:
+        raise ValueError(f"Expected {n} proposition IDs, got id={len(prop_ids_id)}, en={len(prop_ids_en)}.")
+    mask = np.array([[pid_i == pid_j for pid_j in prop_ids_en] for pid_i in prop_ids_id], dtype=bool)
+    if not np.all(mask.any(axis=1)) or not np.all(mask.any(axis=0)):
+        raise ValueError("Every row and column of the multi-positive mask must have at least one positive.")
+    return mask
+
+
+def _masked_row_logsumexp_and_softmax(logits: Any, mask: Any) -> tuple[Any, Any]:
+    """Numerically stable logsumexp and softmax restricted to True entries per row."""
+    import numpy as np  # type: ignore
+
+    masked = np.where(mask, logits, -np.inf)
+    row_max = np.max(masked, axis=1, keepdims=True)
+    exp_pos = np.where(mask, np.exp(logits - row_max), 0.0)
+    sum_pos = exp_pos.sum(axis=1, keepdims=True)
+    lse = row_max + np.log(sum_pos)
+    probs = exp_pos / sum_pos
+    return lse, probs
+
+
 def _symmetric_infonce_loss_and_grad(
     x_id: Any,
     x_en: Any,
@@ -582,42 +615,49 @@ def _symmetric_infonce_loss_and_grad(
     l2_reg: float = 1e-2,
     temperature: float = 0.2,
     eps: float = 1e-8,
+    pos_mask: Any | None = None,
 ) -> tuple[float, Any]:
-    """Compute scalar symmetric InfoNCE + 0.5 * l2_reg * ||W||_F^2 and exact dL/dW.
+    """Compute symmetric multi-positive InfoNCE + 0.5 * l2_reg * ||W||_F^2 and exact dL/dW.
 
-    Includes the exact L2-normalization Jacobian for both Indonesian and English
-    projections: dL/du = (g - z * (z^T g)) / max(||u||_2, eps).
+    When ``pos_mask`` is provided (boolean N x N matrix where True marks pairs sharing
+    a canonical ``proposition_id``), the numerator sums exp(s_ij / T) across the entire
+    positive set P(i) and distributes probability across all positives in the gradient.
+    Includes the exact L2-normalization Jacobian for both Indonesian and English paths:
+    dL/du = (g - z * (z^T g)) / max(||u||_2, eps).
     """
     import numpy as np  # type: ignore
 
     n = x_id.shape[0]
+    mask = np.eye(n, dtype=bool) if pos_mask is None else np.asarray(pos_mask, dtype=bool)
+    if mask.shape != (n, n):
+        raise ValueError(f"pos_mask must have shape {(n, n)}, got {mask.shape}")
+    if not np.all(mask.any(axis=1)) or not np.all(mask.any(axis=0)):
+        raise ValueError("Every row and column of pos_mask must contain at least one positive.")
+
     u_id = x_id @ w
     u_en = x_en @ w
     z_id, denom_id = _l2_normalize_with_norms(u_id, eps=eps)
     z_en, denom_en = _l2_normalize_with_norms(u_en, eps=eps)
 
     logits = (z_id @ z_en.T) / temperature
+    all_mask = np.ones((n, n), dtype=bool)
 
-    logits_shift = logits - logits.max(axis=1, keepdims=True)
-    exp_i2e = np.exp(logits_shift)
-    sum_i2e = exp_i2e.sum(axis=1, keepdims=True)
-    log_p_i2e = logits_shift - np.log(sum_i2e)
-    p_i2e = exp_i2e / sum_i2e
+    # Direction i -> e
+    lse_all_i2e, p_i2e = _masked_row_logsumexp_and_softmax(logits, all_mask)
+    lse_pos_i2e, q_i2e = _masked_row_logsumexp_and_softmax(logits, mask)
+    loss_i2e = -float(np.mean(lse_pos_i2e - lse_all_i2e))
 
+    # Direction e -> i
     logits_t = logits.T
-    logits_t_shift = logits_t - logits_t.max(axis=1, keepdims=True)
-    exp_e2i = np.exp(logits_t_shift)
-    sum_e2i = exp_e2i.sum(axis=1, keepdims=True)
-    log_p_e2i = logits_t_shift - np.log(sum_e2i)
-    p_e2i = exp_e2i / sum_e2i
+    mask_t = mask.T
+    lse_all_e2i, p_e2i = _masked_row_logsumexp_and_softmax(logits_t, all_mask)
+    lse_pos_e2i, q_e2i = _masked_row_logsumexp_and_softmax(logits_t, mask_t)
+    loss_e2i = -float(np.mean(lse_pos_e2i - lse_all_e2i))
 
-    loss_i2e = -float(np.mean(np.diag(log_p_i2e)))
-    loss_e2i = -float(np.mean(np.diag(log_p_e2i)))
     reg_loss = 0.5 * l2_reg * float(np.sum(w * w))
     total_loss = 0.5 * (loss_i2e + loss_e2i) + reg_loss
 
-    eye = np.eye(n, dtype=np.float64)
-    d_logits = 0.5 * ((p_i2e - eye) + (p_e2i - eye).T) / (n * temperature)
+    d_logits = 0.5 * ((p_i2e - q_i2e) + (p_e2i - q_e2i).T) / (n * temperature)
     grad_z_id = d_logits @ z_en
     grad_z_en = d_logits.T @ z_id
 
@@ -636,8 +676,9 @@ def _fit_linear_alignment_projection(
     lr: float = 0.05,
     l2_reg: float = 1e-2,
     temperature: float = 0.2,
+    pos_mask: Any | None = None,
 ) -> Any:
-    """Fit a lightweight shared linear projection W (d -> proj_dim) via symmetric InfoNCE."""
+    """Fit a lightweight shared linear projection W (d -> proj_dim) via symmetric multi-positive InfoNCE."""
     import numpy as np  # type: ignore
 
     rng = np.random.default_rng(seed)
@@ -654,6 +695,7 @@ def _fit_linear_alignment_projection(
             w=w,
             l2_reg=l2_reg,
             temperature=temperature,
+            pos_mask=pos_mask,
         )
         w -= lr * grad_w
     return w
@@ -692,40 +734,57 @@ def _predict_ridge_classifier(x: Any, w: Any, b: Any, classes: list[str]) -> lis
 def _evaluate_fold_retrieval_queries(
     x_query_id: Any,
     query_pair_ids: list[str],
+    query_prop_ids: list[str],
     x_cand_en: Any,
     cand_pair_ids: list[str],
+    cand_prop_ids: list[str],
     w_proj: Any,
 ) -> list[dict[str, Any]]:
     """Rank held-out Indonesian queries against the full fixed English candidate bank
-    using a SINGLE fold-specific projection matrix ``w_proj``.
+    using a SINGLE fold-specific projection matrix ``w_proj`` and canonical
+    ``proposition_id`` multi-positive relevance.
 
-    Critical invariant: both the query and every English candidate are projected
-    with ``w_proj`` before computing cosine similarities, so embeddings from
-    different fold-specific projection spaces are never mixed.
+    Critical invariants:
+    1. Both the query and every English candidate are projected with ``w_proj``
+       before computing cosine similarities (no cross-fold projection mixing).
+    2. An English candidate is relevant iff ``cand_prop_id == query_prop_id``.
+       Distinct pairs sharing a ``proposition_id`` are all positives and are
+       NEVER counted as negatives.
+    3. Multi-positive rank is the 1-indexed rank of the FIRST relevant candidate.
     """
     import numpy as np  # type: ignore
 
-    cand_idx_map = {pid: idx for idx, pid in enumerate(cand_pair_ids)}
+    if len(query_pair_ids) != len(query_prop_ids):
+        raise ValueError("query_pair_ids and query_prop_ids must have identical lengths.")
+    if len(cand_pair_ids) != len(cand_prop_ids):
+        raise ValueError("cand_pair_ids and cand_prop_ids must have identical lengths.")
+
     z_q = _l2_normalize(x_query_id @ w_proj)
     z_cand = _l2_normalize(x_cand_en @ w_proj)
     sim = z_q @ z_cand.T  # shape: (n_queries, n_candidates)
     n_cand = len(cand_pair_ids)
 
     query_results: list[dict[str, Any]] = []
-    for i, pid in enumerate(query_pair_ids):
-        if pid not in cand_idx_map:
-            raise ValueError(f"Query pair_id '{pid}' not found in fixed English candidate bank.")
-        true_idx = cand_idx_map[pid]
+    for i, (pid, q_prop) in enumerate(zip(query_pair_ids, query_prop_ids)):
+        pos_indices = [j for j, cp in enumerate(cand_prop_ids) if cp == q_prop]
+        if not pos_indices:
+            raise ValueError(
+                f"Query pair_id '{pid}' (proposition_id='{q_prop}') has no relevant candidate in English bank."
+            )
+        neg_indices = [j for j, cp in enumerate(cand_prop_ids) if cp != q_prop]
         row = sim[i]
-        pos_sim = float(row[true_idx])
-        neg_sims = [float(row[j]) for j in range(n_cand) if j != true_idx]
-        # 1-indexed rank (number of candidates strictly more similar than the true match + 1)
-        rank = 1 + int(np.sum(row > row[true_idx]))
+        pos_sims = [float(row[j]) for j in pos_indices]
+        neg_sims = [float(row[j]) for j in neg_indices]
+        best_pos_sim = max(pos_sims)
+        # 1-indexed rank of the FIRST relevant candidate (candidates strictly > best_pos_sim + 1)
+        first_relevant_rank = 1 + int(np.sum(row > best_pos_sim))
         query_results.append(
             {
                 "pair_id": pid,
-                "rank": rank,
-                "pos_cosine": pos_sim,
+                "proposition_id": q_prop,
+                "rank": first_relevant_rank,
+                "n_relevant_candidates": len(pos_indices),
+                "pos_cosines": pos_sims,
                 "neg_cosines": neg_sims,
                 "n_candidates": n_cand,
             }
@@ -737,7 +796,7 @@ def _aggregate_fold_retrieval_results(
     query_results: list[dict[str, Any]],
     candidate_bank_size: int,
 ) -> dict[str, Any]:
-    """Aggregate per-query ranks and cosine similarities across LOSO folds."""
+    """Aggregate proposition-level multi-positive per-query ranks and cosine similarities across LOSO folds."""
     n_queries = len(query_results)
     if n_queries < 1 or candidate_bank_size < 2:
         return {
@@ -751,7 +810,7 @@ def _aggregate_fold_retrieval_results(
         }
 
     ranks = [int(q["rank"]) for q in query_results]
-    pos_sims = [float(q["pos_cosine"]) for q in query_results]
+    pos_sims = [float(s) for q in query_results for s in q["pos_cosines"]]
     neg_sims = [float(s) for q in query_results for s in q["neg_cosines"]]
 
     r1 = sum(1 for r in ranks if r <= 1) / n_queries
@@ -763,11 +822,12 @@ def _aggregate_fold_retrieval_results(
         "evaluable": True,
         "n_pairs": n_queries,
         "candidate_bank_size": candidate_bank_size,
+        "relevance_criterion": "proposition_id_multi_positive",
         "projection_protocol": "single_fold_projection_applied_to_query_and_full_candidate_bank",
         "recall_at_1": round(r1, 4),
         "recall_at_5": round(r5, 4) if isinstance(r5, float) else r5,
         "mrr": round(mrr, 4),
-        "mean_pos_cosine": round(sum(pos_sims) / len(pos_sims), 4),
+        "mean_pos_cosine": round(sum(pos_sims) / len(pos_sims), 4) if pos_sims else None,
         "mean_neg_cosine": round(sum(neg_sims) / len(neg_sims), 4) if neg_sims else None,
     }
 
@@ -848,6 +908,7 @@ def run_e1_representational_pilot(
 
     # Fixed English candidate bank containing all exact-pair English representations
     cand_pair_ids = [p[0].pair_id for p in pilot_pairs]
+    cand_prop_ids = [p[1].proposition_id for p in pilot_pairs]
     x_cand_en_bank = (
         np.stack([features_by_record_id[p[1].record_id] for p in pilot_pairs]).astype(np.float64)
         if pilot_pairs
@@ -867,8 +928,19 @@ def run_e1_representational_pilot(
         fold_results: list[dict[str, Any]] = []
         all_query_results: list[dict[str, Any]] = []
         all_shuf_query_results: list[dict[str, Any]] = []
-        prag_preds: dict[str, dict[str, list[str]]] = {
-            a: {"y_true": [], "y_pred": [], "y_pred_shuffled": []} for a in pragmatic_attrs
+        prag_preds: dict[str, dict[str, Any]] = {
+            a: {
+                "y_true": [],
+                "y_pred": [],
+                "y_pred_shuffled": [],
+                "n_total_validation": 0,
+                "n_excluded_unsupported": 0,
+                "by_lang": {
+                    "id": {"n_total": 0, "n_evaluated": 0, "n_excluded": 0},
+                    "en": {"n_total": 0, "n_evaluated": 0, "n_excluded": 0},
+                },
+            }
+            for a in pragmatic_attrs
         }
 
         for fold_idx, val_scenario in enumerate(scenarios):
@@ -893,6 +965,12 @@ def run_e1_representational_pilot(
             if len(train_pairs) >= 2:
                 x_tr_id = np.stack([features_by_record_id[p[0].record_id] for p in train_pairs]).astype(np.float64)
                 x_tr_en = np.stack([features_by_record_id[p[1].record_id] for p in train_pairs]).astype(np.float64)
+                tr_prop_ids_id = [p[0].proposition_id for p in train_pairs]
+                tr_prop_ids_en = [p[1].proposition_id for p in train_pairs]
+                pos_mask_real = _build_proposition_positive_mask(
+                    tr_prop_ids_id, tr_prop_ids_en, len(train_pairs)
+                )
+
                 w_prop = _fit_linear_alignment_projection(
                     x_tr_id,
                     x_tr_en,
@@ -902,19 +980,40 @@ def run_e1_representational_pilot(
                     lr=alignment_lr,
                     l2_reg=alignment_l2_reg,
                     temperature=alignment_temperature,
+                    pos_mask=pos_mask_real,
                 )
 
-                # Shuffled-pair control (permute English targets across training pairs)
-                perm = rng_ctrl.permutation(len(train_pairs))
+                # Proposition-group-preserving shuffled control: permute proposition groups
+                # so members sharing a proposition_id remain grouped together as positives
+                # and are NEVER turned into negatives against each other.
+                unique_tr_props = sorted(set(tr_prop_ids_id))
+                if len(unique_tr_props) >= 2:
+                    perm_g = rng_ctrl.permutation(len(unique_tr_props))
+                    if np.array_equal(perm_g, np.arange(len(unique_tr_props))):
+                        perm_g = np.roll(perm_g, 1)
+                    shuf_prop_map = {
+                        unique_tr_props[i]: unique_tr_props[int(perm_g[i])]
+                        for i in range(len(unique_tr_props))
+                    }
+                    tr_prop_ids_shuf = [shuf_prop_map[pid] for pid in tr_prop_ids_id]
+                    pos_mask_shuf = _build_proposition_positive_mask(
+                        tr_prop_ids_shuf, tr_prop_ids_en, len(train_pairs)
+                    )
+                else:
+                    # Only 1 unique training proposition in fold (e.g., 2-scenario unit fixture):
+                    # retain single group positive mask for null control.
+                    pos_mask_shuf = pos_mask_real.copy()
+
                 w_prop_shuf = _fit_linear_alignment_projection(
                     x_tr_id,
-                    x_tr_en[perm],
+                    x_tr_en,
                     proj_dim=prop_dim,
                     seed=seed + 500 + fold_idx,
                     steps=alignment_steps,
                     lr=alignment_lr,
                     l2_reg=alignment_l2_reg,
                     temperature=alignment_temperature,
+                    pos_mask=pos_mask_shuf,
                 )
             else:
                 d_in = next(iter(features_by_record_id.values())).shape[0]
@@ -927,20 +1026,25 @@ def run_e1_representational_pilot(
             if val_pairs and x_cand_en_bank is not None and len(cand_pair_ids) >= 2:
                 x_va_id = np.stack([features_by_record_id[p[0].record_id] for p in val_pairs]).astype(np.float64)
                 va_pair_ids = [p[0].pair_id for p in val_pairs]
+                va_prop_ids = [p[0].proposition_id for p in val_pairs]
                 # Transform BOTH held-out Indonesian queries AND the entire English
                 # candidate bank using this fold's projection matrix only.
                 fold_q = _evaluate_fold_retrieval_queries(
                     x_query_id=x_va_id,
                     query_pair_ids=va_pair_ids,
+                    query_prop_ids=va_prop_ids,
                     x_cand_en=x_cand_en_bank,
                     cand_pair_ids=cand_pair_ids,
+                    cand_prop_ids=cand_prop_ids,
                     w_proj=w_prop,
                 )
                 fold_q_shuf = _evaluate_fold_retrieval_queries(
                     x_query_id=x_va_id,
                     query_pair_ids=va_pair_ids,
+                    query_prop_ids=va_prop_ids,
                     x_cand_en=x_cand_en_bank,
                     cand_pair_ids=cand_pair_ids,
+                    cand_prop_ids=cand_prop_ids,
                     w_proj=w_prop_shuf,
                 )
                 all_query_results.extend(fold_q)
@@ -971,15 +1075,49 @@ def run_e1_representational_pilot(
                 va_labeled = [
                     r for r in val_recs if getattr(r.pragmatic_annotations, attr) is not None
                 ]
-                counts = Counter(getattr(r.pragmatic_annotations, attr) for r in tr_labeled)
-                valid_classes = sorted(c for c, cnt in counts.items() if cnt >= 2)
-                if len(valid_classes) < 2 or not va_labeled:
-                    fold_prag_summary[attr] = "not_evaluable_insufficient_class_support"
-                    continue
+                n_val_total = len(va_labeled)
+                prag_preds[attr]["n_total_validation"] += n_val_total
 
                 if cfg_name == "C0":
-                    # Common pragmatic head across both languages
-                    tr_sub = [r for r in tr_labeled if getattr(r.pragmatic_annotations, attr) in valid_classes]
+                    # Determine supported classes strictly from training data only (min support >= 2)
+                    counts = Counter(str(getattr(r.pragmatic_annotations, attr)) for r in tr_labeled)
+                    valid_classes = sorted(c for c, cnt in counts.items() if cnt >= 2)
+                    valid_set = set(valid_classes)
+                    va_eval = [
+                        r for r in va_labeled if str(getattr(r.pragmatic_annotations, attr)) in valid_set
+                    ]
+                    n_excluded = n_val_total - len(va_eval)
+                    for r in va_labeled:
+                        prag_preds[attr]["by_lang"][r.language]["n_total"] += 1
+                    if len(valid_classes) < 2 or not va_eval:
+                        prag_preds[attr]["n_excluded_unsupported"] += n_val_total
+                        for r in va_labeled:
+                            prag_preds[attr]["by_lang"][r.language]["n_excluded"] += 1
+                        fold_prag_summary[attr] = {
+                            "evaluable": False,
+                            "reason": (
+                                "not_evaluable_insufficient_class_support"
+                                if len(valid_classes) < 2
+                                else "not_evaluable_no_supported_validation_samples"
+                            ),
+                            "supported_train_classes": valid_classes,
+                            "n_val_total": n_val_total,
+                            "n_val_evaluated": 0,
+                            "n_val_excluded_unsupported": n_val_total,
+                            "coverage": 0.0 if n_val_total > 0 else None,
+                        }
+                        continue
+
+                    for r in va_eval:
+                        prag_preds[attr]["by_lang"][r.language]["n_evaluated"] += 1
+                    for r in va_labeled:
+                        if str(getattr(r.pragmatic_annotations, attr)) not in valid_set:
+                            prag_preds[attr]["by_lang"][r.language]["n_excluded"] += 1
+                    prag_preds[attr]["n_excluded_unsupported"] += n_excluded
+
+                    tr_sub = [
+                        r for r in tr_labeled if str(getattr(r.pragmatic_annotations, attr)) in valid_set
+                    ]
                     x_tr = np.stack([features_by_record_id[r.record_id] @ w_prop for r in tr_sub]).astype(np.float64)
                     y_tr = [str(getattr(r.pragmatic_annotations, attr)) for r in tr_sub]
                     w_cls, b_cls = _fit_ridge_classifier(x_tr, y_tr, valid_classes, l2_reg=l2_reg)
@@ -988,23 +1126,67 @@ def run_e1_representational_pilot(
                     rng_ctrl.shuffle(y_tr_shuf)
                     w_cls_s, b_cls_s = _fit_ridge_classifier(x_tr, y_tr_shuf, valid_classes, l2_reg=l2_reg)
 
-                    x_va = np.stack([features_by_record_id[r.record_id] @ w_prop for r in va_labeled]).astype(np.float64)
-                    y_va = [str(getattr(r.pragmatic_annotations, attr)) for r in va_labeled]
+                    # Evaluate BOTH real classifier and shuffled control on the exact same va_eval subset
+                    x_va = np.stack([features_by_record_id[r.record_id] @ w_prop for r in va_eval]).astype(np.float64)
+                    y_va = [str(getattr(r.pragmatic_annotations, attr)) for r in va_eval]
                     preds = _predict_ridge_classifier(x_va, w_cls, b_cls, valid_classes)
                     preds_s = _predict_ridge_classifier(x_va, w_cls_s, b_cls_s, valid_classes)
+
+                    acc = sum(1 for yt, yp in zip(y_va, preds) if yt == yp) / len(y_va)
+                    acc_s = sum(1 for yt, yp in zip(y_va, preds_s) if yt == yp) / len(y_va)
+                    fold_prag_summary[attr] = {
+                        "evaluable": True,
+                        "supported_train_classes": valid_classes,
+                        "n_val_total": n_val_total,
+                        "n_val_evaluated": len(y_va),
+                        "n_val_excluded_unsupported": n_excluded,
+                        "coverage": round(len(y_va) / n_val_total, 4) if n_val_total > 0 else None,
+                        "accuracy": round(acc, 4),
+                        "shuffled_control_accuracy": round(acc_s, 4),
+                    }
+                    prag_preds[attr]["y_true"].extend(y_va)
+                    prag_preds[attr]["y_pred"].extend(preds)
+                    prag_preds[attr]["y_pred_shuffled"].extend(preds_s)
                 else:
                     # Separate ID and EN pragmatic heads (C1 on shared rep; C2 on factorized pragmatic rep)
+                    # Perform training class-support filtering independently per language.
                     y_va, preds, preds_s = [], [], []
-                    lang_evaluable = False
+                    per_lang_fold: dict[str, Any] = {}
+                    n_excluded_fold = 0
+
                     for lang in ("id", "en"):
                         tr_l = [r for r in tr_labeled if r.language == lang]
                         va_l = [r for r in va_labeled if r.language == lang]
-                        c_l = Counter(getattr(r.pragmatic_annotations, attr) for r in tr_l)
+                        n_va_l_total = len(va_l)
+                        prag_preds[attr]["by_lang"][lang]["n_total"] += n_va_l_total
+
+                        c_l = Counter(str(getattr(r.pragmatic_annotations, attr)) for r in tr_l)
                         cls_l = sorted(c for c, cnt in c_l.items() if cnt >= 2)
-                        if len(cls_l) < 2 or not va_l:
+                        cls_l_set = set(cls_l)
+                        va_l_eval = [
+                            r for r in va_l if str(getattr(r.pragmatic_annotations, attr)) in cls_l_set
+                        ]
+
+                        if len(cls_l) < 2 or not va_l_eval:
+                            n_excluded_fold += n_va_l_total
+                            prag_preds[attr]["by_lang"][lang]["n_excluded"] += n_va_l_total
+                            per_lang_fold[lang] = {
+                                "evaluable": False,
+                                "supported_train_classes": cls_l,
+                                "n_val_total": n_va_l_total,
+                                "n_val_evaluated": 0,
+                                "n_val_excluded_unsupported": n_va_l_total,
+                            }
                             continue
-                        lang_evaluable = True
-                        tr_l_sub = [r for r in tr_l if getattr(r.pragmatic_annotations, attr) in cls_l]
+
+                        n_ex_l = n_va_l_total - len(va_l_eval)
+                        n_excluded_fold += n_ex_l
+                        prag_preds[attr]["by_lang"][lang]["n_evaluated"] += len(va_l_eval)
+                        prag_preds[attr]["by_lang"][lang]["n_excluded"] += n_ex_l
+
+                        tr_l_sub = [
+                            r for r in tr_l if str(getattr(r.pragmatic_annotations, attr)) in cls_l_set
+                        ]
                         w_p = w_prag_by_lang[lang]
                         x_tr_l = np.stack([features_by_record_id[r.record_id] @ w_p for r in tr_l_sub]).astype(np.float64)
                         y_tr_l = [str(getattr(r.pragmatic_annotations, attr)) for r in tr_l_sub]
@@ -1014,25 +1196,51 @@ def run_e1_representational_pilot(
                         rng_ctrl.shuffle(y_tr_l_s)
                         w_cs, b_cs = _fit_ridge_classifier(x_tr_l, y_tr_l_s, cls_l, l2_reg=l2_reg)
 
-                        x_va_l = np.stack([features_by_record_id[r.record_id] @ w_p for r in va_l]).astype(np.float64)
-                        y_va.extend(str(getattr(r.pragmatic_annotations, attr)) for r in va_l)
-                        preds.extend(_predict_ridge_classifier(x_va_l, w_c, b_c, cls_l))
-                        preds_s.extend(_predict_ridge_classifier(x_va_l, w_cs, b_cs, cls_l))
+                        # Evaluate BOTH real classifier and shuffled control on exact same va_l_eval subset
+                        x_va_l = np.stack([features_by_record_id[r.record_id] @ w_p for r in va_l_eval]).astype(np.float64)
+                        y_va_l = [str(getattr(r.pragmatic_annotations, attr)) for r in va_l_eval]
+                        p_l = _predict_ridge_classifier(x_va_l, w_c, b_c, cls_l)
+                        ps_l = _predict_ridge_classifier(x_va_l, w_cs, b_cs, cls_l)
 
-                    if not lang_evaluable:
-                        fold_prag_summary[attr] = "not_evaluable_insufficient_per_language_support"
+                        y_va.extend(y_va_l)
+                        preds.extend(p_l)
+                        preds_s.extend(ps_l)
+                        per_lang_fold[lang] = {
+                            "evaluable": True,
+                            "supported_train_classes": cls_l,
+                            "n_val_total": n_va_l_total,
+                            "n_val_evaluated": len(y_va_l),
+                            "n_val_excluded_unsupported": n_ex_l,
+                        }
+
+                    prag_preds[attr]["n_excluded_unsupported"] += n_excluded_fold
+                    if not y_va:
+                        fold_prag_summary[attr] = {
+                            "evaluable": False,
+                            "reason": "not_evaluable_insufficient_per_language_support",
+                            "n_val_total": n_val_total,
+                            "n_val_evaluated": 0,
+                            "n_val_excluded_unsupported": n_excluded_fold,
+                            "coverage": 0.0 if n_val_total > 0 else None,
+                            "per_language": per_lang_fold,
+                        }
                         continue
 
-                acc = sum(1 for yt, yp in zip(y_va, preds) if yt == yp) / len(y_va)
-                acc_s = sum(1 for yt, yp in zip(y_va, preds_s) if yt == yp) / len(y_va)
-                fold_prag_summary[attr] = {
-                    "n_val": len(y_va),
-                    "accuracy": round(acc, 4),
-                    "shuffled_control_accuracy": round(acc_s, 4),
-                }
-                prag_preds[attr]["y_true"].extend(y_va)
-                prag_preds[attr]["y_pred"].extend(preds)
-                prag_preds[attr]["y_pred_shuffled"].extend(preds_s)
+                    acc = sum(1 for yt, yp in zip(y_va, preds) if yt == yp) / len(y_va)
+                    acc_s = sum(1 for yt, yp in zip(y_va, preds_s) if yt == yp) / len(y_va)
+                    fold_prag_summary[attr] = {
+                        "evaluable": True,
+                        "n_val_total": n_val_total,
+                        "n_val_evaluated": len(y_va),
+                        "n_val_excluded_unsupported": n_excluded_fold,
+                        "coverage": round(len(y_va) / n_val_total, 4) if n_val_total > 0 else None,
+                        "accuracy": round(acc, 4),
+                        "shuffled_control_accuracy": round(acc_s, 4),
+                        "per_language": per_lang_fold,
+                    }
+                    prag_preds[attr]["y_true"].extend(y_va)
+                    prag_preds[attr]["y_pred"].extend(preds)
+                    prag_preds[attr]["y_pred_shuffled"].extend(preds_s)
 
             fold_results.append(
                 {
@@ -1072,20 +1280,40 @@ def run_e1_representational_pilot(
             yt = prag_preds[attr]["y_true"]
             yp = prag_preds[attr]["y_pred"]
             yps = prag_preds[attr]["y_pred_shuffled"]
+            n_tot = int(prag_preds[attr]["n_total_validation"])
+            n_ex = int(prag_preds[attr]["n_excluded_unsupported"])
+            cov = round(len(yt) / n_tot, 4) if n_tot > 0 else 0.0
+            by_lang_cov = {
+                lang: {
+                    "n_total": int(d["n_total"]),
+                    "n_evaluated": int(d["n_evaluated"]),
+                    "n_excluded_unsupported": int(d["n_excluded"]),
+                    "coverage": round(d["n_evaluated"] / d["n_total"], 4) if d["n_total"] > 0 else 0.0,
+                }
+                for lang, d in prag_preds[attr]["by_lang"].items()
+            }
             if len(yt) < 4 or len(set(yt)) < 2:
                 pragmatic_summary[attr] = {
                     "evaluable": False,
+                    "n_total_validation": n_tot,
                     "n_evaluated": len(yt),
+                    "n_excluded_unsupported": n_ex,
+                    "coverage": cov,
+                    "per_language_coverage": by_lang_cov,
                     "reason": "Insufficient evaluated samples or classes across LOSO folds",
                 }
             else:
                 pragmatic_summary[attr] = {
                     "evaluable": True,
+                    "n_total_validation": n_tot,
                     "n_evaluated": len(yt),
+                    "n_excluded_unsupported": n_ex,
+                    "coverage": cov,
                     "accuracy": round(sum(1 for a, b in zip(yt, yp) if a == b) / len(yt), 4),
                     "shuffled_label_control_accuracy": round(
                         sum(1 for a, b in zip(yt, yps) if a == b) / len(yt), 4
                     ),
+                    "per_language_coverage": by_lang_cov,
                 }
 
         configs_out[cfg_name] = {
@@ -1109,7 +1337,7 @@ def run_e1_representational_pilot(
             "seed": seed,
             "cv": "LOSO_by_scenario_id",
             "alignment_projection": {
-                "objective": "symmetric_infonce_with_exact_l2_norm_jacobian",
+                "objective": "symmetric_multi_positive_infonce_by_proposition_id_with_exact_l2_norm_jacobian",
                 "steps": alignment_steps,
                 "lr": alignment_lr,
                 "temperature": alignment_temperature,
@@ -1117,11 +1345,15 @@ def run_e1_representational_pilot(
             },
             "pragmatic_ridge_classifier": {
                 "l2_reg": l2_reg,
+                "min_train_class_support": 2,
+                "validation_class_filter": "exclude_validation_records_with_labels_absent_from_supported_train_classes",
             },
             "retrieval_evaluation": {
                 "candidate_bank_scope": "fixed_exact_pair_english_candidates",
                 "candidate_bank_size": len(cand_pair_ids),
+                "relevance_criterion": "proposition_id_multi_positive",
                 "projection_alignment": "single_fold_projection_applied_to_query_and_full_candidate_bank",
+                "shuffled_control": "proposition_group_preserving_permutation",
             },
         },
         "sample_counts": {
@@ -1129,6 +1361,7 @@ def run_e1_representational_pilot(
             "human_reviewed_records": len(human_records),
             "unique_scenarios": len(scenarios),
             "pilot_exact_alignment_pairs": len(pilot_pairs),
+            "unique_exact_propositions": len(set(cand_prop_ids)),
             "canonical_independently_adjudicated_pairs": len(canonical_pairs),
         },
         "configurations": configs_out,
