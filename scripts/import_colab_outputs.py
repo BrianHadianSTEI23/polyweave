@@ -31,6 +31,8 @@ ALLOWED_ARTIFACT_NAMES: frozenset[str] = frozenset(
         "extracted_representations.npz",
         "experiment_results.json",
         "annotation_validation.json",
+        "blt_patch_sequences.npz",
+        "extraction_metadata.json",
     }
 )
 
