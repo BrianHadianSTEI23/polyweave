@@ -1,0 +1,20 @@
+{
+  "valid": true,
+  "csv_path": "data/annotation/researcher_annotation_template.csv",
+  "total_rows": 12,
+  "imported_records": 24,
+  "pilot_alignment_eligible_pairs": 9,
+  "canonical_adjudicated_eligible_pairs": 0,
+  "uncertain_or_excluded_pairs": [
+    "PAIR-002:partial",
+    "PAIR-009:partial",
+    "PAIR-010:partial"
+  ],
+  "row_error_count": 0,
+  "global_error_count": 0,
+  "row_errors": [],
+  "global_errors": [],
+  "warnings": [
+    "Single-researcher annotations are recorded as native_review_status='human_reviewed_single' for pilot reference only (canonical independently_adjudicated eligible pairs = 0)."
+  ]
+}

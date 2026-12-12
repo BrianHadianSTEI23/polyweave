@@ -1,0 +1,65 @@
+{
+  "total_records": 24,
+  "unique_scenarios": 6,
+  "unique_pairs": 12,
+  "unique_propositions": 6,
+  "provisional_records": 0,
+  "ground_truth_eligible_records": 0,
+  "ground_truth_eligible_pairs": 0,
+  "is_validated_ground_truth": false,
+  "counts": {
+    "language": {
+      "en": 12,
+      "id": 12
+    },
+    "speech_act": {
+      "apology": 4,
+      "disagreement": 4,
+      "refusal": 8,
+      "request": 8
+    },
+    "register": {
+      "casual": 8,
+      "formal": 8,
+      "neutral": 8
+    },
+    "social_relationship": {
+      "peer": 12,
+      "superior": 6,
+      "unfamiliar": 6
+    },
+    "imposition": {
+      "high": 8,
+      "low": 8,
+      "medium": 8
+    },
+    "context": {
+      "institutional": 4,
+      "personal": 8,
+      "professional": 12
+    },
+    "native_review_status": {
+      "human_reviewed_single": 24
+    },
+    "equivalence_status": {
+      "candidate_propositional_equivalent": 18,
+      "partial_equivalent": 6
+    }
+  },
+  "utf8_stats": {
+    "total_unicode_chars": 2461,
+    "total_utf8_bytes": 2573,
+    "byte_to_char_ratio": 1.0455,
+    "records_with_multibyte_utf8": 23,
+    "total_multibyte_chars": 62,
+    "total_marker_spans": 59
+  },
+  "grouped_split_preview": {
+    "seed": 42,
+    "counts_by_record": {
+      "test": 4,
+      "train": 16,
+      "val": 4
+    }
+  }
+}

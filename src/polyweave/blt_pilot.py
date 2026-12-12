@@ -289,6 +289,21 @@ def extract_blt1b_representations(
 
     # Check if official local paths override remote HF auth blocker
     using_local = bool(local_blt_dir and local_entropy_dir)
+    provisional_n = sum(1 for r in records if r.is_provisional)
+    human_single_n = sum(1 for r in records if r.native_review_status == "human_reviewed_single")
+    if provisional_n > 0:
+        prov_msg = (
+            f"Input dataset contains {provisional_n}/{len(records)} provisional records; "
+            "baseline inference metrics are preliminary diagnostics, not human ground truth."
+        )
+    elif human_single_n > 0:
+        prov_msg = (
+            f"Input dataset contains {human_single_n}/{len(records)} single-researcher pilot records "
+            "(native_review_status='human_reviewed_single'), NOT independently adjudicated ground truth."
+        )
+    else:
+        prov_msg = "All records are independently_adjudicated."
+
     if not using_local and not preflight["ready_for_real_blt1b_inference"]:
         result = {
             "status": "BLOCKED_CANNOT_LOAD_OFFICIAL_BLT1B",
@@ -296,10 +311,7 @@ def extract_blt1b_representations(
             "representations_extracted": False,
             "dataset_path": str(dataset_jsonl_path),
             "record_count": len(records),
-            "dataset_provenance_warning": (
-                "Input dataset contains synthetic_provisional records; even once Stage A executes, "
-                "baseline inference metrics are preliminary diagnostics, not human ground truth."
-            ),
+            "dataset_provenance_warning": prov_msg,
             "official_model_requested": OFFICIAL_BLT_REPO,
             "official_entropy_model_requested": OFFICIAL_ENTROPY_REPO,
             "model_substituted": False,
