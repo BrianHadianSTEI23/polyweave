@@ -4,7 +4,7 @@
 Multilingual language models should not necessarily force all equivalent communicative content into a completely shared representation. Instead, they should share genuinely transferable information while retaining language- and context-conditioned representations needed to preserve pragmatic and sociolinguistic distinctions.
 
 \subsection{Falsifiable Hypotheses}
-Every hypothesis below is explicitly falsifiable; none has been empirically tested or confirmed to date.
+Every hypothesis below is explicitly falsifiable. Bounded pilot diagnostics from \textbf{E1} (frozen BLT-1B) and \textbf{E2} ($38.1\text{K}$-parameter LC-HBLT proof-of-concept) are summarized in Section~\ref{sec:pilot_results}; none of \textbf{H1}--\textbf{H4} is claimed to be conclusively confirmed.
 
 \begin{itemize}
   \item \textbf{H1 (Predictability--Abstraction Mismatch):} Entropy-based dynamic byte patching may fail to allocate computation proportionally to the linguistic importance of low-entropy grammatical structures (e.g., negation markers, affixal dependencies, or closed-class scope particles) or their contribution to long-range dependencies. \emph{Falsification:} H1 is falsified if, across controlled data-scale, model-size, and FLOPs sweeps, entropy patching matches or exceeds fixed-granularity and linguistically aligned controls on nested syntax and negation scope.
@@ -34,7 +34,7 @@ HiLP \cite{shi2026hilp} & arXiv:2608.05806 (Preprint) & No (tokenized) & Yes (au
 MAD-X \cite{pfeiffer2020madx} & EMNLP 2020 (Peer-rev.) & No (subword) & No & Yes (adapters) & Task/lang only & No \\
 Zhang et al.\ \cite{zhang2026oneform} & EMNLP 2026 (Peer-rev.) & No (orth./rom./IPA) & No & Script equalization & No & No \\
 \midrule
-\textbf{LC-HBLT (Proposed)} & \textbf{Proposal (Unexecuted)} & \textbf{Lang-cond.\ entropy} & \textbf{Yes (L1 \& L2)} & \textbf{Yes (Level 0)} & \textbf{Yes ($z_{\mathrm{prop}}$ vs.\ $z_{\mathrm{prag}}$)} & \textbf{Planned (Exp.\ D)} \\
+\textbf{LC-HBLT (PolyWeave)} & \textbf{E2 CPU Pilot ($38.1\text{K}$)} & \textbf{Lang-cond.\ proxy (E2)} & \textbf{Yes (L1 \& L2)} & \textbf{Yes (FiLM L0)} & \textbf{Yes ($z_{\mathrm{prop}}$ vs.\ $z_{\mathrm{prag}}$)} & \textbf{Planned (Exp.\ D)} \\
 \bottomrule
 \end{tabular}
 \end{table*}

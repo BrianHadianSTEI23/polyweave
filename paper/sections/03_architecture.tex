@@ -62,6 +62,14 @@ When human-adjudicated pragmatic labels are available on training splits ($\beta
 
 \subsubsection{Composite Proposed Objective}
 \begin{align}
-  L_{\mathrm{total}} =\;& L_{\mathrm{byte\_AR}} + L_{\mathrm{hierarchical}} + \alpha L_{\mathrm{content}} \nonumber \\
+  L_{\mathrm{total}} =\;& L_{\mathrm{byte\_AR}} + \lambda_h L_{\mathrm{hierarchical}} + \alpha L_{\mathrm{content}} \nonumber \\
   &+ \beta L_{\mathrm{pragmatic}} + \gamma L_{\mathrm{regularization}}.
 \end{align}
+
+\subsection{Implemented E2 CPU Proof-of-Concept (\texttt{src/polyweave/lc\_hblt.py})}
+To test architectural mechanics locally without fabricating foundation-scale claims, Experiment~\textbf{E2} implements a compact, deterministic $38{,}128$-parameter CPU prototype preserving all three hierarchical levels:
+\begin{itemize}
+  \item \textbf{Level~0:} A shared $256\times 32$ byte embedding table feeds a 2-layer strictly causal dilated temporal encoder (\texttt{kernel\_size=3}, dilations $1,2$), followed by a language-conditioned residual FiLM adapter $h'_t = (1+\gamma_l)\odot h_t + \beta_l$ ($e_l \in \mathbb{R}^{16}$) and a $32\to 256$ next-byte autoregressive head. Because E1 Stage~A outputs record per-utterance patch summaries rather than per-byte entropy arrays, E2 forms UTF-8-safe patches via a lightweight Laplace-smoothed bigram byte-surprisal proxy estimated strictly on training-fold bytes ($q=0.65$, max $8$ bytes/patch, boundaries restricted to UTF-8 codepoint starts). This proxy is explicitly distinguished from Meta's pretrained \texttt{facebook/blt-entropy} model.
+  \item \textbf{Level~1 \& Level~2:} Pooled patch vectors pass through a causal temporal patch encoder factorized into $z_l^{(1)} = [z_{\mathrm{shared}}^{(1)} \in \mathbb{R}^{16},\; z_{\mathrm{specific},l}^{(1)} \in \mathbb{R}^{16}]$ (with FiLM on $z_{\mathrm{specific},l}^{(1)}$) and stop-gradient next-patch predictor $P_1(z_m^{(1)}) \to \operatorname{sg}(z_{m+1}^{(1)})$. Level~2 derives $z_{\mathrm{proposition}}^{(2)} \in \mathbb{R}^{16}$ exclusively from $z_{\mathrm{shared}}^{(1)}$ and $z_{\mathrm{pragmatic},l,c}^{(2)} \in \mathbb{R}^{16}$ from $[z_{\mathrm{specific},l}^{(1)}, c_{\mathrm{internal}}]$ (an internal sequence summary; no target labels or IDs ever enter the encoder) with language FiLM, paired with a half-utterance causal predictor $P_2$ and per-language pragmatic heads on $z_{\mathrm{pragmatic},l,c}^{(2)}$.
+  \item \textbf{Multi-Positive Alignment \& Fixed Training Budget:} $L_{\mathrm{content}}$ implements symmetric multi-positive InfoNCE grouped by canonical \texttt{proposition\_id} ($P(i)=\{j:\operatorname{prop}(j)=\operatorname{prop}(i)\}$, temperature $T=0.2$) so distinct pragmatic realizations of the same proposition are jointly treated as positives. Coefficients are pre-registered without sweeping ($\lambda_h=0.5$, $\alpha=1.0$, $\beta=1.0$, $\gamma=0.2$, AdamW $\text{lr}=3\times 10^{-3}$, weight decay $10^{-2}$, $40$ epochs, seed $42$).
+\end{itemize}
