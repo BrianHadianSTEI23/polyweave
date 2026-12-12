@@ -480,6 +480,103 @@ def get_eligible_alignment_pairs(
     return eligible_pairs
 
 
+def check_researcher_pilot_alignment_eligibility(
+    pair_records: list[PolyWeaveRecord],
+) -> PairEligibilityResult:
+    """Evaluate pair-level eligibility for the single-researcher BLT-1B pilot (`E1`).
+
+    This gate is strictly separate from the canonical independently adjudicated
+    `get_eligible_alignment_pairs()` gate (which remains unchanged). It admits
+    a pair ONLY when all six pilot conditions hold:
+    1. Exactly one Indonesian (`id`) and one English (`en`) record exist.
+    2. Both records share consistent `pair_id`, `proposition_id`, and pair metadata.
+    3. Both records are manually annotated (`native_review_status` in
+       `{'human_reviewed_single', 'independently_adjudicated'}`).
+    4. Both records have explicit, compatible pair-level annotation results.
+    5. All required annotation fields, enums, and UTF-8 marker spans pass validation.
+    6. Both records are marked `pragmatic_annotations.propositional_equivalence == 'exact'`.
+
+    Partial and non-equivalent pairs remain in the dataset for pragmatic analysis
+    but are excluded from exact propositional alignment training.
+    """
+    pair_id = pair_records[0].pair_id if pair_records else "<empty>"
+    reasons: list[str] = []
+
+    if len(pair_records) != 2:
+        reasons.append(f"Expected exactly 2 records in pair, found {len(pair_records)}")
+        return PairEligibilityResult(pair_id=pair_id, eligible=False, reasons=tuple(reasons))
+
+    unique_pair_ids = {r.pair_id for r in pair_records}
+    if len(unique_pair_ids) != 1:
+        reasons.append(f"Records do not share a single pair_id: {sorted(unique_pair_ids)}")
+
+    langs = [r.language for r in pair_records]
+    if sorted(langs) != ["en", "id"]:
+        reasons.append(f"Pair must contain exactly one 'id' and one 'en' record, got {langs}")
+
+    for rec in pair_records:
+        if rec.native_review_status not in HUMAN_REVIEWED_STATUSES:
+            reasons.append(
+                f"{rec.record_id}: native_review_status is '{rec.native_review_status}', "
+                f"pilot requires one of {sorted(HUMAN_REVIEWED_STATUSES)}"
+            )
+        if rec.pragmatic_annotations.propositional_equivalence != "exact":
+            reasons.append(
+                f"{rec.record_id}: pragmatic_annotations.propositional_equivalence is "
+                f"{rec.pragmatic_annotations.propositional_equivalence!r}, "
+                "pilot alignment requires 'exact'"
+            )
+
+    ref, other = pair_records[0], pair_records[1]
+    for shared_field in PAIR_SHARED_METADATA_FIELDS:
+        if getattr(other, shared_field) != getattr(ref, shared_field):
+            reasons.append(
+                f"Pair metadata mismatch on '{shared_field}': "
+                f"{getattr(ref, shared_field)!r} != {getattr(other, shared_field)!r}"
+            )
+
+    if (
+        ref.pragmatic_annotations.propositional_equivalence
+        != other.pragmatic_annotations.propositional_equivalence
+    ):
+        reasons.append(
+            "Pair-level propositional_equivalence mismatch across members: "
+            f"{ref.pragmatic_annotations.propositional_equivalence!r} != "
+            f"{other.pragmatic_annotations.propositional_equivalence!r}"
+        )
+
+    report = validate_records(pair_records)
+    if not report.valid:
+        for err in report.errors:
+            reasons.append(f"Validation failure: {err}")
+
+    return PairEligibilityResult(
+        pair_id=pair_id,
+        eligible=len(reasons) == 0,
+        reasons=tuple(reasons),
+    )
+
+
+def get_researcher_pilot_alignment_pairs(
+    records: list[PolyWeaveRecord],
+) -> list[tuple[PolyWeaveRecord, PolyWeaveRecord]]:
+    """Return `(id_record, en_record)` pairs eligible for the researcher-annotated pilot.
+
+    Does NOT weaken or modify `get_eligible_alignment_pairs()`.
+    """
+    by_pair: dict[str, list[PolyWeaveRecord]] = defaultdict(list)
+    for rec in records:
+        by_pair[rec.pair_id].append(rec)
+
+    eligible_pairs: list[tuple[PolyWeaveRecord, PolyWeaveRecord]] = []
+    for pid, members in sorted(by_pair.items()):
+        verdict = check_researcher_pilot_alignment_eligibility(members)
+        if verdict.eligible:
+            by_lang = {m.language: m for m in members}
+            eligible_pairs.append((by_lang["id"], by_lang["en"]))
+    return eligible_pairs
+
+
 def validate_dataset_file(
     path: str | Path,
     split_assignments: dict[str, str] | None = None,

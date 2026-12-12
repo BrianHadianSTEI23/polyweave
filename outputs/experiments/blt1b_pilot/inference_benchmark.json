@@ -1,0 +1,156 @@
+{
+  "status": "BLOCKED_CANNOT_LOAD_OFFICIAL_BLT1B",
+  "inference_executed": false,
+  "representations_extracted": false,
+  "dataset_path": "/home/brian-hadian/vs-code-data/Python/polyweave/data/seed/id_en_pragmatic_seed.jsonl",
+  "record_count": 24,
+  "dataset_provenance_warning": "Input dataset contains synthetic_provisional records; even once Stage A executes, baseline inference metrics are preliminary diagnostics, not human ground truth.",
+  "official_model_requested": "facebook/blt-1b",
+  "official_entropy_model_requested": "facebook/blt-entropy",
+  "model_substituted": false,
+  "preflight": {
+    "timestamp_utc": "2026-12-12T20:07:51Z",
+    "official_checkpoints": {
+      "blt_repo": "facebook/blt-1b",
+      "entropy_repo": "facebook/blt-entropy",
+      "implementation_repo": "https://github.com/facebookresearch/blt"
+    },
+    "hardware": {
+      "cpu_model": "12th Gen Intel(R) Core(TM) i5-12500H",
+      "cpu_logical_cores": 16,
+      "gpu": {
+        "available": true,
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "vram_total_mib": 4096,
+        "vram_used_mib": 150,
+        "vram_free_mib": 3621,
+        "driver_version": "595.99.02",
+        "cuda_driver_version": "13.2"
+      },
+      "memory": {
+        "ram_total_gib": 7.48,
+        "ram_available_gib": 1.41,
+        "swap_total_gib": 12.0,
+        "swap_free_gib": 6.23
+      },
+      "disk": {
+        "mount_checked": "/home/brian-hadian",
+        "total_gib": 439.21,
+        "used_gib": 406.41,
+        "free_gib": 12.25
+      }
+    },
+    "software": {
+      "python_version": "3.13.18",
+      "torch": {
+        "installed": true,
+        "version": "2.14.1+cu126",
+        "cuda_available": true,
+        "cuda_runtime_version": "12.6",
+        "device_name": "NVIDIA GeForce RTX 3050 Laptop GPU"
+      },
+      "bytelatent_installed": false,
+      "xformers_installed": false,
+      "hf_auth_present": false,
+      "blt_1b_locally_cached": false,
+      "blt_entropy_locally_cached": false
+    },
+    "remote_hf_metadata": {
+      "blt_1b": {
+        "reachable": true,
+        "repo_id": "facebook/blt-1b",
+        "gated": "manual",
+        "total_bytes": 9465968024,
+        "total_gb": 9.466,
+        "files": [
+          {
+            "rfilename": ".gitattributes",
+            "size_mb": 0.0
+          },
+          {
+            "rfilename": "LICENSE",
+            "size_mb": 0.01
+          },
+          {
+            "rfilename": "README.md",
+            "size_mb": 0.0
+          },
+          {
+            "rfilename": "config.json",
+            "size_mb": 0.0
+          },
+          {
+            "rfilename": "entropy_model/consolidated.pth",
+            "size_mb": 199.06
+          },
+          {
+            "rfilename": "entropy_model/consolidated_with_rope.pth",
+            "size_mb": 199.07
+          },
+          {
+            "rfilename": "entropy_model/params.json",
+            "size_mb": 0.0
+          },
+          {
+            "rfilename": "model.safetensors",
+            "size_mb": 9067.81
+          },
+          {
+            "rfilename": "train_args.json",
+            "size_mb": 0.01
+          }
+        ]
+      },
+      "blt_entropy": {
+        "reachable": true,
+        "repo_id": "facebook/blt-entropy",
+        "gated": "manual",
+        "total_bytes": 199041595,
+        "total_gb": 0.199,
+        "files": [
+          {
+            "rfilename": ".gitattributes",
+            "size_mb": 0.0
+          },
+          {
+            "rfilename": "README.md",
+            "size_mb": 0.0
+          },
+          {
+            "rfilename": "config.json",
+            "size_mb": 0.0
+          },
+          {
+            "rfilename": "model.safetensors",
+            "size_mb": 199.04
+          }
+        ]
+      },
+      "blt_1b_config_http_unauthenticated": 401
+    },
+    "ready_for_real_blt1b_inference": false,
+    "hard_blockers": [
+      "BLOCKED_HF_GATED_ACCESS_MISSING_AUTH",
+      "BLOCKED_BYTELATENT_NOT_INSTALLED"
+    ],
+    "diagnostics": [
+      {
+        "code": "BLOCKED_HF_GATED_ACCESS_MISSING_AUTH",
+        "detail": "facebook/blt-1b and facebook/blt-entropy require manual Hugging Face access approval (HTTP 401 without token); no local cache or HF token detected."
+      },
+      {
+        "code": "BLOCKED_BYTELATENT_NOT_INSTALLED",
+        "detail": "Official https://github.com/facebookresearch/blt (`bytelatent`) package is not installed in this Python environment (requires pinned xformers build)."
+      },
+      {
+        "code": "WARNING_VRAM_BELOW_BLT1B_CHECKPOINT_SIZE",
+        "detail": "RTX 3050 has 3621 MiB free / 4096 MiB total VRAM, whereas facebook/blt-1b model.safetensors is ~9.07 GB (dominated by hash n-gram tables + 1B weights); full GPU placement is infeasible without CPU-offloaded hash embeddings."
+      },
+      {
+        "code": "WARNING_LOW_SYSTEM_RAM_FOR_CPU_OFFLOAD",
+        "detail": "Host has 7.48 GiB total RAM (1.41 GiB available; 6.23 GiB free swap), creating severe OOM/swap-thrash risk when loading a 9.07 GB checkpoint onto CPU."
+      }
+    ]
+  },
+  "per_record_results": []
+}
