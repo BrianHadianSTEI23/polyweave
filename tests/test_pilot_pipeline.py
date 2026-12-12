@@ -187,3 +187,83 @@ def test_e1_loso_runner_executes_c0_c1_c2_with_controls_on_synthetic_fixture(
         assert len(out1["configurations"][cfg]["folds"]) == 6  # 6-scenario LOSO
         assert out1["configurations"][cfg]["propositional_retrieval_oof"]["evaluable"] is True
         assert out1["configurations"][cfg]["shuffled_pair_control_oof"]["evaluable"] is True
+
+
+def test_import_colab_outputs_extracts_verifies_and_cleans_notebook_bundle(
+    tmp_path: Path,
+) -> None:
+    import base64
+    import hashlib
+    import io
+    import importlib.util
+    import zipfile
+
+    script_path = Path(__file__).resolve().parent.parent / "scripts" / "import_colab_outputs.py"
+    spec = importlib.util.spec_from_file_location("import_colab_outputs", script_path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    bench_bytes = json.dumps(
+        {
+            "status": "COMPLETED_FROZEN_BLT1B_INFERENCE",
+            "inference_executed": True,
+            "official_model_used": "facebook/blt-1b",
+            "model_substituted": False,
+            "peak_vram_allocated_mib": 19200.0,
+        }
+    ).encode("utf-8")
+    exp_bytes = json.dumps(
+        {"status": "COMPLETED_PILOT_EVALUATION", "executed": True, "sample_counts": {"total_records": 24}}
+    ).encode("utf-8")
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("inference_benchmark.json", bench_bytes)
+        zf.writestr("experiment_results.json", exp_bytes)
+    raw_zip = buf.getvalue()
+
+    bundle = {
+        "zip_sha256": hashlib.sha256(raw_zip).hexdigest(),
+        "files_sha256": {
+            "inference_benchmark.json": hashlib.sha256(bench_bytes).hexdigest(),
+            "experiment_results.json": hashlib.sha256(exp_bytes).hexdigest(),
+        },
+        "zip_base64": base64.b64encode(raw_zip).decode("ascii"),
+    }
+    nb_file = tmp_path / "test_nb.ipynb"
+    nb_file.write_text(
+        json.dumps(
+            {
+                "nbformat": 4,
+                "nbformat_minor": 5,
+                "metadata": {},
+                "cells": [
+                    {
+                        "cell_type": "code",
+                        "source": ["print('bundle')"],
+                        "outputs": [
+                            {
+                                "output_type": "stream",
+                                "name": "stdout",
+                                "text": [
+                                    "===POLYWEAVE_ARTIFACT_BUNDLE_BEGIN===\n",
+                                    json.dumps(bundle) + "\n",
+                                    "===POLYWEAVE_ARTIFACT_BUNDLE_END===\n",
+                                ],
+                            }
+                        ],
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    dest = tmp_path / "local_out"
+    summary = mod.extract_bundle_from_notebook(nb_file, dest, clean_notebook_outputs=True)
+    assert summary["notebook_outputs_cleaned"] is True
+    assert (dest / "inference_benchmark.json").read_bytes() == bench_bytes
+    assert (dest / "experiment_results.json").read_bytes() == exp_bytes
+    assert summary["integrity_audit"]["official_model_used"] == "facebook/blt-1b"
+    assert "POLYWEAVE_ARTIFACT_BUNDLE_BEGIN" not in nb_file.read_text(encoding="utf-8")
