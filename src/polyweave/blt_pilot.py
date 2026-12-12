@@ -554,11 +554,77 @@ def extract_blt1b_representations(
 # ---------------------------------------------------------------------------
 
 
-def _l2_normalize(arr: Any) -> Any:
+def _l2_normalize_with_norms(arr: Any, eps: float = 1e-8) -> tuple[Any, Any]:
     import numpy as np  # type: ignore
 
     norms = np.linalg.norm(arr, axis=-1, keepdims=True)
-    return arr / np.maximum(norms, 1e-8)
+    denom = np.maximum(norms, eps)
+    return arr / denom, denom
+
+
+def _l2_normalize(arr: Any, eps: float = 1e-8) -> Any:
+    z, _ = _l2_normalize_with_norms(arr, eps=eps)
+    return z
+
+
+def _l2_norm_backward(grad_z: Any, z: Any, denom: Any) -> Any:
+    """Exact Jacobian-vector product dL/du for z = u / max(||u||_2, eps)."""
+    import numpy as np  # type: ignore
+
+    dot = np.sum(z * grad_z, axis=-1, keepdims=True)
+    return (grad_z - z * dot) / denom
+
+
+def _symmetric_infonce_loss_and_grad(
+    x_id: Any,
+    x_en: Any,
+    w: Any,
+    l2_reg: float = 1e-2,
+    temperature: float = 0.2,
+    eps: float = 1e-8,
+) -> tuple[float, Any]:
+    """Compute scalar symmetric InfoNCE + 0.5 * l2_reg * ||W||_F^2 and exact dL/dW.
+
+    Includes the exact L2-normalization Jacobian for both Indonesian and English
+    projections: dL/du = (g - z * (z^T g)) / max(||u||_2, eps).
+    """
+    import numpy as np  # type: ignore
+
+    n = x_id.shape[0]
+    u_id = x_id @ w
+    u_en = x_en @ w
+    z_id, denom_id = _l2_normalize_with_norms(u_id, eps=eps)
+    z_en, denom_en = _l2_normalize_with_norms(u_en, eps=eps)
+
+    logits = (z_id @ z_en.T) / temperature
+
+    logits_shift = logits - logits.max(axis=1, keepdims=True)
+    exp_i2e = np.exp(logits_shift)
+    sum_i2e = exp_i2e.sum(axis=1, keepdims=True)
+    log_p_i2e = logits_shift - np.log(sum_i2e)
+    p_i2e = exp_i2e / sum_i2e
+
+    logits_t = logits.T
+    logits_t_shift = logits_t - logits_t.max(axis=1, keepdims=True)
+    exp_e2i = np.exp(logits_t_shift)
+    sum_e2i = exp_e2i.sum(axis=1, keepdims=True)
+    log_p_e2i = logits_t_shift - np.log(sum_e2i)
+    p_e2i = exp_e2i / sum_e2i
+
+    loss_i2e = -float(np.mean(np.diag(log_p_i2e)))
+    loss_e2i = -float(np.mean(np.diag(log_p_e2i)))
+    reg_loss = 0.5 * l2_reg * float(np.sum(w * w))
+    total_loss = 0.5 * (loss_i2e + loss_e2i) + reg_loss
+
+    eye = np.eye(n, dtype=np.float64)
+    d_logits = 0.5 * ((p_i2e - eye) + (p_e2i - eye).T) / (n * temperature)
+    grad_z_id = d_logits @ z_en
+    grad_z_en = d_logits.T @ z_id
+
+    grad_u_id = _l2_norm_backward(grad_z_id, z_id, denom_id)
+    grad_u_en = _l2_norm_backward(grad_z_en, z_en, denom_en)
+    grad_w = (x_id.T @ grad_u_id) + (x_en.T @ grad_u_en) + l2_reg * w
+    return total_loss, grad_w
 
 
 def _fit_linear_alignment_projection(
@@ -581,24 +647,14 @@ def _fit_linear_alignment_projection(
     if n < 2:
         return w
 
-    eye = np.eye(n, dtype=np.float64)
     for _ in range(steps):
-        z_id = _l2_normalize(x_id @ w)
-        z_en = _l2_normalize(x_en @ w)
-        logits = (z_id @ z_en.T) / temperature
-        logits_max = logits.max(axis=1, keepdims=True)
-        p_i2e = np.exp(logits - logits_max)
-        p_i2e /= p_i2e.sum(axis=1, keepdims=True)
-
-        logits_t = logits.T
-        logits_t_max = logits_t.max(axis=1, keepdims=True)
-        p_e2i = np.exp(logits_t - logits_t_max)
-        p_e2i /= p_e2i.sum(axis=1, keepdims=True)
-
-        d_logits = 0.5 * ((p_i2e - eye) + (p_e2i - eye).T) / (n * temperature)
-        grad_z_id = d_logits @ z_en
-        grad_z_en = d_logits.T @ z_id
-        grad_w = (x_id.T @ grad_z_id) + (x_en.T @ grad_z_en) + l2_reg * w
+        _, grad_w = _symmetric_infonce_loss_and_grad(
+            x_id=x_id,
+            x_en=x_en,
+            w=w,
+            l2_reg=l2_reg,
+            temperature=temperature,
+        )
         w -= lr * grad_w
     return w
 
@@ -633,37 +689,81 @@ def _predict_ridge_classifier(x: Any, w: Any, b: Any, classes: list[str]) -> lis
     return [classes[int(i)] for i in idxs]
 
 
-def _retrieval_metrics(z_id: Any, z_en: Any) -> dict[str, Any]:
-    """Cross-lingual Indonesian -> English propositional retrieval metrics."""
+def _evaluate_fold_retrieval_queries(
+    x_query_id: Any,
+    query_pair_ids: list[str],
+    x_cand_en: Any,
+    cand_pair_ids: list[str],
+    w_proj: Any,
+) -> list[dict[str, Any]]:
+    """Rank held-out Indonesian queries against the full fixed English candidate bank
+    using a SINGLE fold-specific projection matrix ``w_proj``.
+
+    Critical invariant: both the query and every English candidate are projected
+    with ``w_proj`` before computing cosine similarities, so embeddings from
+    different fold-specific projection spaces are never mixed.
+    """
     import numpy as np  # type: ignore
 
-    n = z_id.shape[0]
-    if n < 2:
+    cand_idx_map = {pid: idx for idx, pid in enumerate(cand_pair_ids)}
+    z_q = _l2_normalize(x_query_id @ w_proj)
+    z_cand = _l2_normalize(x_cand_en @ w_proj)
+    sim = z_q @ z_cand.T  # shape: (n_queries, n_candidates)
+    n_cand = len(cand_pair_ids)
+
+    query_results: list[dict[str, Any]] = []
+    for i, pid in enumerate(query_pair_ids):
+        if pid not in cand_idx_map:
+            raise ValueError(f"Query pair_id '{pid}' not found in fixed English candidate bank.")
+        true_idx = cand_idx_map[pid]
+        row = sim[i]
+        pos_sim = float(row[true_idx])
+        neg_sims = [float(row[j]) for j in range(n_cand) if j != true_idx]
+        # 1-indexed rank (number of candidates strictly more similar than the true match + 1)
+        rank = 1 + int(np.sum(row > row[true_idx]))
+        query_results.append(
+            {
+                "pair_id": pid,
+                "rank": rank,
+                "pos_cosine": pos_sim,
+                "neg_cosines": neg_sims,
+                "n_candidates": n_cand,
+            }
+        )
+    return query_results
+
+
+def _aggregate_fold_retrieval_results(
+    query_results: list[dict[str, Any]],
+    candidate_bank_size: int,
+) -> dict[str, Any]:
+    """Aggregate per-query ranks and cosine similarities across LOSO folds."""
+    n_queries = len(query_results)
+    if n_queries < 1 or candidate_bank_size < 2:
         return {
             "evaluable": False,
-            "reason": f"Need >= 2 candidate pairs for retrieval, got {n}",
-            "n_pairs": n,
+            "reason": (
+                f"Need >= 1 query and >= 2 candidates for retrieval, got "
+                f"queries={n_queries}, candidates={candidate_bank_size}"
+            ),
+            "n_pairs": n_queries,
+            "candidate_bank_size": candidate_bank_size,
         }
-    sim = _l2_normalize(z_id) @ _l2_normalize(z_en).T
-    ranks: list[int] = []
-    pos_sims: list[float] = []
-    neg_sims: list[float] = []
-    for i in range(n):
-        row = sim[i]
-        pos_sims.append(float(row[i]))
-        for j in range(n):
-            if j != i:
-                neg_sims.append(float(row[j]))
-        # 1-indexed rank (ties broken conservatively)
-        rank = 1 + int(np.sum(row > row[i]))
-        ranks.append(rank)
 
-    r1 = sum(1 for r in ranks if r <= 1) / n
-    r5: float | str = (sum(1 for r in ranks if r <= 5) / n) if n >= 5 else "not_evaluable"
-    mrr = sum(1.0 / r for r in ranks) / n
+    ranks = [int(q["rank"]) for q in query_results]
+    pos_sims = [float(q["pos_cosine"]) for q in query_results]
+    neg_sims = [float(s) for q in query_results for s in q["neg_cosines"]]
+
+    r1 = sum(1 for r in ranks if r <= 1) / n_queries
+    r5: float | str = (
+        (sum(1 for r in ranks if r <= 5) / n_queries) if candidate_bank_size >= 5 else "not_evaluable"
+    )
+    mrr = sum(1.0 / r for r in ranks) / n_queries
     return {
         "evaluable": True,
-        "n_pairs": n,
+        "n_pairs": n_queries,
+        "candidate_bank_size": candidate_bank_size,
+        "projection_protocol": "single_fold_projection_applied_to_query_and_full_candidate_bank",
         "recall_at_1": round(r1, 4),
         "recall_at_5": round(r5, 4) if isinstance(r5, float) else r5,
         "mrr": round(mrr, 4),
@@ -704,6 +804,10 @@ def run_e1_representational_pilot(
     proj_dim: int = 32,
     seed: int = 42,
     l2_reg: float = 1.0,
+    alignment_steps: int = 120,
+    alignment_lr: float = 0.05,
+    alignment_temperature: float = 0.2,
+    alignment_l2_reg: float = 0.01,
 ) -> dict[str, Any]:
     """Execute E1 (C0, C1, C2) with strict LOSO scenario-grouped CV and shuffled controls.
 
@@ -731,7 +835,7 @@ def run_e1_representational_pilot(
     if missing_feats:
         raise ValueError(f"Missing extracted BLT representations for record_ids: {missing_feats}")
 
-    pilot_pairs = get_researcher_pilot_alignment_pairs(records)
+    pilot_pairs = sorted(get_researcher_pilot_alignment_pairs(records), key=lambda p: p[0].pair_id)
     canonical_pairs = get_eligible_alignment_pairs(records)
 
     scenarios = sorted({r.scenario_id for r in human_records})
@@ -741,6 +845,14 @@ def run_e1_representational_pilot(
             "executed": False,
             "reason": f"LOSO validation requires >= 2 scenarios, found {len(scenarios)}",
         }
+
+    # Fixed English candidate bank containing all exact-pair English representations
+    cand_pair_ids = [p[0].pair_id for p in pilot_pairs]
+    x_cand_en_bank = (
+        np.stack([features_by_record_id[p[1].record_id] for p in pilot_pairs]).astype(np.float64)
+        if pilot_pairs
+        else None
+    )
 
     # Map pilot exact pairs by scenario for LOSO retrieval
     pairs_by_scenario: dict[str, list[tuple[PolyWeaveRecord, PolyWeaveRecord]]] = defaultdict(list)
@@ -753,10 +865,8 @@ def run_e1_representational_pilot(
     configs_out: dict[str, Any] = {}
     for cfg_name in ("C0", "C1", "C2"):
         fold_results: list[dict[str, Any]] = []
-        oof_z_id_list: list[Any] = []
-        oof_z_en_list: list[Any] = []
-        oof_shuf_z_id_list: list[Any] = []
-        oof_shuf_z_en_list: list[Any] = []
+        all_query_results: list[dict[str, Any]] = []
+        all_shuf_query_results: list[dict[str, Any]] = []
         prag_preds: dict[str, dict[str, list[str]]] = {
             a: {"y_true": [], "y_pred": [], "y_pred_shuffled": []} for a in pragmatic_attrs
         }
@@ -783,12 +893,28 @@ def run_e1_representational_pilot(
             if len(train_pairs) >= 2:
                 x_tr_id = np.stack([features_by_record_id[p[0].record_id] for p in train_pairs]).astype(np.float64)
                 x_tr_en = np.stack([features_by_record_id[p[1].record_id] for p in train_pairs]).astype(np.float64)
-                w_prop = _fit_linear_alignment_projection(x_tr_id, x_tr_en, proj_dim=prop_dim, seed=seed + fold_idx)
+                w_prop = _fit_linear_alignment_projection(
+                    x_tr_id,
+                    x_tr_en,
+                    proj_dim=prop_dim,
+                    seed=seed + fold_idx,
+                    steps=alignment_steps,
+                    lr=alignment_lr,
+                    l2_reg=alignment_l2_reg,
+                    temperature=alignment_temperature,
+                )
 
                 # Shuffled-pair control (permute English targets across training pairs)
                 perm = rng_ctrl.permutation(len(train_pairs))
                 w_prop_shuf = _fit_linear_alignment_projection(
-                    x_tr_id, x_tr_en[perm], proj_dim=prop_dim, seed=seed + 500 + fold_idx
+                    x_tr_id,
+                    x_tr_en[perm],
+                    proj_dim=prop_dim,
+                    seed=seed + 500 + fold_idx,
+                    steps=alignment_steps,
+                    lr=alignment_lr,
+                    l2_reg=alignment_l2_reg,
+                    temperature=alignment_temperature,
                 )
             else:
                 d_in = next(iter(features_by_record_id.values())).shape[0]
@@ -796,13 +922,31 @@ def run_e1_representational_pilot(
                 w_prop = rng_fb.normal(0.0, 1.0 / math.sqrt(d_in), size=(d_in, prop_dim))
                 w_prop_shuf = w_prop.copy()
 
-            if val_pairs:
+            fold_query_ranks: dict[str, int] = {}
+            fold_shuf_query_ranks: dict[str, int] = {}
+            if val_pairs and x_cand_en_bank is not None and len(cand_pair_ids) >= 2:
                 x_va_id = np.stack([features_by_record_id[p[0].record_id] for p in val_pairs]).astype(np.float64)
-                x_va_en = np.stack([features_by_record_id[p[1].record_id] for p in val_pairs]).astype(np.float64)
-                oof_z_id_list.append(x_va_id @ w_prop)
-                oof_z_en_list.append(x_va_en @ w_prop)
-                oof_shuf_z_id_list.append(x_va_id @ w_prop_shuf)
-                oof_shuf_z_en_list.append(x_va_en @ w_prop_shuf)
+                va_pair_ids = [p[0].pair_id for p in val_pairs]
+                # Transform BOTH held-out Indonesian queries AND the entire English
+                # candidate bank using this fold's projection matrix only.
+                fold_q = _evaluate_fold_retrieval_queries(
+                    x_query_id=x_va_id,
+                    query_pair_ids=va_pair_ids,
+                    x_cand_en=x_cand_en_bank,
+                    cand_pair_ids=cand_pair_ids,
+                    w_proj=w_prop,
+                )
+                fold_q_shuf = _evaluate_fold_retrieval_queries(
+                    x_query_id=x_va_id,
+                    query_pair_ids=va_pair_ids,
+                    x_cand_en=x_cand_en_bank,
+                    cand_pair_ids=cand_pair_ids,
+                    w_proj=w_prop_shuf,
+                )
+                all_query_results.extend(fold_q)
+                all_shuf_query_results.extend(fold_q_shuf)
+                fold_query_ranks = {q["pair_id"]: int(q["rank"]) for q in fold_q}
+                fold_shuf_query_ranks = {q["pair_id"]: int(q["rank"]) for q in fold_q_shuf}
 
             # Build pragmatic feature maps per config
             if cfg_name in ("C0", "C1"):
@@ -897,21 +1041,31 @@ def run_e1_representational_pilot(
                     "n_val_records": len(val_recs),
                     "n_train_exact_pairs": len(train_pairs),
                     "n_val_exact_pairs": len(val_pairs),
+                    "retrieval_fold_query_ranks": fold_query_ranks,
+                    "shuffled_control_fold_query_ranks": fold_shuf_query_ranks,
                     "pragmatic_fold": fold_prag_summary,
                 }
             )
 
-        # Aggregate out-of-fold retrieval across all held-out scenarios
-        if oof_z_id_list:
-            z_id_oof = np.concatenate(oof_z_id_list, axis=0)
-            z_en_oof = np.concatenate(oof_z_en_list, axis=0)
-            z_id_shuf = np.concatenate(oof_shuf_z_id_list, axis=0)
-            z_en_shuf = np.concatenate(oof_shuf_z_en_list, axis=0)
-            retrieval_summary = _retrieval_metrics(z_id_oof, z_en_oof)
-            retrieval_control = _retrieval_metrics(z_id_shuf, z_en_shuf)
+        # Aggregate per-query ranks computed inside each fold's single projection space
+        if all_query_results:
+            retrieval_summary = _aggregate_fold_retrieval_results(
+                all_query_results, candidate_bank_size=len(cand_pair_ids)
+            )
+            retrieval_control = _aggregate_fold_retrieval_results(
+                all_shuf_query_results, candidate_bank_size=len(cand_pair_ids)
+            )
         else:
-            retrieval_summary = {"evaluable": False, "reason": "Zero pilot exact pairs available"}
-            retrieval_control = {"evaluable": False, "reason": "Zero pilot exact pairs available"}
+            retrieval_summary = {
+                "evaluable": False,
+                "reason": "Zero pilot exact pairs available",
+                "candidate_bank_size": len(cand_pair_ids),
+            }
+            retrieval_control = {
+                "evaluable": False,
+                "reason": "Zero pilot exact pairs available",
+                "candidate_bank_size": len(cand_pair_ids),
+            }
 
         pragmatic_summary: dict[str, Any] = {}
         for attr in pragmatic_attrs:
@@ -950,7 +1104,26 @@ def run_e1_representational_pilot(
             "NOT independently adjudicated ground truth; small sample pilot only — "
             "no statistical significance or general multilingual claims."
         ),
-        "hyperparameters": {"proj_dim": proj_dim, "seed": seed, "l2_reg": l2_reg, "cv": "LOSO_by_scenario_id"},
+        "hyperparameters": {
+            "proj_dim": proj_dim,
+            "seed": seed,
+            "cv": "LOSO_by_scenario_id",
+            "alignment_projection": {
+                "objective": "symmetric_infonce_with_exact_l2_norm_jacobian",
+                "steps": alignment_steps,
+                "lr": alignment_lr,
+                "temperature": alignment_temperature,
+                "l2_reg": alignment_l2_reg,
+            },
+            "pragmatic_ridge_classifier": {
+                "l2_reg": l2_reg,
+            },
+            "retrieval_evaluation": {
+                "candidate_bank_scope": "fixed_exact_pair_english_candidates",
+                "candidate_bank_size": len(cand_pair_ids),
+                "projection_alignment": "single_fold_projection_applied_to_query_and_full_candidate_bank",
+            },
+        },
         "sample_counts": {
             "total_records": len(records),
             "human_reviewed_records": len(human_records),
