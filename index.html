@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PolyWeave (LC-HBLT) — Language-Conditioned Hierarchical Byte Latent Modeling</title>
+  <meta name="description" content="PolyWeave research proposal and reproducible infrastructure for Language-Conditioned Hierarchical Byte Latent Modeling (LC-HBLT), investigating shared byte primitives, hierarchical predictive representations, and selective cross-lingual pragmatic preservation." />
+  <link rel="stylesheet" href="website/assets/css/style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">PolyWeave <span>LC-HBLT</span></a>
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="#tldr">TL;DR</a>
+        <a href="#motivation">Motivation</a>
+        <a href="#hypotheses">Hypotheses</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#sharing">Selective Sharing</a>
+        <a href="#experiments">Experiments</a>
+        <a href="#dataset">Dataset</a>
+        <a href="#ablations">Ablations</a>
+        <a href="#status">Status</a>
+        <a href="#reproducibility">Code</a>
+        <a href="#references">References</a>
+        <a href="#bibtex">BibTeX</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- 1. HERO / PROJECT IDENTITY -->
+    <section id="top" class="hero">
+      <span class="kicker">PolyWeave · Language-Conditioned Hierarchical Byte Latent Modeling</span>
+      <h1>Language-Conditioned Hierarchical Byte Latent Modeling: Preserving Shared Communicative Content and Language-Specific Pragmatic Representations</h1>
+      <p class="tagline">Shared byte substrate. Context-specific linguistic meaning.</p>
+      <p class="subtitle">Investigating whether multilingual byte-level language modeling benefits from separating reusable low-level UTF-8 byte computation from language-conditioned linguistic interpretation and selectively shared higher-level propositional vs. pragmatic representations.</p>
+      <div class="authors"><strong>Brian Hadian</strong></div>
+      <div class="meta">
+        Proposed Architecture: <code>LC-HBLT</code> · Initial Languages: <code>Indonesian (id)</code> &amp; <code>English (en)</code> · Repository: <code>polyweave-blt</code> / <code>polyweave</code>
+      </div>
+      <div class="status-pill" role="status">
+        Research proposal and experimental infrastructure — empirical validation pending.
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="paper/build/paper.pdf">Read IEEE Proposal (PDF)</a>
+        <a class="btn" href="paper/main.tex">LaTeX Source</a>
+        <a class="btn" href="https://github.com/BrianHadianSTEI23/polyweave">GitHub Repository</a>
+        <a class="btn" href="docs/architecture.md">Architecture Spec</a>
+        <a class="btn" href="#bibtex">Cite (BibTeX)</a>
+      </div>
+    </section>
+
+    <!-- 2. TL;DR -->
+    <section id="tldr">
+      <div class="tldr">
+        <strong>TL;DR:</strong> PolyWeave proposes <strong>LC-HBLT</strong> (Language-Conditioned Hierarchical Byte Latent Transformer), combining (1) tokenization-free <strong>BLT</strong> dynamic byte patching, (2) <strong>H-JEPA</strong>-inspired multi-horizon latent prediction, and (3) <strong>selective cross-lingual representation sharing</strong> tested initially on Indonesian and English. Rather than forcing all equivalent propositions into a single collapsed multilingual representation—risking negative transfer and pragmatic flattening—LC-HBLT aligns only a dedicated propositional subspace (<code>z_proposition^(2)</code>) on independently human-adjudicated pairs while preserving language- and context-conditioned pragmatic latents (<code>z_pragmatic,l,c^(2)</code>). Currently, this repository delivers the full specification, IEEE conference proposal, and CPU-compatible dataset validation infrastructure (19/19 unit tests passing); <strong>no model-level experiments have yet been executed</strong>.
+      </div>
+    </section>
+
+    <!-- 3. MOTIVATION AND RESEARCH GAP -->
+    <section id="motivation">
+      <h2>Motivation &amp; Research Gap</h2>
+      <p>Recent tokenization-free architectures—specifically the <strong>Byte Latent Transformer (BLT)</strong> (Pagnoni et al., ACL 2025) and <strong>H-Net</strong> (Hwang, Wang, &amp; Gu, ICLR 2026)—demonstrate that raw UTF-8 byte models can match or exceed subword-tokenized Transformers through dynamic patching/chunking. In parallel, <strong>H-JEPA</strong> (Zhang et al., 2026) and <strong>HiLP</strong> (Shi et al., 2026) demonstrate the value of multi-scale latent prediction over progressively longer horizons.</p>
+      <p>Yet three critical scientific gaps remain unresolved:</p>
+      <ul>
+        <li><strong>Computational hierarchy &ne; proven linguistic hierarchy:</strong> BLT's byte &rarr; patch &rarr; global dataflow reduces sequence length via local entropy, but does not prove distinct morphological, syntactic, propositional, and pragmatic latent spaces—nor guarantee sufficient compute on low-entropy grammatical markers (negation, agreement, affixes).</li>
+        <li><strong>Multi-stage chunking or latent prediction alone is not enough:</strong> H-Net establishes learned multi-stage dynamic chunking, while HiLP adds auxiliary latent prediction to tokenized LMs. Neither investigates the interaction between shared raw bytes, language-conditioned local interpretation, and selective preservation of pragmatic distinctions.</li>
+        <li><strong>Pragmatic divergence &amp; negative transfer:</strong> Equivalent propositions in Indonesian and English diverge systematically in honorifics (<em>Bapak/Ibu</em>, <em>Kak</em>), directness, mitigation (<em>belum bisa</em>, preparatory apologies), and register. Forcing complete cross-lingual representational sharing risks negative interference and translationese flattening.</li>
+      </ul>
+    </section>
+
+    <!-- 4. CORE HYPOTHESES -->
+    <section id="hypotheses">
+      <h2>Core Falsifiable Hypotheses</h2>
+      <p><strong>Central Hypothesis:</strong> <em>Multilingual language models should not necessarily force all equivalent communicative content into a completely shared representation. They should share genuinely transferable information while retaining language- and context-conditioned information needed to represent pragmatic and sociolinguistic distinctions.</em></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Hypothesis</th>
+              <th>Primary Test</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>H1</strong></td>
+              <td><strong>Predictability&ndash;Abstraction Mismatch:</strong> Entropy-based patching may fail to allocate computation proportionally to low-entropy grammatical structures or long-range dependencies.</td>
+              <td>Experiment A (controlled scale/FLOPs sweeps)</td>
+              <td><span class="badge badge-design">Untested / Falsifiable</span></td>
+            </tr>
+            <tr>
+              <td><strong>H2</strong></td>
+              <td><strong>Pragmatic Divergence:</strong> Equivalent propositions require different pragmatic realizations across Indonesian and English contexts; fully shared representations may exhibit negative transfer.</td>
+              <td>Experiments B &amp; C</td>
+              <td><span class="badge badge-design">Untested / Falsifiable</span></td>
+            </tr>
+            <tr>
+              <td><strong>H3</strong></td>
+              <td><strong>Selective Representation Sharing:</strong> Shared 256-byte primitives + language-conditioned local encoders + factorized higher latents preserve propositional transfer while retaining pragmatic fidelity.</td>
+              <td>Experiments C &amp; D</td>
+              <td><span class="badge badge-design">Untested / Falsifiable</span></td>
+            </tr>
+            <tr>
+              <td><strong>H4</strong></td>
+              <td><strong>Hierarchical Predictive Advantage:</strong> Multi-scale latent prediction improves compositional and longer-range generalization over a flat language-conditioned BLT.</td>
+              <td>Experiments A &amp; C (Ablation D)</td>
+              <td><span class="badge badge-design">Untested / Falsifiable</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5. ARCHITECTURAL OVERVIEW -->
+    <section id="architecture">
+      <h2>Proposed Architecture: LC-HBLT</h2>
+      <p>LC-HBLT organizes computation across three explicit levels, pairing BLT's byte-to-patch-to-global pipeline with language-conditioned local adaptation, factorized intermediate/global latents, and H-JEPA-inspired multi-horizon predictors. All formulations below are <strong>proposed designs</strong> rather than validated implementations.</p>
+
+      <figure>
+        <img src="website/assets/images/fig1_lc_hblt_architecture.svg" alt="LC-HBLT Architecture diagram showing Level 0 shared 256-byte embeddings and language-conditioned adapters/patching, Level 1 factorized linguistic composition, Level 2 propositional vs pragmatic latents, H-JEPA-inspired predictors P1 and P2, and Local Decoder" />
+        <figcaption><strong>Figure 1.</strong> Proposed LC-HBLT architecture. Level~0 pairs a shared 256-byte UTF-8 embedding table with language-conditioned local adapters and dynamic patching. Level~1 factorizes intermediate compositional states into <code>[z_shared^(1), z_specific,l^(1)]</code>, and Level~2 separates shared propositional content <code>z_proposition^(2)</code> from context-conditioned pragmatic state <code>z_pragmatic,l,c^(2)</code>. Levels 1 and 2 are candidate horizons, not rigid predefined linguistic labels.</figcaption>
+      </figure>
+
+      <div class="formula-box">
+        <div><strong>Level 1 Factorization:</strong> &nbsp; z<sub>l</sub><sup>(1)</sup> = [ z<sub>shared</sub><sup>(1)</sup> , z<sub>specific, l</sub><sup>(1)</sup> ]</div>
+        <div><strong>Level 2 Factorization:</strong> &nbsp; z<sub>l</sub><sup>(2)</sup> = [ z<sub>proposition</sub><sup>(2)</sup> , z<sub>pragmatic, l, c</sub><sup>(2)</sup> ]</div>
+        <div><strong>Hierarchical Prediction:</strong> &nbsp; L<sub>hierarchical</sub> = &Sigma;<sub>k</sub> &lambda;<sub>k</sub> &middot; d( P<sub>k</sub>(z<sub>context</sub><sup>(k)</sup>, &Delta;<sub>k</sub>), sg(z&#771;<sub>target</sub><sup>(k)</sup>) )</div>
+        <div><strong>Selective Alignment (Validated Pairs Only):</strong> &nbsp; L<sub>content</sub> = d<sub>align</sub>( z<sub>proposition, EN</sub><sup>(2)</sup> , z<sub>proposition, ID</sub><sup>(2)</sup> )</div>
+        <div><strong>Proposed Total Objective:</strong> &nbsp; L<sub>total</sub> = L<sub>byte_AR</sub> + L<sub>hierarchical</sub> + &alpha; L<sub>content</sub> + &beta; L<sub>pragmatic</sub> + &gamma; L<sub>regularization</sub></div>
+      </div>
+
+      <ul>
+        <li><strong>Anti-Collapse Safeguards:</strong> Stop-gradient EMA target encoders (<code>sg(z&#771;)</code>), VICReg-style variance&ndash;covariance regularization, cross-subspace decorrelation penalties, and the byte-level autoregressive reconstruction anchor (<code>L_byte_AR</code>).</li>
+        <li><strong>Non-Isomorphism Warning:</strong> H-JEPA models continuous visual/embodied state spaces; language prediction over discrete symbolic and pragmatic structures is transferred cautiously as a testable organizational principle.</li>
+      </ul>
+    </section>
+
+    <!-- 6. SELECTIVE REPRESENTATION SHARING -->
+    <section id="sharing">
+      <h2>Selective Representation Sharing &amp; Core Guardrails</h2>
+      <p>Two methodological guardrails distinguish PolyWeave from naive multilingual alignment:</p>
+      <ul>
+        <li><strong>Shared UTF-8 byte &ne; shared phoneme or meaning:</strong> Sharing a 256-byte embedding table shares an encoding substrate only—never an assumed phonological, morphological, or lexical equivalence across Indonesian and English. Phonological modeling is explicitly deferred to future work with validated phonological supervision.</li>
+        <li><strong>Language identity &ne; culture:</strong> Speakers modulate register, directness, and politeness within the same language. Level~2 therefore conditions <code>z_pragmatic,l,c^(2)</code> on conversational context <code>c</code> (register, social relationship, imposition, and domain) in addition to language <code>l</code>.</li>
+      </ul>
+
+      <figure>
+        <img src="website/assets/images/fig2_selective_sharing.svg" alt="Comparison between fully shared multilingual alignment risking negative transfer and LC-HBLT selective representation sharing preserving separate Indonesian and English pragmatic latents" />
+        <figcaption><strong>Figure 2.</strong> Conceptual comparison of (a) fully shared multilingual alignment versus (b) LC-HBLT selective sharing on an illustrative refusal scenario (<code>PROP-002</code>). Selective alignment applies <code>L_content</code> exclusively to <code>z_proposition^(2)</code> on independently adjudicated pairs while never forcing alignment of <code>z_pragmatic,l,c^(2)</code>.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 7. EXPERIMENTAL PIPELINE -->
+    <section id="experiments">
+      <h2>Four-Stage Experimental Program</h2>
+      <figure>
+        <img src="website/assets/images/fig3_experimental_pipeline.svg" alt="Four-stage experimental pipeline covering Experiment A BLT stress testing, Experiment B ID-EN pragmatic divergence, Experiment C selective sharing matrix, and Experiment D causal latent validation" />
+        <figcaption><strong>Figure 3.</strong> Experimental pipeline and current epistemic status across Experiments A&ndash;D. Only Experiment B's CPU dataset schema, provisional seed, and validation suite are currently implemented; native adjudication and all model-level training/evaluation stages remain unexecuted.</figcaption>
+      </figure>
+      <ul>
+        <li><strong>Experiment A (BLT Structural Stress Testing):</strong> Evaluates morphology, long-range syntactic dependencies, negation scope, compositional generalization, nested clause depth, cross-lingual transfer, and patch-density alignment with grammatical importance—controlling for data scale, model size, optimization, and FLOPs.</li>
+        <li><strong>Experiment B (Cross-Lingual Pragmatic Divergence):</strong> Controlled Indonesian&ndash;English factorial evaluation across language, register, relationship, speech act, imposition, and context using multiple acceptable realizations (rejecting literal translation as sole ground truth).</li>
+        <li><strong>Experiment C (Selective Sharing Comparison):</strong> Compute-, parameter-, and byte-matched comparison of 6 architectures from fully shared BLT and independent monolingual BLTs up to complete LC-HBLT.</li>
+        <li><strong>Experiment D (Causal Validation):</strong> Fail-closed interchange interventions on <code>z_proposition^(2)</code> and <code>z_pragmatic,l,c^(2)</code> with norm-matched noise controls, orthogonal controls, off-target drift checks, and blinded native-speaker evaluation. Linear probe accuracy alone is never treated as causal proof.</li>
+      </ul>
+    </section>
+
+    <!-- 8. DATASET AND ANNOTATION DESIGN -->
+    <section id="dataset">
+      <h2>Dataset &amp; Annotation Infrastructure</h2>
+      <div class="callout callout-warn">
+        <strong>Provisional Seed Warning:</strong> The repository ships <code>data/seed/id_en_pragmatic_seed.jsonl</code> (24 records, 6 scenarios, 12 <code>id</code>&ndash;<code>en</code> pairs, 60 verified UTF-8 marker spans across 23 multibyte records). Every seed record is explicitly marked <code>native_review_status: "synthetic_provisional"</code> and <strong>must not</strong> be treated as human-validated ground truth until independent native-speaker review and adjudication are completed.
+      </div>
+      <div class="grid-cards">
+        <div class="card">
+          <div class="stat">24 Records / 12 Pairs</div>
+          <div class="label">Provisional ID&ndash;EN seed across 6 scenarios &amp; all 4 speech acts (unvalidated)</div>
+        </div>
+        <div class="card">
+          <div class="stat">60 UTF-8 Spans</div>
+          <div class="label">Byte-aligned marker spans across 2,537 UTF-8 bytes (62 multibyte chars)</div>
+        </div>
+        <div class="card">
+          <div class="stat">Zero Leakage</div>
+          <div class="label">Scenario-grouped train/val/test &amp; GroupKFold splitting preserving pair cohesion</div>
+        </div>
+        <div class="card">
+          <div class="stat">19 / 19 Tests Passing</div>
+          <div class="label">CPU-only Python stdlib suite verifying schema, UTF-8, pairs, and splits</div>
+        </div>
+      </div>
+      <p>Four strict provenance tiers are enforced in code (<code>src/polyweave/schema.py</code> &amp; <code>validation.py</code>): <code>synthetic_provisional</code> &rarr; <code>machine_candidate</code> &rarr; <code>human_reviewed_single</code> &rarr; <code>independently_adjudicated</code>. Automated validation rejects any provisional record claiming <code>verified_propositional_equivalent</code> status and requires all 8 human annotation ratings (propositional equivalence, speech-act preservation, naturalness, pragmatic appropriateness, directness, register, social relationship, confidence) before promoting records to human-reviewed tiers.</p>
+    </section>
+
+    <!-- 9. BASELINES AND ABLATIONS -->
+    <section id="ablations">
+      <h2>Baselines &amp; Controlled Ablations</h2>
+      <p>External architectures—<strong>BLT</strong> (Pagnoni et al., ACL 2025), <strong>H-Net</strong> (Hwang, Wang, &amp; Gu, ICLR 2026), and <strong>HiLP</strong> (Shi et al., arXiv:2608.05806)—are cited strictly as published references; their full training pipelines are <strong>not</strong> reproduced in this repository. Internal controlled baselines compare fully shared multilingual BLT, Lang-ID BLT, Local-Adapter BLT, independent monolingual BLTs, and flat hierarchical-prediction BLT against complete LC-HBLT via six ablations:</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ablation</th>
+              <th>Architectural / Objective Modification</th>
+              <th>Research Question / Hypothesis Tested</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Ablation A</strong></td><td>Remove Level-0 language-specific local adapters</td><td>Tests necessity of language-conditioned byte interpretation (<strong>H3</strong>)</td></tr>
+            <tr><td><strong>Ablation B</strong></td><td>Remove higher-level language-specific latents (<code>z_specific,l^(1)</code>, <code>z_pragmatic,l,c^(2)</code>)</td><td>Tests whether removing pragmatic subspaces induces negative transfer (<strong>H2</strong>, <strong>H3</strong>)</td></tr>
+            <tr><td><strong>Ablation C</strong></td><td>Remove selective propositional alignment (<code>&alpha; = 0</code>)</td><td>Tests value of gated cross-lingual propositional supervision (<strong>H3</strong>)</td></tr>
+            <tr><td><strong>Ablation D</strong></td><td>Remove hierarchical predictive objectives (<code>L_hierarchical = 0</code>)</td><td>Isolates multi-horizon predictive advantage over flat LC-BLT (<strong>H4</strong>)</td></tr>
+            <tr><td><strong>Ablation E</strong></td><td>Shared 256-byte embeddings vs. independent per-language byte embeddings</td><td>Tests whether sharing raw UTF-8 byte primitives helps or hinders efficiency (<strong>H3</strong>)</td></tr>
+            <tr><td><strong>Ablation F</strong></td><td>Language-ID-only conditioning (<code>l</code>) vs. rich context conditioning (<code>l, c</code>)</td><td>Tests avoiding language&ndash;culture conflation across registers/relationships (<strong>H2</strong>, <strong>H3</strong>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 10. CURRENT RESEARCH STATUS -->
+    <section id="status">
+      <h2>Current Research Status</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th>Epistemic / Engineering Status</th>
+              <th>Verification Evidence</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Research specification, hypotheses &amp; IEEE proposal</td>
+              <td><span class="badge badge-ok">Completed (Proposal)</span></td>
+              <td><code>docs/*.md</code>, <code>paper/main.tex</code>, compiled <code>paper/build/paper.pdf</code> (9 pages)</td>
+            </tr>
+            <tr>
+              <td>Dataset schema, UTF-8 alignment, validator &amp; zero-leak splits</td>
+              <td><span class="badge badge-ok">Implemented &amp; Tested</span></td>
+              <td><code>src/polyweave/</code>; 19/19 CPU unit tests passing; CLI validator passing</td>
+            </tr>
+            <tr>
+              <td>Indonesian&ndash;English pragmatic seed &amp; CSV worksheets</td>
+              <td><span class="badge badge-warn">Provisional / Audit Pending</span></td>
+              <td>24 <code>synthetic_provisional</code> records; blank native annotation &amp; adjudication CSVs ready</td>
+            </tr>
+            <tr>
+              <td>Experiments A &amp; C (BLT stress tests &amp; LC-HBLT training)</td>
+              <td><span class="badge badge-design">Documented Design Only</span></td>
+              <td>Requires official BLT integration &amp; external multi-GPU training compute</td>
+            </tr>
+            <tr>
+              <td>Experiment D (Causal interchange validation)</td>
+              <td><span class="badge badge-block">Blocked (Prereqs Pending)</span></td>
+              <td>Requires trained Experiment C checkpoints &amp; independently adjudicated Experiment B pairs</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 11. REPRODUCIBILITY / REPOSITORY STRUCTURE -->
+    <section id="reproducibility">
+      <h2>Reproducibility &amp; Repository Structure</h2>
+      <p>All dataset validation, UTF-8 byte alignment, and split-leakage checks run on <strong>CPU using Python 3.10+ standard library only</strong> (zero GPU or PyTorch dependency required).</p>
+      <pre><code># 1. Validate provisional JSONL dataset, UTF-8 byte offsets, pair integrity, and zero-leakage splits
+python3 scripts/validate_dataset.py --check-splits
+
+# 2. Print descriptive dataset &amp; UTF-8 multibyte summary
+python3 scripts/summarize_dataset.py
+
+# 3. Run full automated unit-test suite (19 tests)
+pytest -v</code></pre>
+      <p>Core documentation &amp; artifacts (relative links):
+        <a href="docs/architecture.md">architecture.md</a> &middot;
+        <a href="docs/hypotheses.md">hypotheses.md</a> &middot;
+        <a href="docs/experimental_protocol.md">experimental_protocol.md</a> &middot;
+        <a href="docs/related_work.md">related_work.md</a> &middot;
+        <a href="docs/dataset_card.md">dataset_card.md</a> &middot;
+        <a href="docs/annotation_guidelines.md">annotation_guidelines.md</a> &middot;
+        <a href="docs/ethics.md">ethics.md</a> &middot;
+        <a href="docs/limitations.md">limitations.md</a> &middot;
+        <a href="paper/build/paper.pdf">IEEE Proposal PDF</a>
+      </p>
+    </section>
+
+    <!-- 12. LIMITATIONS AND THREATS TO VALIDITY -->
+    <section id="limitations">
+      <h2>Limitations &amp; Threats to Validity</h2>
+      <div class="callout callout-block">
+        <strong>No Empirical Claims Established:</strong> Passing software validation tests confirms data-pipeline correctness only. No architectural hypothesis (<code>H1</code>&ndash;<code>H4</code>) has been confirmed, and no model checkpoints have been trained in this repository.
+      </div>
+      <ul>
+        <li><strong>Compute boundary:</strong> Local hardware (CPU + 4 GiB RTX 3050 Laptop GPU) cannot train full-scale BLT/LC-HBLT foundation models; external GPU compute is needed for Experiments A, C, and D.</li>
+        <li><strong>Two-language Latin-script initial scope:</strong> Indonesian and English share Latin orthography; findings on Level-0 shared byte embeddings may not transfer directly to non-Latin scripts with distinct UTF-8 multibyte entropy profiles.</li>
+        <li><strong>Construct &amp; causal risks:</strong> Literal-translation bias ("translationese"), shortcut leakage between factorized subspaces, and over-interpreting correlational probes as causal proof are explicitly guarded against via native adjudication and fail-closed causal controls.</li>
+      </ul>
+    </section>
+
+    <!-- 13. REFERENCES -->
+    <section id="references">
+      <h2>Verified References</h2>
+      <ol class="ref-list">
+        <li>A. Pagnoni et al., "Byte Latent Transformer: Patches Scale Better Than Tokens," <em>Proc. ACL 2025</em>, pp. 9238&ndash;9258, 2025. <span class="badge badge-ok">Peer-reviewed</span> <a href="https://doi.org/10.18653/v1/2025.acl-long.453">DOI</a> &middot; <a href="https://arxiv.org/abs/2412.09871">arXiv:2412.09871</a></li>
+        <li>W. Zhang, B. Terver, M. Rabbat, Y. LeCun, and R. Balestriero, "H-JEPA: End-to-End Learning of Hierarchical World Models for Visual Planning," 2026. <span class="badge badge-warn">Preprint</span> <a href="https://arxiv.org/abs/2610.06805">arXiv:2610.06805</a> &middot; <a href="https://h-jepa.com/">h-jepa.com</a></li>
+        <li>S. Hwang, B. Wang, and A. Gu, "Dynamic Chunking for End-to-End Hierarchical Sequence Modeling" (H-Net), <em>ICLR 2026</em>. <span class="badge badge-ok">Peer-reviewed</span> <a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/f1aa53cac69ef6980ca4a911ffcf278b-Abstract-Conference.html">ICLR Proceedings</a> &middot; <a href="https://arxiv.org/abs/2507.07955">arXiv:2507.07955</a></li>
+        <li>C. Shi, T. Pearce, M. Tomar, S. Sen, and J. Langford, "Hierarchical Latent Prediction for Language Models" (HiLP), 2026. <span class="badge badge-warn">Preprint</span> <a href="https://arxiv.org/abs/2608.05806">arXiv:2608.05806</a></li>
+        <li>L. Xue et al., "ByT5: Towards a Token-Free Future with Pre-trained Byte-to-Byte Models," <em>TACL</em>, vol. 10, pp. 291&ndash;306, 2022. <span class="badge badge-ok">Peer-reviewed</span> <a href="https://doi.org/10.1162/tacl_a_00461">DOI</a></li>
+        <li>L. Yu et al., "MEGABYTE: Predicting Million-byte Sequences with Multiscale Transformers," <em>NeurIPS 36</em>, 2023. <span class="badge badge-ok">Peer-reviewed</span> <a href="https://arxiv.org/abs/2305.07185">arXiv:2305.07185</a></li>
+        <li>M. Assran et al., "Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture" (I-JEPA), <em>CVPR 2023</em>. <span class="badge badge-ok">Peer-reviewed</span> <a href="https://doi.org/10.1109/CVPR52729.2023.01499">DOI</a></li>
+        <li>A. Bardes, J. Ponce, and Y. LeCun, "VICReg: Variance-Invariance-Covariance Regularization for Self-Supervised Learning," <em>ICLR 2022</em>. <span class="badge badge-ok">Peer-reviewed</span></li>
+        <li>A. Conneau et al., "Unsupervised Cross-lingual Representation Learning at Scale" (XLM-R), <em>ACL 2020</em>. <span class="badge badge-ok">Peer-reviewed</span> <a href="https://doi.org/10.18653/v1/2020.acl-main.747">DOI</a></li>
+        <li>Z. Wang, Z. C. Lipton, and Y. Tsvetkov, "On Negative Interference in Multilingual Models: Findings and A Meta-Learning Treatment," <em>EMNLP 2020</em>. <span class="badge badge-ok">Peer-reviewed</span> <a href="https://doi.org/10.18653/v1/2020.emnlp-main.359">DOI</a></li>
+        <li>J. Pfeiffer, I. Vuli&#263;, I. Gurevych, and S. Ruder, "MAD-X: An Adapter-Based Framework for Multi-Task Cross-Lingual Transfer," <em>EMNLP 2020</em>. <span class="badge badge-ok">Peer-reviewed</span> <a href="https://doi.org/10.18653/v1/2020.emnlp-main.617">DOI</a></li>
+        <li>P. Brown and S. C. Levinson, <em>Politeness: Some Universals in Language Usage</em>, Cambridge University Press, 1987. <span class="badge badge-ok">Peer-reviewed</span> <a href="https://doi.org/10.1017/CBO9780511813085">DOI</a></li>
+        <li>S. Blum-Kulka and E. Olshtain, "Requests and Apologies: A Cross-Cultural Study of Speech Act Realization Patterns (CCSARP)," <em>Applied Linguistics</em>, 5(3):196&ndash;213, 1984. <span class="badge badge-ok">Peer-reviewed</span> <a href="https://doi.org/10.1093/applin/5.3.196">DOI</a></li>
+        <li>A. Wierzbicka, <em>Cross-Cultural Pragmatics: The Semantics of Human Interaction</em> (2nd ed.), De Gruyter Mouton, 2003. <span class="badge badge-ok">Peer-reviewed</span> <a href="https://doi.org/10.1515/9783110220964">DOI</a></li>
+        <li>A. Geiger, H. Lu, T. Icard, and C. Potts, "Causal Abstractions of Neural Networks," <em>NeurIPS 2021</em>; F. Zhang and N. Nanda, "Towards Best Practices of Activation Patching in Language Models: Metrics and Methods," <em>ICLR 2024</em>. <span class="badge badge-ok">Peer-reviewed</span></li>
+      </ol>
+    </section>
+
+    <!-- 14. BIBTEX CITATION -->
+    <section id="bibtex">
+      <h2>BibTeX Citation</h2>
+      <div class="bib-wrap">
+        <button class="copy-btn" type="button" data-copy-target="bibtex-code">Copy BibTeX</button>
+        <pre id="bibtex-code">@misc{hadian2026polyweave,
+  author       = {Brian Hadian},
+  title        = {Language-Conditioned Hierarchical Byte Latent Modeling: Preserving Shared Communicative Content and Language-Specific Pragmatic Representations},
+  year         = {2026},
+  howpublished = {\url{https://github.com/BrianHadianSTEI23/polyweave}},
+  note         = {PolyWeave (LC-HBLT) research proposal and experimental infrastructure; empirical validation pending}
+}</pre>
+      </div>
+    </section>
+
+    <footer>
+      <span>Brian Hadian &middot; <code>PolyWeave</code> (<code>LC-HBLT</code>)</span>
+      <span>Static research project page &middot; Proposal &amp; CPU infrastructure only (empirical validation pending)</span>
+    </footer>
+  </main>
+
+  <script src="website/assets/js/main.js"></script>
+</body>
+</html>

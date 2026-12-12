@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+.coverage
+
+# LaTeX build intermediates (keep compiled paper.pdf if built)
+paper/build/*.aux
+paper/build/*.bbl
+paper/build/*.blg
+paper/build/*.fdb_latexmk
+paper/build/*.fls
+paper/build/*.log
+paper/build/*.out
+paper/build/*.toc
+paper/build/*.synctex.gz
+paper/build/main.pdf
+
+# Large local artifacts & checkpoints (never commit large weights/activations)
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.ckpt
+
+# IDE & OS
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,30 @@
+\section{Threats to Validity}
+\begin{itemize}
+  \item \textbf{Internal Validity:} Structural deficits in Experiment~A could arise from corpus imbalance, parameter scale, or optimization rather than entropy patching; scale-matched controls are mandatory. In Experiment~C, poorly balanced auxiliary loss weights ($\lambda_k, \alpha, \beta, \gamma$) could induce latent collapse or degrade \texttt{bpb}, while factorized subspaces could still leak shortcuts unless causally tested in Experiment~D.
+  \item \textbf{Construct Validity:} Relying on literal translations creates ``translationese'' that underestimates genuine pragmatic divergence. Equally, linear probe accuracy over $z_{\mathrm{proposition}}^{(2)}$ or $z_{\mathrm{pragmatic}, l, c}^{(2)}$ measures correlation rather than causal control \cite{geiger2021causal,zhang2024patching}. Finally, UTF-8 byte overlap must never be conflated with phonological equivalence.
+  \item \textbf{External Validity:} Initial experiments examine Indonesian and English, both written in Latin script. Results on shared Level-0 byte embeddings may not generalize directly to non-Latin scripts (e.g., Arabic, Devanagari, Hanzi, Javanese script) with distinct multibyte entropy distributions. Likewise, single-turn scenarios do not capture multi-turn interactive pragmatics, and diagnostic-scale models may behave differently from multi-billion-parameter checkpoints.
+\end{itemize}
+
+\section{Ethical Considerations}
+PolyWeave enforces four ethical safeguards: (1) \emph{Anti-essentialism}—conditioning on conversational context $c$ and collecting multiple acceptable realizations per scenario avoids stereotyping Indonesian or English speakers into monolithic cultural caricatures; (2) \emph{Privacy and provenance}—private conversations are never scraped, and provisional seeds are newly authored non-identifying templates under \texttt{CC-BY-4.0}; (3) \emph{Fair human annotation}—future native-speaker annotation phases require informed consent, fair compensation, and transparent agreement reporting; and (4) \emph{Dual-use awareness}—controllable pragmatic generation could be misused for culturally tailored social engineering, warranting safety audits before any future checkpoint release.
+
+\section{Expected Contributions}
+If executed through full empirical validation, PolyWeave aims to contribute:
+\begin{enumerate}
+  \item A formal, falsifiable characterization of the predictability--abstraction trade-off in entropy-patched byte-level models (Experiment~A);
+  \item A native-adjudicated Indonesian--English pragmatic divergence benchmark grounded in multi-realization communicative equivalence and UTF-8 byte-span alignment (Experiment~B);
+  \item Controlled, compute-matched empirical evidence on whether selective representation sharing and hierarchical latent prediction (LC-HBLT) mitigate multilingual pragmatic negative transfer (Experiment~C); and
+  \item Rigorous causal interchange validation testing whether propositional and pragmatic latent subspaces are genuinely dissociable (Experiment~D).
+\end{enumerate}
+
+\section{Limitations}
+At its current stage, this work has four explicit limitations: (1) \emph{no model-level empirical validation has been executed}; (2) the 24-record seed corpus is \emph{synthetic and provisional}, serving strictly to verify schema, UTF-8 alignment, and leakage-free splitting; (3) local hardware (CPU and a 4~GiB RTX~3050 Laptop GPU) cannot train full-scale BLT or LC-HBLT foundation models, requiring external GPU compute for Experiments~A, C, and D; and (4) external architectures (BLT, H-Net, HiLP, H-JEPA) are cited from their published papers/preprints rather than reproduced locally.
+
+\section{Research Roadmap}
+\begin{enumerate}
+  \item \textbf{Phase 0 (Completed in Repository):} Research specification, falsifiable hypotheses, IEEE proposal, GitHub Pages site, JSONL schema, UTF-8 byte-offset alignment, pair-integrity validator, zero-leakage scenario-grouped splitting, provisional seed corpus, and 19 automated CPU tests.
+  \item \textbf{Phase 1 (Native Annotation \& Experiment B):} Expand scenarios across Indonesian and English registers/relationships, recruit at least two independent native annotators per language, compute inter-annotator agreement, and adjudicate all disagreements before unlocking ground-truth status.
+  \item \textbf{Phase 2 (BLT Integration \& Experiment A):} Integrate official BLT modules (\texttt{facebookresearch/blt}) on external GPU compute and execute controlled structural stress tests (morphology, long-range dependencies, negation scope, patch-density diagnostics).
+  \item \textbf{Phase 3 (LC-HBLT Training \& Experiment C):} Implement Level-0 language adapters/patchers, Level-1/2 factorized latents, EMA hierarchical predictors ($P_1, P_2$), and selective $L_{\mathrm{content}}$ alignment; execute compute-matched Conditions~C1--C6 and Ablations~A--F.
+  \item \textbf{Phase 4 (Causal Validation — Experiment D):} Execute fail-closed interchange interventions with norm-matched noise, orthogonal controls, off-target drift audits, and blinded native-speaker grading.
+\end{enumerate}

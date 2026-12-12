@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 690" width="1120" height="690" role="img" aria-labelledby="fig1-title fig1-desc">
+  <title id="fig1-title">LC-HBLT Architecture Overview</title>
+  <desc id="fig1-desc">Language-Conditioned Hierarchical Byte Latent Transformer (LC-HBLT) showing Level 0 shared 256-byte embeddings and language-conditioned local adapters/patching, Level 1 factorized linguistic composition, Level 2 factorized propositional vs pragmatic latents with H-JEPA-inspired multi-horizon predictors, selective cross-lingual alignment restricted to validated propositional pairs, and Local Decoder autoregressive byte prediction.</desc>
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 16px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11.2px; fill: #475569; }
+      .stage-lbl { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: 0.4px; fill: #1e3a8a; }
+      .box-title { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11.4px; font-weight: 700; fill: #0f172a; }
+      .box-sub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10px; fill: #334155; }
+      .math { font-family: "DejaVu Serif", Georgia, serif; font-size: 11.8px; font-style: italic; fill: #0f172a; }
+      .note { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9.8px; fill: #475569; }
+      .warn-txt { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9.6px; font-weight: 600; fill: #92400e; }
+      .badge-txt { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10px; font-weight: 700; fill: #ffffff; }
+      .arrow { stroke: #334155; stroke-width: 1.8; fill: none; marker-end: url(#arr-dark); }
+      .arrow-teal { stroke: #0f766e; stroke-width: 1.8; fill: none; marker-end: url(#arr-teal); }
+      .arrow-amber { stroke: #b45309; stroke-width: 1.8; stroke-dasharray: 5,3; fill: none; marker-end: url(#arr-amber); }
+      .arrow-blue { stroke: #1d4ed8; stroke-width: 1.8; fill: none; marker-end: url(#arr-blue); }
+    </style>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309" />
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1120" height="690" rx="10" />
+
+  <!-- Header -->
+  <text class="title" x="30" y="36">LC-HBLT: Language-Conditioned Hierarchical Byte Latent Transformer</text>
+  <text class="subtitle" x="30" y="56">Proposed architectural design (untrained): separating shared UTF-8 primitives, language-conditioned interpretation, and selectively shared higher latents.</text>
+  <rect x="935" y="18" width="155" height="23" rx="11.5" fill="#1e293b" />
+  <text class="badge-txt" x="1012.5" y="33" text-anchor="middle">PROPOSED DESIGN ONLY</text>
+
+  <!-- Input Strip -->
+  <rect x="30" y="575" width="490" height="82" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+  <text class="stage-lbl" x="46" y="595">RAW MULTILINGUAL INPUT SUBSTRATE</text>
+  <text class="box-title" x="46" y="616">UTF-8 Byte Sequence (x₁, x₂, …, x_T) ∈ {0…255}ᵀ</text>
+  <text class="box-sub" x="46" y="635">Shared 256-byte embedding table E_byte + lightweight hash n-gram byte context (ID / EN)</text>
+  <text class="warn-txt" x="46" y="650">Note: Shared UTF-8 byte ≠ shared phoneme, morpheme, word, or meaning.</text>
+
+  <!-- Context Metadata Strip -->
+  <rect x="555" y="575" width="535" height="82" rx="8" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5" />
+  <text class="stage-lbl" x="571" y="595" fill="#92400e">LANGUAGE &amp; CONVERSATIONAL CONTEXT CONDITIONING (l, c)</text>
+  <text class="box-title" x="571" y="616">Language ID l ∈ {id, en}  +  Context c = (register, relation, imposition, domain)</text>
+  <text class="box-sub" x="571" y="635">Conditioned separately from bytes; extensible to per-byte soft language routing for code-switching.</text>
+  <text class="warn-txt" x="571" y="650">Guardrail: Language identity ≠ culture (speakers vary register &amp; politeness within a language).</text>
+
+  <!-- LEVEL 0 -->
+  <rect x="30" y="440" width="675" height="106" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.6" />
+  <text class="stage-lbl" x="46" y="460">LEVEL 0 — SHARED BYTES, LANGUAGE-CONDITIONED INTERPRETATION</text>
+
+  <rect x="46" y="472" width="295" height="60" rx="7" fill="#ffffff" stroke="#3b82f6" stroke-width="1.4" />
+  <text class="box-title" x="60" y="494">Local Encoder + Language Adapters</text>
+  <text class="box-sub" x="60" y="512">Shared byte primitives interpreted via</text>
+  <text class="box-sub" x="60" y="525">lightweight per-language bottleneck adapters</text>
+
+  <rect x="366" y="472" width="320" height="60" rx="7" fill="#ffffff" stroke="#3b82f6" stroke-width="1.4" />
+  <text class="box-title" x="380" y="494">Language-Conditioned Dynamic Patcher</text>
+  <text class="box-sub" x="380" y="512">Entropy-based patching conditioned on l</text>
+  <text class="box-sub" x="380" y="525">Cross-attention pooling: bytes → dynamic patches</text>
+
+  <line class="arrow-blue" x1="341" y1="502" x2="364" y2="502" />
+
+  <!-- LEVEL 1 -->
+  <rect x="30" y="294" width="675" height="116" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.6" />
+  <text class="stage-lbl" x="46" y="314" fill="#115e59">LEVEL 1 — INTERMEDIATE LINGUISTIC COMPOSITION (CANDIDATE SCOPE: MORPHOLOGY / SYNTAX)</text>
+
+  <rect x="46" y="328" width="295" height="68" rx="7" fill="#ffffff" stroke="#0f766e" stroke-width="1.5" />
+  <text class="box-title" x="60" y="350">Shared Structural Subspace  z_shared^(1)</text>
+  <text class="box-sub" x="60" y="368">Transferable phrase / predicate-argument</text>
+  <text class="box-sub" x="60" y="382">composition across languages</text>
+
+  <rect x="366" y="328" width="320" height="68" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.5" />
+  <text class="box-title" x="380" y="350">Language-Specific Subspace  z_specific,l^(1)</text>
+  <text class="box-sub" x="380" y="368">Retains morphology, affixation, word order,</text>
+  <text class="box-sub" x="380" y="382">and grammatical markers (NO forced alignment)</text>
+
+  <!-- LEVEL 2 -->
+  <rect x="30" y="138" width="675" height="126" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.8" />
+  <text class="stage-lbl" x="46" y="158">LEVEL 2 — GLOBAL COMMUNICATIVE ABSTRACTION (GLOBAL TRANSFORMER)</text>
+
+  <rect x="46" y="172" width="295" height="78" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.7" />
+  <text class="box-title" x="60" y="194">Shared Propositional Latent  z_prop^(2)</text>
+  <text class="box-sub" x="60" y="212">Shared event &amp; communicative content</text>
+  <text class="box-sub" x="60" y="227">Selective L_content alignment ONLY on</text>
+  <text class="box-sub" x="60" y="241">human-adjudicated equivalent pairs</text>
+
+  <rect x="366" y="172" width="320" height="78" rx="7" fill="#fffbeb" stroke="#d97706" stroke-width="1.7" />
+  <text class="box-title" x="380" y="194">Pragmatic &amp; Context Latent  z_prag,l,c^(2)</text>
+  <text class="box-sub" x="380" y="212">Register, politeness, honorifics, directness,</text>
+  <text class="box-sub" x="380" y="227">social relationship &amp; context mitigation</text>
+  <text class="warn-txt" x="380" y="242">NEVER forced into cross-lingual alignment</text>
+
+  <!-- RIGHT PANEL: HIERARCHICAL PREDICTION & OBJECTIVES -->
+  <rect x="740" y="138" width="350" height="272" rx="10" fill="#eef2ff" stroke="#818cf8" stroke-width="1.6" />
+  <text class="stage-lbl" x="756" y="158" fill="#3730a3">H-JEPA-INSPIRED HIERARCHICAL PREDICTION</text>
+
+  <rect x="756" y="172" width="318" height="74" rx="7" fill="#ffffff" stroke="#4f46e5" stroke-width="1.4" />
+  <text class="box-title" x="770" y="193">Level-2 Long-Horizon Predictor P₂</text>
+  <text class="math" x="770" y="212">d( P₂(z_ctx^(2), Δ₂),  sg(z̃_tgt^(2)) )</text>
+  <text class="note" x="770" y="232">EMA target encoder z̃; multi-clause / discourse scope</text>
+
+  <rect x="756" y="260" width="318" height="74" rx="7" fill="#ffffff" stroke="#4f46e5" stroke-width="1.4" />
+  <text class="box-title" x="770" y="281">Level-1 Medium-Horizon Predictor P₁</text>
+  <text class="math" x="770" y="300">d( P₁(z_ctx^(1), Δ₁),  sg(z̃_tgt^(1)) )</text>
+  <text class="note" x="770" y="320">EMA target encoder z̃; multi-patch phrase scope</text>
+
+  <rect x="756" y="346" width="318" height="52" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" />
+  <text class="box-title" x="770" y="366">Anti-Collapse &amp; Decorrelation (L_reg)</text>
+  <text class="note" x="770" y="384">EMA + stop-grad + VICReg var/cov + subspace decorr.</text>
+
+  <!-- DECODER BOX -->
+  <rect x="740" y="440" width="350" height="106" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6" />
+  <text class="stage-lbl" x="756" y="460">DECODING &amp; RECONSTRUCTION ANCHOR</text>
+  <text class="box-title" x="756" y="483">Language- &amp; Context-Conditioned Local Decoder</text>
+  <text class="box-sub" x="756" y="502">Reverse cross-attention from Level-2 &amp; Level-1 latents</text>
+  <text class="box-sub" x="756" y="518">to causal byte sequence → Autoregressive L_byte_AR</text>
+  <text class="note" x="756" y="535">Metric comparability with BLT via bits-per-byte (bpb)</text>
+
+  <!-- TOP COMPOSITE OBJECTIVE BAR -->
+  <rect x="30" y="76" width="1060" height="44" rx="8" fill="#0f172a" />
+  <text x="560" y="103" text-anchor="middle" font-family="DejaVu Serif, Georgia, serif" font-size="14" fill="#f8fafc">
+    Proposed Total Objective:   L_total  =  L_byte_AR  +  L_hierarchical  +  α · L_content (validated pairs only)  +  β · L_pragmatic  +  γ · L_regularization
+  </text>
+
+  <!-- Vertical Flow Arrows -->
+  <line class="arrow" x1="210" y1="575" x2="210" y2="548" />
+  <line class="arrow" x1="368" y1="440" x2="368" y2="412" />
+  <line class="arrow" x1="368" y1="294" x2="368" y2="266" />
+
+  <!-- Context arrows to Level 0 & Level 2 -->
+  <path class="arrow-amber" d="M 605 575 L 605 534" />
+  <path class="arrow-amber" d="M 718 575 L 718 212 L 688 212" />
+
+  <!-- Level 1 & 2 to Predictors -->
+  <line class="arrow-teal" x1="705" y1="360" x2="754" y2="298" />
+  <line class="arrow-teal" x1="705" y1="208" x2="754" y2="208" />
+
+  <!-- Level 2 / 1 to Local Decoder -->
+  <path class="arrow" d="M 705 240 L 728 240 L 728 492 L 738 492" />
+
+  <!-- Footer Note -->
+  <text class="note" x="30" y="676">Figure 1 (PolyWeave). Levels 1 and 2 are candidate organizational horizons—not rigid predefined linguistic modules; specialization is tested via Experiments A–D.</text>
+</svg>

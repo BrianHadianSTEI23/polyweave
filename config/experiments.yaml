@@ -1,0 +1,138 @@
+# PolyWeave (LC-HBLT) Experimental Program Configuration
+# Status: Research proposal and experimental specification — model-level experiments NOT YET EXECUTED.
+
+project:
+  name: PolyWeave
+  architecture: LC-HBLT
+  status: proposal_and_infrastructure_only
+  empirical_validation_completed: false
+  initial_languages:
+    - id
+    - en
+
+compute_environment:
+  local_dev_target: cpu_only_validation
+  local_gpu_available: "NVIDIA GeForce RTX 3050 Laptop GPU (4 GiB VRAM)"
+  full_training_requires_external_compute: true
+  notes: >-
+    Local CPU and 4 GiB GPU are sufficient for dataset validation, byte-offset
+    alignment, small synthetic diagnostic probes, and prototype unit tests,
+    but NOT for training full-scale BLT or LC-HBLT foundation models.
+
+architecture_spec:
+  level_0:
+    byte_vocab_size: 256
+    shared_byte_embedding: true
+    language_conditioned_local_adapters: true
+    language_conditioned_patching: true
+    equates_bytes_with_phonemes: false
+  level_1:
+    factorization: "z_l^(1) = [z_shared^(1), z_specific,l^(1)]"
+    role: "Intermediate compositional linguistic representation (morphology, syntax, phrase composition)"
+  level_2:
+    factorization: "z_l^(2) = [z_proposition^(2), z_pragmatic,l,c^(2)]"
+    context_conditioning:
+      - language
+      - register
+      - social_relationship
+      - discourse_context
+    treats_culture_as_language_id: false
+  objectives:
+    total: "L_byte_AR + L_hierarchical + alpha * L_content + beta * L_pragmatic + gamma * L_regularization"
+    selective_alignment_gate: "Only apply L_content on independently_adjudicated pairs with verified_propositional_equivalent status"
+    anti_collapse:
+      - stop_gradient_target_encoder
+      - ema_target_encoder_update
+      - variance_covariance_regularization
+
+experiments:
+  exp_a_blt_stress_test:
+    status: designed_not_executed
+    dimensions:
+      - morphological_composition
+      - long_range_syntactic_dependencies
+      - negation_and_scope
+      - compositional_generalization
+      - nested_grammatical_structures
+      - cross_lingual_generalization
+      - patch_density_vs_linguistic_importance
+    metrics:
+      - bits_per_byte
+      - contrastive_sequence_likelihood
+      - accuracy_vs_structural_depth
+      - accuracy_vs_dependency_distance
+      - patch_boundary_statistics
+      - layerwise_representation_accessibility
+      - cross_lingual_transfer
+
+  exp_b_pragmatic_divergence:
+    status: seed_infrastructure_implemented_annotation_pending
+    dimensions:
+      languages: [id, en]
+      registers: [casual, neutral, formal]
+      social_relationships: [peer, superior, unfamiliar]
+      speech_acts: [request, refusal, apology, disagreement]
+      imposition: [low, medium, high]
+      contexts: [professional, personal, institutional]
+    ground_truth_policy: >-
+      Native-speaker review and independent adjudication are strictly required
+      before any example is treated as ground truth. Literal translation is
+      explicitly rejected as sole ground truth.
+
+  exp_c_selective_sharing:
+    status: designed_not_executed
+    models:
+      - fully_shared_multilingual_blt
+      - shared_blt_with_lang_id
+      - shared_bytes_lang_conditioned_adapters_patchers
+      - independent_monolingual_blts
+      - lang_conditioned_blt_with_hierarchical_prediction
+      - full_lc_hblt
+    matching_controls:
+      - matched_parameter_count
+      - matched_training_bytes
+      - matched_flops_budget
+
+  exp_d_causal_validation:
+    status: designed_not_executed_prerequisites_blocked
+    interventions:
+      - hold_proposition_vary_pragmatic_context
+      - vary_language_conditioned_latent_hold_proposition
+      - activation_patching_shared_proposition_latent
+      - activation_patching_pragmatic_latent
+    required_controls:
+      - norm_matched_random_noise_control
+      - off_target_propositional_drift_check
+      - off_target_pragmatic_drift_check
+      - human_adjudicated_evaluation_pairs
+
+baselines:
+  - id: blt_original
+    source: "Pagnoni et al. (ACL 2025)"
+    status: external_reference_not_reproduced
+  - id: blt_lang_id
+    status: planned_baseline
+  - id: blt_lang_adapters
+    status: planned_baseline
+  - id: independent_monolingual_blt
+    status: planned_baseline
+  - id: h_net
+    source: "Hwang, Wang, & Gu (ICLR 2026)"
+    status: external_reference_not_reproduced
+  - id: hilp_style
+    source: "Shi et al. (arXiv:2608.05806)"
+    status: external_reference_not_reproduced
+
+ablations:
+  - id: A
+    description: "Remove language-specific local adapters"
+  - id: B
+    description: "Remove higher-level language-specific latent components (z_specific,l^(1), z_pragmatic,l,c^(2))"
+  - id: C
+    description: "Remove selective proposition-level alignment (alpha = 0)"
+  - id: D
+    description: "Remove hierarchical predictive objectives (L_hierarchical = 0)"
+  - id: E
+    description: "Shared byte embeddings vs. independently parameterized per-language byte embeddings"
+  - id: F
+    description: "Language-ID-only conditioning vs. richer language + register + social relationship + context conditioning"

@@ -1,0 +1,47 @@
+\section{Research Questions and Hypotheses}
+
+\subsection{Central Research Hypothesis}
+Multilingual language models should not necessarily force all equivalent communicative content into a completely shared representation. Instead, they should share genuinely transferable information while retaining language- and context-conditioned representations needed to preserve pragmatic and sociolinguistic distinctions.
+
+\subsection{Falsifiable Hypotheses}
+Every hypothesis below is explicitly falsifiable; none has been empirically tested or confirmed to date.
+
+\begin{itemize}
+  \item \textbf{H1 (Predictability--Abstraction Mismatch):} Entropy-based dynamic byte patching may fail to allocate computation proportionally to the linguistic importance of low-entropy grammatical structures (e.g., negation markers, affixal dependencies, or closed-class scope particles) or their contribution to long-range dependencies. \emph{Falsification:} H1 is falsified if, across controlled data-scale, model-size, and FLOPs sweeps, entropy patching matches or exceeds fixed-granularity and linguistically aligned controls on nested syntax and negation scope.
+  \item \textbf{H2 (Pragmatic Divergence and Negative Transfer):} Equivalent communicative propositions across Indonesian and English often require divergent pragmatic realizations depending on register, relationship, and imposition. Forcing fully shared multilingual representations may therefore exhibit negative transfer and pragmatic flattening. \emph{Falsification:} H2 is falsified if a capacity-matched, fully shared multilingual BLT matches or exceeds language-conditioned and independent monolingual models on human-adjudicated pragmatic appropriateness and register accuracy.
+  \item \textbf{H3 (Selective Representation Sharing):} Combining shared 256-byte primitives with language-conditioned local encoders/patchers and factorized higher-level latents ($[z_{\mathrm{shared}}^{(1)}, z_{\mathrm{specific},l}^{(1)}]$ and $[z_{\mathrm{proposition}}^{(2)}, z_{\mathrm{pragmatic},l,c}^{(2)}]$) may improve the trade-off between cross-lingual propositional transfer and language-specific pragmatic fidelity relative to fully shared or fully isolated architectures. \emph{Falsification:} H3 is falsified if selective sharing yields no Pareto gain at matched compute or fails causal dissociability tests in Experiment~D.
+  \item \textbf{H4 (Hierarchical Predictive Advantage):} Multi-scale latent predictive objectives ($L_{\mathrm{hierarchical}}$) may improve compositional and longer-range linguistic generalization compared with a flat language-conditioned BLT trained solely with autoregressive next-byte prediction. \emph{Falsification:} H4 is falsified if a compute-matched flat language-conditioned BLT achieves parity or better on long-range structural and discourse benchmarks.
+\end{itemize}
+
+\section{Related Work}
+PolyWeave sits at the intersection of four research threads: byte-level dynamic sequence modeling, hierarchical predictive representations, modular multilingual modeling, and cross-cultural pragmatics. Table~\ref{tab:related_work} summarizes what existing approaches establish and what remains unresolved.
+
+\begin{table*}[t]
+\centering
+\caption{Comparison of Related Architectures and Research Directions (Published Claims vs.\ PolyWeave Proposal). None of the external models below have been reproduced in this repository.}
+\label{tab:related_work}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{2.9cm}p{2.1cm}p{2.2cm}p{2.0cm}p{2.2cm}p{2.4cm}p{1.9cm}@{}}
+\toprule
+\textbf{Method} & \textbf{Venue / Status} & \textbf{Byte Dynamic Segmentation} & \textbf{Multi-Scale Latent Pred.} & \textbf{Lang-Conditioned Local Enc.} & \textbf{Selective Prop.\ vs.\ Prag.\ Split} & \textbf{Causal Latent Validation} \\
+\midrule
+ByT5 \cite{xue2022byt5} & TACL 2022 (Peer-rev.) & Raw bytes (none) & No & No & No & No \\
+MEGABYTE \cite{yu2023megabyte} & NeurIPS 2023 (Peer-rev.) & Fixed patches & No & No & No & No \\
+BLT \cite{pagnoni2025blt} & ACL 2025 (Peer-rev.) & Entropy-based & No & No & No & No \\
+H-Net \cite{hwang2026hnet} & ICLR 2026 (Peer-rev.) & Learned multi-stage & No & No & No & No \\
+H-JEPA \cite{zhang2026hjepa} & arXiv:2610.06805 (Preprint) & N/A (visual) & Yes (multi-horizon) & N/A & N/A & Planning ablations \\
+HiLP \cite{shi2026hilp} & arXiv:2608.05806 (Preprint) & No (tokenized) & Yes (aux.\ latent) & No & No & No \\
+MAD-X \cite{pfeiffer2020madx} & EMNLP 2020 (Peer-rev.) & No (subword) & No & Yes (adapters) & Task/lang only & No \\
+\midrule
+\textbf{LC-HBLT (Proposed)} & \textbf{Proposal (Unexecuted)} & \textbf{Lang-cond.\ entropy} & \textbf{Yes (L1 \& L2)} & \textbf{Yes (Level 0)} & \textbf{Yes ($z_{\mathrm{prop}}$ vs.\ $z_{\mathrm{prag}}$)} & \textbf{Planned (Exp.\ D)} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Why Multi-Stage Chunking or Latent Prediction Alone Is Insufficient}
+Two neighboring architectures make clear why PolyWeave cannot claim novelty merely by stacking segmentation stages or adding latent prediction:
+\begin{itemize}
+  \item \textbf{H-Net} \cite{hwang2026hnet} replaces heuristic entropy patching with end-to-end differentiable dynamic chunking across multiple hierarchical stages, demonstrating strong byte-level scaling and nearly $4\times$ data-efficiency improvements in domains with weak tokenization heuristics (Chinese, code, DNA). However, H-Net investigates \emph{unconditional dynamic segmentation}, not language-conditioned local byte interpretation, cross-lingual pragmatic divergence, or selective propositional versus pragmatic representation sharing.
+  \item \textbf{HiLP} \cite{shi2026hilp} introduces an auxiliary higher-level abstract latent predictor in tokenized language models to reduce compounding rollout error during multi-step latent prediction, improving reasoning coherence and speculative decoding efficiency. However, HiLP operates over standard subword tokens without raw byte primitives, language-conditioned local adapters, or pragmatic representation preservation.
+\end{itemize}
+PolyWeave specifically targets the \emph{interaction} among shared UTF-8 byte primitives, language-conditioned local encoding and patching, multi-horizon latent prediction, selective cross-lingual propositional alignment, and causal preservation of pragmatic structure—an intersection that remains experimentally unresolved.

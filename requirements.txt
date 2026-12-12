@@ -1,0 +1,4 @@
+# Core dataset validation and splitting infrastructure uses Python 3.10+ standard library only.
+# Optional development & testing dependencies:
+pytest>=8.0.0
+PyYAML>=6.0

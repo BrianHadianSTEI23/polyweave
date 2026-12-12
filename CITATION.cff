@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you reference this research proposal or dataset infrastructure, please cite it as below."
+title: "PolyWeave: Language-Conditioned Hierarchical Byte Latent Modeling"
+type: software
+authors:
+  - family-names: Hadian
+    given-names: Brian
+    email: bri.hadian@gmail.com
+repository-code: "https://github.com/BrianHadianSTEI23/polyweave"
+url: "https://BrianHadianSTEI23.github.io/polyweave-blt/"
+abstract: >-
+  Research proposal and reproducible dataset/validation infrastructure for
+  Language-Conditioned Hierarchical Byte Latent Modeling (LC-HBLT), investigating
+  whether multilingual byte-level language modeling benefits from separating
+  shared low-level byte computation from language-conditioned linguistic
+  interpretation and selectively shared propositional versus language-specific
+  pragmatic representations.
+keywords:
+  - byte-level language modeling
+  - byte latent transformer
+  - hierarchical predictive representations
+  - multilingual pragmatics
+  - cross-lingual transfer
+  - Indonesian NLP
+version: 0.1.0-proposal
+date-released: "2026-12-13"

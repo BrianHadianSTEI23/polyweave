@@ -1,0 +1,62 @@
+# PolyWeave Dataset Configuration (Indonesian-English Pragmatic Divergence Seed)
+# Status: Provisional seed schema and split configuration. Not independently validated ground truth.
+
+dataset:
+  name: polyweave-id-en-pragmatics-seed
+  version: 0.1.0-provisional
+  status: provisional_seed_unvalidated
+  seed_path: data/seed/id_en_pragmatic_seed.jsonl
+  annotation_template_path: data/annotations/pragmatic_annotation_template.csv
+  adjudication_template_path: data/annotations/adjudication_template.csv
+
+allowed_values:
+  languages:
+    - id
+    - en
+  registers:
+    - casual
+    - neutral
+    - formal
+  social_relationships:
+    - peer
+    - superior
+    - unfamiliar
+  speech_acts:
+    - request
+    - refusal
+    - apology
+    - disagreement
+  imposition_levels:
+    - low
+    - medium
+    - high
+  contexts:
+    - professional
+    - personal
+    - institutional
+  equivalence_statuses:
+    - candidate_propositional_equivalent
+    - verified_propositional_equivalent
+    - partial_equivalent
+    - non_equivalent
+    - unverified
+  native_review_statuses:
+    - synthetic_provisional
+    - machine_candidate
+    - human_reviewed_single
+    - independently_adjudicated
+  directness_levels:
+    - direct
+    - conventionally_indirect
+    - non_conventionally_indirect
+
+splitting:
+  group_field: scenario_id
+  pair_field: pair_id
+  seed: 42
+  n_folds: 4
+  train_ratio: 0.6
+  val_ratio: 0.2
+  test_ratio: 0.2
+  enforce_zero_scenario_leakage: true
+  enforce_pair_cohesion: true

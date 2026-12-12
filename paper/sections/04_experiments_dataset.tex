@@ -1,0 +1,61 @@
+\section{Experimental Methodology}
+Fig.~\ref{fig:pipeline} depicts the four-stage experimental program and its current epistemic status.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{fig3_experimental_pipeline.pdf}
+\caption{Four-stage experimental program and current epistemic status map. Experiment~B's CPU validation infrastructure and 24-record provisional seed are implemented and unit-tested (19/19 passing), whereas native adjudication and all model-level experiments (Experiments~A, C, and D) remain unexecuted.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Experiment A: BLT Structural Stress Testing (Tests H1, H4 Baseline)}
+Experiment~A probes whether entropy-based dynamic byte patching misallocates computation on seven linguistic stress suites in Indonesian and English: (1) morphological composition (Indonesian circumfixes/reduplication and English inflection/derivation), (2) long-range syntactic dependencies, (3) negation and grammatical scope (\emph{tidak/bukan/belum/jangan} vs.\ \emph{not/never/neither}), (4) compositional generalization, (5) nested center-embedded clauses of depth $d \in \{1..4\}$, (6) cross-lingual structural transfer, and (7) alignment between patch boundary density and causally load-bearing morphemes. Any observed failure must be audited across training-data scale, parameter count, optimization schedule, and matched FLOPs before attributing it to patching architecture.
+
+\subsection{Experiment B: Cross-Lingual Pragmatic Divergence (Tests H2)}
+Replacing naive representation-collapse tests, Experiment~B constructs a controlled Indonesian--English pragmatic evaluation spanning six factorial axes: language (\texttt{id}, \texttt{en}), register (\texttt{casual}, \texttt{neutral}, \texttt{formal}), social relationship (\texttt{peer}, \texttt{superior}, \texttt{unfamiliar}), speech act (\texttt{request}, \texttt{refusal}, \texttt{apology}, \texttt{disagreement}), imposition (\texttt{low}, \texttt{medium}, \texttt{high}), and domain context (\texttt{professional}, \texttt{personal}, \texttt{institutional}). Each scenario defines a shared proposition paired with multiple acceptable language-specific realizations rather than a single literal translation.
+
+\subsection{Experiment C: Selective Representation Sharing (Tests H2, H3, H4)}
+Experiment~C compares six controlled model conditions under matched parameter counts, training bytes, and FLOPs budgets: (C1) fully shared multilingual BLT, (C2) shared BLT with language identifiers, (C3) shared byte embeddings with language-conditioned local adapters and patchers, (C4) independently trained monolingual BLTs, (C5) language-conditioned BLT with hierarchical latent prediction, and (C6) complete LC-HBLT.
+
+\subsection{Experiment D: Causal Validation (Tests Causal Dissociability for H3)}
+Following causal abstraction \cite{geiger2021causal} and activation patching best practices \cite{zhang2024patching}, Experiment~D refuses to infer causality from linear probe accuracy alone. Planned interchange interventions—blocked until trained checkpoints and adjudicated minimal pairs exist—include: (i) holding proposition fixed while patching $z_{\mathrm{pragmatic}, l, c}^{(2)}$ across contexts $c \to c'$; (ii) swapping language conditioning $l \to l'$ while holding $z_{\mathrm{proposition}}^{(2)}$ constant; and (iii) patching $z_{\mathrm{proposition}}^{(2)}$ across scenarios while holding $z_{\mathrm{pragmatic}, l, c}^{(2)}$ fixed. Every intervention requires norm-matched random noise controls, orthogonal subspace controls, off-target propositional/pragmatic drift checks, and blinded human evaluation.
+
+\section{Dataset Design}
+To establish reproducible foundations without scraping private conversations or misusing machine translations as ground truth, the repository implements a CPU-only Python standard-library package (\texttt{src/polyweave/}) supporting:
+\begin{itemize}
+  \item \textbf{Structured JSONL Schema:} Enforces 17 required fields per record (\texttt{record\_id}, \texttt{scenario\_id}, \texttt{pair\_id}, \texttt{language}, \texttt{text}, \texttt{proposition\_id}, \texttt{speech\_act}, \texttt{register}, \texttt{social\_relationship}, \texttt{imposition}, \texttt{context}, \texttt{pragmatic\_annotations}, \texttt{equivalence\_status}, \texttt{native\_review\_status}, \texttt{source}, \texttt{license}, \texttt{split\_group}).
+  \item \textbf{Explicit Provenance Tiers:} Separates \texttt{synthetic\_provisional}, \texttt{machine\_candidate}, \texttt{human\_reviewed\_single}, and \texttt{independently\_adjudicated}. Automated validation blocks provisional records from claiming \texttt{verified\_propositional\_equivalent} status and requires complete 8-field human annotations for reviewed tiers.
+  \item \textbf{UTF-8 Byte-Offset Alignment:} Maps Unicode character spans to exact UTF-8 byte spans, rejecting mid-codepoint offsets and verifying multibyte characters (em-dashes, smart quotes, ellipses, diacritics).
+  \item \textbf{Zero-Leakage Scenario-Grouped Splitting:} Groups splits and $K$-fold CV strictly by \texttt{scenario\_id}/\texttt{split\_group}, verifying zero scenario, pair, or proposition overlap across folds.
+  \item \textbf{Provisional Seed \& Templates:} Includes 24 author-drafted provisional seed records (6 scenarios, 12 \texttt{id}--\texttt{en} pairs, 60 verified UTF-8 marker spans, 23 records containing multibyte UTF-8 text) plus blank CSV annotation and adjudication templates. All 24 seed records are explicitly marked \texttt{synthetic\_provisional} and are \emph{not} human-validated ground truth.
+\end{itemize}
+
+\section{Evaluation Metrics}
+Metrics are mapped strictly to each experimental stage:
+\begin{itemize}
+  \item \textbf{Structural Modeling (Exp.\ A):} bits per byte (\texttt{bpb}), contrastive minimal-pair log-likelihood gap, accuracy vs.\ structural depth and byte/word dependency distance, patch-boundary alignment with grammatical markers, layerwise grouped-probe accessibility, and cross-lingual transfer gap.
+  \item \textbf{Pragmatic \& Sharing Quality (Exp.\ B \& C):} human-adjudicated propositional preservation, pragmatic appropriateness (1--5), native naturalness (1--5), register macro-F1, speech-act preservation rate, inter-annotator agreement (Krippendorff's $\alpha$, Cohen's $\kappa$), negative transfer delta relative to monolingual C4 baselines, and performance per training byte and FLOP.
+  \item \textbf{Causal Fidelity (Exp.\ D):} target behavioral shift rate under interchange intervention minus norm-matched noise control shift, bounded by off-target propositional and pragmatic drift rates.
+\end{itemize}
+
+\section{Baselines and Ablations}
+Table~\ref{tab:ablations} details the controlled ablation matrix evaluated against complete LC-HBLT (C6). External baselines include published references for original BLT \cite{pagnoni2025blt}, H-Net \cite{hwang2026hnet}, and HiLP \cite{shi2026hilp}, explicitly distinguished from models reproduced inside PolyWeave, alongside internal compute-matched baselines (Lang-ID BLT, Local-Adapter BLT, and independent monolingual BLTs).
+
+\begin{table}[t]
+\centering
+\caption{Planned Controlled Ablations Relative to Complete LC-HBLT (C6). Status: Designed, Not Yet Executed.}
+\label{tab:ablations}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{1.05cm}p{3.3cm}p{3.45cm}@{}}
+\toprule
+\textbf{Ablation} & \textbf{Modification} & \textbf{Mechanism Tested} \\
+\midrule
+\textbf{Abl.\ A} & Remove Level-0 language-specific local adapters & Necessity of language-conditioned byte interpretation (\textbf{H3}) \\
+\textbf{Abl.\ B} & Remove higher-level language-specific latents ($z_{\mathrm{specific},l}^{(1)}, z_{\mathrm{prag},l,c}^{(2)}$) & Impact of pragmatic factorization on negative transfer (\textbf{H2}, \textbf{H3}) \\
+\textbf{Abl.\ C} & Set $\alpha = 0$ (remove selective $L_{\mathrm{content}}$) & Contribution of gated propositional alignment (\textbf{H3}) \\
+\textbf{Abl.\ D} & Remove $L_{\mathrm{hierarchical}}$ & Multi-horizon predictive gain vs.\ flat LC-BLT (\textbf{H4}) \\
+\textbf{Abl.\ E} & Independent per-language vs.\ shared 256-byte embeddings & Utility of shared raw UTF-8 byte substrate (\textbf{H3}) \\
+\textbf{Abl.\ F} & Language-ID ($l$) only vs.\ rich context ($l, c$) conditioning & Avoiding language--culture conflation (\textbf{H2}, \textbf{H3}) \\
+\bottomrule
+\end{tabular}
+\end{table}

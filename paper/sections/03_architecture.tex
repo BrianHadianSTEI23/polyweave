@@ -1,0 +1,67 @@
+\section{Proposed LC-HBLT Architecture}
+Fig.~\ref{fig:architecture} summarizes the proposed LC-HBLT architecture, and Fig.~\ref{fig:selective} illustrates its selective cross-lingual sharing hypothesis. All mathematical formulations below represent \emph{proposed architectural specifications}, clearly distinguished from validated implementations.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{fig1_lc_hblt_architecture.pdf}
+\caption{Proposed LC-HBLT (Language-Conditioned Hierarchical Byte Latent Transformer) architectural specification. Shared 256-byte UTF-8 primitives feed language-conditioned local adapters and dynamic patching (Level~0), followed by factorized intermediate linguistic latents (Level~1) and global propositional vs.\ pragmatic latents (Level~2) regularized by H-JEPA-inspired multi-horizon predictors ($P_1, P_2$) and gated propositional alignment ($L_{\mathrm{content}}$). Status: proposed design only (untrained).}
+\label{fig:architecture}
+\end{figure*}
+
+\subsection{Level 0: Shared Bytes, Language-Conditioned Interpretation}
+The input consists of raw multilingual UTF-8 byte sequences $x = (x_1, \dots, x_T)$ embedded via a single shared 256-entry table $E_{\mathrm{byte}} \in \mathbb{R}^{256 \times d_0}$ augmented with hash $n$-gram byte context following BLT \cite{pagnoni2025blt}. Crucially, \emph{a shared UTF-8 byte is not equated with a shared phoneme, morpheme, word, or semantic primitive} (for example, ASCII \texttt{0x63} `\texttt{c}' encodes $/t\int/$ in Indonesian \emph{cara} but $/k/$ in English \emph{cat}, and multibyte UTF-8 continuation bytes carry no independent phonetic meaning). Phonological structure is explicitly deferred to potential future extensions using validated phonological supervision.
+
+To decouple shared byte encoding from language-specific orthographic and morpho-syntactic interpretation, Level~0 introduces:
+\begin{enumerate}
+  \item \textbf{Language-conditioned local adapters:} lightweight residual bottleneck adapters \cite{pfeiffer2020madx} conditioned on language embedding $e_l$ within the Local Encoder;
+  \item \textbf{Language-conditioned dynamic patching:} entropy-based patch boundary detection conditioned on $l$ to prevent systematic over- or under-segmentation across languages with differing orthographic entropy profiles;
+  \item \textbf{Mixed-language extensibility:} while initial experiments use utterance-level $l \in \{\text{id}, \text{en}\}$, the interface generalizes to per-byte soft language routing $w_t \in \Delta^{|\mathcal{L}|-1}$ for code-switched sequences in future work.
+\end{enumerate}
+
+\subsection{Level 1: Linguistic Composition}
+Operating over dynamically pooled patches, Level~1 computes intermediate compositional representations targeting candidate phenomena such as affixation, local syntactic dependencies, and phrase composition. The latent state is explicitly factorized:
+\begin{equation}
+  z_l^{(1)} = \left[\, z_{\mathrm{shared}}^{(1)},\; z_{\mathrm{specific}, l}^{(1)} \,\right] \in \mathbb{R}^{d_1^{\mathrm{sh}} + d_1^{\mathrm{sp}}}.
+\end{equation}
+No cross-lingual alignment loss is applied to $z_{\mathrm{specific}, l}^{(1)}$, allowing language-specific morphological and word-order regularities to remain uncollapsed.
+
+\subsection{Level 2: Communicative Abstraction}
+Operating within the Global Transformer at longer discourse scope, Level~2 factorizes higher-level communicative representations into shared propositional content and context-conditioned pragmatic realization:
+\begin{equation}
+  z_l^{(2)} = \left[\, z_{\mathrm{proposition}}^{(2)},\; z_{\mathrm{pragmatic}, l, c}^{(2)} \,\right] \in \mathbb{R}^{d_2^{\mathrm{prop}} + d_2^{\mathrm{prag}}},
+\end{equation}
+where $l$ denotes language identity and $c$ encodes situational context (register, social relationship, imposition, and domain). Conditioning $z_{\mathrm{pragmatic}, l, c}^{(2)}$ on both $l$ and $c$ ensures that culture is never conflated with language identity: within Indonesian alone, casual peer speech and formal superior-directed speech occupy distinct regions of $z_{\mathrm{pragmatic}, \mathrm{id}, c}^{(2)}$. Both Level-2 subspaces and Level-1 skip pathways condition the Local Decoder for autoregressive byte generation.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{fig2_selective_sharing.pdf}
+\caption{Conceptual contrast between (a) fully shared multilingual alignment—hypothesized under \textbf{H2} to risk pragmatic flattening and negative transfer—and (b) LC-HBLT selective representation sharing (\textbf{H3}), which aligns only $z_{\mathrm{proposition}}^{(2)}$ across human-adjudicated Indonesian--English pairs while preserving distinct $z_{\mathrm{pragmatic}, l, c}^{(2)}$ pathways. Status: conceptual hypothesis diagram (empirical validation pending).}
+\label{fig:selective}
+\end{figure*}
+
+\subsection{Proposed Training Objectives and Anti-Collapse Safeguards}
+\subsubsection{Autoregressive Byte Objective (\texorpdfstring{$L_{\mathrm{byte\_AR}}$}{L\_byte\_AR})}
+Standard next-byte cross-entropy $L_{\mathrm{byte\_AR}} = -\frac{1}{T}\sum_{t=1}^{T}\log p_\theta(x_t \mid x_{<t}, l, c)$ anchors lossless surface modeling and provides bits-per-byte (\texttt{bpb}) comparability with BLT.
+
+\subsubsection{Hierarchical Latent Prediction (\texorpdfstring{$L_{\mathrm{hierarchical}}$}{L\_hierarchical})}
+Inspired by H-JEPA \cite{zhang2026hjepa}, each level $k \in \{1, 2\}$ trains a lightweight predictor $P_k$ to predict future target latents over an increasing span horizon $\Delta_k$ ($\Delta_2 > \Delta_1$):
+\begin{equation}
+  L_{\mathrm{hierarchical}} = \sum_{k=1}^{K} \lambda_k \, d\!\left( P_k\!\left(z_{\mathrm{context}}^{(k)}, \Delta_k\right),\; \operatorname{sg}\!\left(\tilde{z}_{\mathrm{target}}^{(k)}\right) \right),
+\end{equation}
+where $\lambda_k > 0$ weights level $k$, $z_{\mathrm{context}}^{(k)}$ is the online encoder state over preceding context spans, $\tilde{z}_{\mathrm{target}}^{(k)}$ is computed by an exponential moving average (EMA) target encoder $\bar{\theta}$, $\operatorname{sg}(\cdot)$ stops gradients into $\bar{\theta}$, and $d(\cdot,\cdot)$ is a normalized latent distance (smooth $L_1$ or cosine distance). We explicitly refrain from assuming that $k=1$ and $k=2$ map rigidly onto human-labeled linguistic strata; emergent specialization is tested empirically.
+
+\subsubsection{Selective Cross-Lingual Alignment (\texorpdfstring{$L_{\mathrm{content}}$}{L\_content})}
+Strictly gated to \emph{independently human-adjudicated} Indonesian--English pairs verified as propositionally equivalent, selective alignment acts exclusively on the propositional subspace:
+\begin{equation}
+  L_{\mathrm{content}} = d_{\mathrm{align}}\!\left( z_{\mathrm{proposition}, \mathrm{EN}}^{(2)},\; z_{\mathrm{proposition}, \mathrm{ID}}^{(2)} \right),
+\end{equation}
+implemented via symmetric in-batch contrastive alignment (negatives sampled from distinct propositions) to resist constant collapse. Neither $z_{\mathrm{specific}, l}^{(1)}$ nor $z_{\mathrm{pragmatic}, l, c}^{(2)}$ is ever forced into cross-lingual alignment.
+
+\subsubsection{Pragmatic Conditioning (\texorpdfstring{$L_{\mathrm{pragmatic}}$}{L\_pragmatic}) and Anti-Collapse (\texorpdfstring{$L_{\mathrm{regularization}}$}{L\_regularization})}
+When human-adjudicated pragmatic labels are available on training splits ($\beta > 0$), $L_{\mathrm{pragmatic}}$ applies auxiliary supervision over register, directness, speech act, and relationship exclusively through $z_{\mathrm{pragmatic}, l, c}^{(2)}$ (set $\beta = 0$ during purely unsupervised pretraining). To prevent dimensional collapse and subspace duplication, $L_{\mathrm{regularization}}$ combines VICReg-style variance--covariance regularization \cite{bardes2022vicreg} with soft cross-covariance decorrelation between $z_{\mathrm{proposition}}^{(2)}$ and $z_{\mathrm{pragmatic}, l, c}^{(2)}$, stabilized by EMA target updates alongside the byte-reconstruction anchor $L_{\mathrm{byte\_AR}}$.
+
+\subsubsection{Composite Proposed Objective}
+\begin{align}
+  L_{\mathrm{total}} =\;& L_{\mathrm{byte\_AR}} + L_{\mathrm{hierarchical}} + \alpha L_{\mathrm{content}} \nonumber \\
+  &+ \beta L_{\mathrm{pragmatic}} + \gamma L_{\mathrm{regularization}}.
+\end{align}

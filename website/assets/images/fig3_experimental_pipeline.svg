@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 430" width="1120" height="430" role="img" aria-labelledby="fig3-title fig3-desc">
+  <title id="fig3-title">PolyWeave Four-Stage Experimental Program and Current Epistemic Status</title>
+  <desc id="fig3-desc">Four-stage experimental pipeline showing Experiment A (BLT structural stress testing, not executed), Experiment B (Indonesian-English pragmatic divergence, seed schema and tests implemented with native adjudication pending), Experiment C (6-condition selective sharing and ablations A-F, not executed), and Experiment D (causal interchange validation, blocked pending prerequisites).</desc>
+  <defs>
+    <style>
+      .title { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 17px; font-weight: 700; fill: #0f172a; }
+      .sub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12px; fill: #475569; }
+      .card-t { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #0f172a; }
+      .body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; fill: #334155; }
+      .badge { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9.8px; font-weight: 700; }
+      .arr { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#a3); }
+    </style>
+    <marker id="a3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#475569"/></marker>
+  </defs>
+
+  <rect x="0" y="0" width="1120" height="430" rx="10" fill="#ffffff" />
+  <text class="title" x="28" y="34">Experimental Program &amp; Epistemic Status Map (Experiments A–D)</text>
+  <text class="sub" x="28" y="54">Explicit separation between implemented CPU validation infrastructure, pending native adjudication, and unexecuted model-level experiments.</text>
+
+  <!-- EXP A -->
+  <rect x="28" y="80" width="244" height="270" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" />
+  <rect x="42" y="94" width="150" height="22" rx="11" fill="#e2e8f0" />
+  <text class="badge" x="117" y="109" text-anchor="middle" fill="#334155">DESIGNED · NOT EXECUTED</text>
+  <text class="card-t" x="42" y="138">Experiment A</text>
+  <text class="card-t" x="42" y="155" fill="#1d4ed8">BLT Structural Stress Test</text>
+  <text class="body" x="42" y="179">Tests: H1 &amp; H4 baseline</text>
+  <text class="body" x="42" y="201">• Morphology &amp; affixation</text>
+  <text class="body" x="42" y="218">• Long-range dependencies</text>
+  <text class="body" x="42" y="235">• Negation &amp; nested depth</text>
+  <text class="body" x="42" y="252">• Patch density vs. importance</text>
+  <text class="body" x="42" y="276" font-weight="700">Metrics:</text>
+  <text class="body" x="42" y="293">bpb, contrastive likelihood,</text>
+  <text class="body" x="42" y="310">accuracy vs. depth/distance,</text>
+  <text class="body" x="42" y="327">layerwise probes + scale sweeps</text>
+
+  <!-- EXP B -->
+  <rect x="302" y="80" width="244" height="270" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8" />
+  <rect x="316" y="94" width="212" height="22" rx="11" fill="#fef3c7" stroke="#f59e0b" />
+  <text class="badge" x="422" y="109" text-anchor="middle" fill="#92400e">SEED INFRA BUILT · AUDIT PENDING</text>
+  <text class="card-t" x="316" y="138">Experiment B</text>
+  <text class="card-t" x="316" y="155" fill="#b45309">ID–EN Pragmatic Divergence</text>
+  <text class="body" x="316" y="179">Tests: H2 &amp; ground truth for H3</text>
+  <text class="body" x="316" y="201">• 6 axes: lang, register, relation,</text>
+  <text class="body" x="316" y="218">  speech act, imposition, context</text>
+  <text class="body" x="316" y="235">• Multiple valid realizations</text>
+  <text class="body" x="316" y="252">• UTF-8 alignment + 0-leak splits</text>
+  <text class="body" x="316" y="276" font-weight="700" fill="#065f46">Implemented (CPU, 19 tests):</text>
+  <text class="body" x="316" y="293">24 provisional seed records +</text>
+  <text class="body" x="316" y="310">blank native annotation &amp;</text>
+  <text class="body" x="316" y="327">adjudication CSV templates</text>
+
+  <!-- EXP C -->
+  <rect x="576" y="80" width="244" height="270" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6" />
+  <rect x="590" y="94" width="150" height="22" rx="11" fill="#e2e8f0" />
+  <text class="badge" x="665" y="109" text-anchor="middle" fill="#334155">DESIGNED · NOT EXECUTED</text>
+  <text class="card-t" x="590" y="138">Experiment C</text>
+  <text class="card-t" x="590" y="155" fill="#1d4ed8">Selective Sharing Matrix</text>
+  <text class="body" x="590" y="179">Tests: H2, H3, H4 (Ablations A–F)</text>
+  <text class="body" x="590" y="201">• C1 Shared BLT / C2 +Lang-ID</text>
+  <text class="body" x="590" y="218">• C3 +Local Adapters &amp; Patchers</text>
+  <text class="body" x="590" y="235">• C4 Independent Monolingual</text>
+  <text class="body" x="590" y="252">• C5 +Hier. Pred / C6 LC-HBLT</text>
+  <text class="body" x="590" y="276" font-weight="700">Controls:</text>
+  <text class="body" x="590" y="293">Matched params, bytes &amp; FLOPs;</text>
+  <text class="body" x="590" y="310">proposition, pragmatics, register,</text>
+  <text class="body" x="590" y="327">negative transfer &amp; efficiency</text>
+
+  <!-- EXP D -->
+  <rect x="850" y="80" width="242" height="270" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="1.6" />
+  <rect x="864" y="94" width="190" height="22" rx="11" fill="#fee2e2" stroke="#ef4444" />
+  <text class="badge" x="959" y="109" text-anchor="middle" fill="#991b1b">BLOCKED · PREREQS PENDING</text>
+  <text class="card-t" x="864" y="138">Experiment D</text>
+  <text class="card-t" x="864" y="155" fill="#991b1b">Causal Latent Validation</text>
+  <text class="body" x="864" y="179">Tests: Causal H3 dissociability</text>
+  <text class="body" x="864" y="201">• Hold prop / vary prag context</text>
+  <text class="body" x="864" y="218">• Swap lang / hold shared prop</text>
+  <text class="body" x="864" y="235">• Controlled activation patching</text>
+  <text class="body" x="864" y="252">• Probe accuracy ≠ causal proof</text>
+  <text class="body" x="864" y="276" font-weight="700" fill="#991b1b">Mandatory Gates:</text>
+  <text class="body" x="864" y="293">Norm-matched noise controls,</text>
+  <text class="body" x="864" y="310">off-target drift checks, blinded</text>
+  <text class="body" x="864" y="327">adjudicated human grading</text>
+
+  <!-- Connecting arrows -->
+  <line class="arr" x1="272" y1="215" x2="300" y2="215" />
+  <line class="arr" x1="546" y1="215" x2="574" y2="215" />
+  <line class="arr" x1="820" y1="215" x2="848" y2="215" />
+
+  <!-- Bottom status strip -->
+  <rect x="28" y="368" width="1064" height="44" rx="8" fill="#0f172a" />
+  <text x="560" y="394" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" fill="#e2e8f0">
+    Current Repository Milestone: Research Specification + CPU-Only Dataset/Validation Suite (19/19 Tests Passing) · Zero Fabricated Model Results
+  </text>
+</svg>
