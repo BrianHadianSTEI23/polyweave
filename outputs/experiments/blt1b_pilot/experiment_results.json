@@ -1,0 +1,581 @@
+{
+  "status": "COMPLETED_PILOT_EVALUATION",
+  "executed": true,
+  "provenance_warning": "Evaluated on single-researcher pilot labels (human_reviewed_single), NOT independently adjudicated ground truth; small sample pilot only — no statistical significance or general multilingual claims.",
+  "hyperparameters": {
+    "proj_dim": 32,
+    "seed": 42,
+    "l2_reg": 1.0,
+    "cv": "LOSO_by_scenario_id"
+  },
+  "sample_counts": {
+    "total_records": 24,
+    "human_reviewed_records": 24,
+    "unique_scenarios": 6,
+    "pilot_exact_alignment_pairs": 9,
+    "canonical_independently_adjudicated_pairs": 0
+  },
+  "configurations": {
+    "C0": {
+      "total_latent_dim": 32,
+      "propositional_retrieval_oof": {
+        "evaluable": true,
+        "n_pairs": 9,
+        "recall_at_1": 0.8889,
+        "recall_at_5": 1.0,
+        "mrr": 0.9444,
+        "mean_pos_cosine": 0.648,
+        "mean_neg_cosine": -0.0394
+      },
+      "shuffled_pair_control_oof": {
+        "evaluable": true,
+        "n_pairs": 9,
+        "recall_at_1": 0.5556,
+        "recall_at_5": 0.8889,
+        "mrr": 0.6741,
+        "mean_pos_cosine": 0.5278,
+        "mean_neg_cosine": 0.0688
+      },
+      "pragmatic_preservation_oof": {
+        "directness": {
+          "evaluable": true,
+          "n_evaluated": 24,
+          "accuracy": 0.6667,
+          "shuffled_label_control_accuracy": 0.4583
+        },
+        "register_verified": {
+          "evaluable": true,
+          "n_evaluated": 24,
+          "accuracy": 0.7083,
+          "shuffled_label_control_accuracy": 0.3333
+        },
+        "social_relationship_verified": {
+          "evaluable": true,
+          "n_evaluated": 24,
+          "accuracy": 0.6667,
+          "shuffled_label_control_accuracy": 0.375
+        }
+      },
+      "folds": [
+        {
+          "fold_scenario_held_out": "SCN-001",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 8,
+          "n_val_exact_pairs": 1,
+          "pragmatic_fold": {
+            "directness": {
+              "n_val": 4,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.75
+            },
+            "register_verified": {
+              "n_val": 4,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.75
+            },
+            "social_relationship_verified": {
+              "n_val": 4,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.5
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-002",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "pragmatic_fold": {
+            "directness": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            },
+            "register_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            },
+            "social_relationship_verified": {
+              "n_val": 4,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.25
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-003",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "pragmatic_fold": {
+            "directness": {
+              "n_val": 4,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.25
+            },
+            "register_verified": {
+              "n_val": 4,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.25
+            },
+            "social_relationship_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-004",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "pragmatic_fold": {
+            "directness": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            },
+            "register_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            },
+            "social_relationship_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.75
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-005",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 9,
+          "n_val_exact_pairs": 0,
+          "pragmatic_fold": {
+            "directness": {
+              "n_val": 4,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.5
+            },
+            "register_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.0
+            },
+            "social_relationship_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.0
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-006",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "pragmatic_fold": {
+            "directness": {
+              "n_val": 4,
+              "accuracy": 0.25,
+              "shuffled_control_accuracy": 0.25
+            },
+            "register_verified": {
+              "n_val": 4,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.25
+            },
+            "social_relationship_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            }
+          }
+        }
+      ]
+    },
+    "C1": {
+      "total_latent_dim": 32,
+      "propositional_retrieval_oof": {
+        "evaluable": true,
+        "n_pairs": 9,
+        "recall_at_1": 0.8889,
+        "recall_at_5": 1.0,
+        "mrr": 0.9444,
+        "mean_pos_cosine": 0.648,
+        "mean_neg_cosine": -0.0394
+      },
+      "shuffled_pair_control_oof": {
+        "evaluable": true,
+        "n_pairs": 9,
+        "recall_at_1": 0.5556,
+        "recall_at_5": 0.7778,
+        "mrr": 0.6596,
+        "mean_pos_cosine": 0.3775,
+        "mean_neg_cosine": 0.0101
+      },
+      "pragmatic_preservation_oof": {
+        "directness": {
+          "evaluable": true,
+          "n_evaluated": 24,
+          "accuracy": 0.6667,
+          "shuffled_label_control_accuracy": 0.5
+        },
+        "register_verified": {
+          "evaluable": true,
+          "n_evaluated": 24,
+          "accuracy": 0.5417,
+          "shuffled_label_control_accuracy": 0.4167
+        },
+        "social_relationship_verified": {
+          "evaluable": true,
+          "n_evaluated": 24,
+          "accuracy": 0.6667,
+          "shuffled_label_control_accuracy": 0.25
+        }
+      },
+      "folds": [
+        {
+          "fold_scenario_held_out": "SCN-001",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 8,
+          "n_val_exact_pairs": 1,
+          "pragmatic_fold": {
+            "directness": {
+              "n_val": 4,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.5
+            },
+            "register_verified": {
+              "n_val": 4,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.5
+            },
+            "social_relationship_verified": {
+              "n_val": 4,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.25
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-002",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "pragmatic_fold": {
+            "directness": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            },
+            "register_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            },
+            "social_relationship_verified": {
+              "n_val": 4,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.5
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-003",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "pragmatic_fold": {
+            "directness": {
+              "n_val": 4,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.75
+            },
+            "register_verified": {
+              "n_val": 4,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.5
+            },
+            "social_relationship_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.0
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-004",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "pragmatic_fold": {
+            "directness": {
+              "n_val": 4,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.5
+            },
+            "register_verified": {
+              "n_val": 4,
+              "accuracy": 0.25,
+              "shuffled_control_accuracy": 0.5
+            },
+            "social_relationship_verified": {
+              "n_val": 4,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.25
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-005",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 9,
+          "n_val_exact_pairs": 0,
+          "pragmatic_fold": {
+            "directness": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            },
+            "register_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            },
+            "social_relationship_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-006",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "pragmatic_fold": {
+            "directness": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            },
+            "register_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            },
+            "social_relationship_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            }
+          }
+        }
+      ]
+    },
+    "C2": {
+      "total_latent_dim": 32,
+      "propositional_retrieval_oof": {
+        "evaluable": true,
+        "n_pairs": 9,
+        "recall_at_1": 0.7778,
+        "recall_at_5": 1.0,
+        "mrr": 0.8704,
+        "mean_pos_cosine": 0.614,
+        "mean_neg_cosine": 0.0636
+      },
+      "shuffled_pair_control_oof": {
+        "evaluable": true,
+        "n_pairs": 9,
+        "recall_at_1": 0.4444,
+        "recall_at_5": 1.0,
+        "mrr": 0.7222,
+        "mean_pos_cosine": 0.5477,
+        "mean_neg_cosine": 0.0189
+      },
+      "pragmatic_preservation_oof": {
+        "directness": {
+          "evaluable": true,
+          "n_evaluated": 24,
+          "accuracy": 0.5833,
+          "shuffled_label_control_accuracy": 0.5
+        },
+        "register_verified": {
+          "evaluable": true,
+          "n_evaluated": 24,
+          "accuracy": 0.625,
+          "shuffled_label_control_accuracy": 0.375
+        },
+        "social_relationship_verified": {
+          "evaluable": true,
+          "n_evaluated": 24,
+          "accuracy": 0.7083,
+          "shuffled_label_control_accuracy": 0.4167
+        }
+      },
+      "folds": [
+        {
+          "fold_scenario_held_out": "SCN-001",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 8,
+          "n_val_exact_pairs": 1,
+          "pragmatic_fold": {
+            "directness": {
+              "n_val": 4,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.75
+            },
+            "register_verified": {
+              "n_val": 4,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.5
+            },
+            "social_relationship_verified": {
+              "n_val": 4,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.25
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-002",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "pragmatic_fold": {
+            "directness": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.75
+            },
+            "register_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            },
+            "social_relationship_verified": {
+              "n_val": 4,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.5
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-003",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "pragmatic_fold": {
+            "directness": {
+              "n_val": 4,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.25
+            },
+            "register_verified": {
+              "n_val": 4,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.75
+            },
+            "social_relationship_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-004",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "pragmatic_fold": {
+            "directness": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            },
+            "register_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            },
+            "social_relationship_verified": {
+              "n_val": 4,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.25
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-005",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 9,
+          "n_val_exact_pairs": 0,
+          "pragmatic_fold": {
+            "directness": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            },
+            "register_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.0
+            },
+            "social_relationship_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-006",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "pragmatic_fold": {
+            "directness": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            },
+            "register_verified": {
+              "n_val": 4,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            },
+            "social_relationship_verified": {
+              "n_val": 4,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.5
+            }
+          }
+        }
+      ]
+    }
+  }
+}

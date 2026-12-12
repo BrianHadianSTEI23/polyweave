@@ -1,155 +1,561 @@
 {
-  "status": "BLOCKED_CANNOT_LOAD_OFFICIAL_BLT1B",
-  "inference_executed": false,
-  "representations_extracted": false,
-  "dataset_path": "/home/brian-hadian/vs-code-data/Python/polyweave/data/annotation/researcher_annotated_pilot.jsonl",
-  "record_count": 24,
-  "dataset_provenance_warning": "Input dataset contains 24/24 single-researcher pilot records (native_review_status='human_reviewed_single'), NOT independently adjudicated ground truth.",
-  "official_model_requested": "facebook/blt-1b",
-  "official_entropy_model_requested": "facebook/blt-entropy",
+  "status": "COMPLETED_FROZEN_BLT1B_INFERENCE",
+  "inference_executed": true,
+  "representations_extracted": true,
+  "official_model_used": "facebook/blt-1b",
+  "official_entropy_model_used": "facebook/blt-entropy",
   "model_substituted": false,
-  "preflight": {
-    "timestamp_utc": "2026-12-12T21:23:06Z",
-    "official_checkpoints": {
-      "blt_repo": "facebook/blt-1b",
-      "entropy_repo": "facebook/blt-entropy",
-      "implementation_repo": "https://github.com/facebookresearch/blt"
-    },
-    "hardware": {
-      "cpu_model": "12th Gen Intel(R) Core(TM) i5-12500H",
-      "cpu_logical_cores": 16,
-      "gpu": {
-        "available": true,
-        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
-        "vram_total_mib": 4096,
-        "vram_used_mib": 150,
-        "vram_free_mib": 3621,
-        "driver_version": "595.99.02",
-        "cuda_driver_version": "13.2"
-      },
-      "memory": {
-        "ram_total_gib": 7.48,
-        "ram_available_gib": 2.73,
-        "swap_total_gib": 12.0,
-        "swap_free_gib": 9.25
-      },
-      "disk": {
-        "mount_checked": "/home/brian-hadian",
-        "total_gib": 439.21,
-        "used_gib": 408.45,
-        "free_gib": 10.21
-      }
-    },
-    "software": {
-      "python_version": "3.13.18",
-      "torch": {
-        "installed": true,
-        "version": "2.14.1+cu126",
-        "cuda_available": true,
-        "cuda_runtime_version": "12.6",
-        "device_name": "NVIDIA GeForce RTX 3050 Laptop GPU"
-      },
-      "bytelatent_installed": true,
-      "xformers_installed": true,
-      "hf_auth_present": true,
-      "blt_1b_locally_cached": false,
-      "blt_entropy_locally_cached": false
-    },
-    "remote_hf_metadata": {
-      "blt_1b": {
-        "reachable": true,
-        "repo_id": "facebook/blt-1b",
-        "gated": "manual",
-        "total_bytes": 9465968024,
-        "total_gb": 9.466,
-        "files": [
-          {
-            "rfilename": ".gitattributes",
-            "size_mb": 0.0
-          },
-          {
-            "rfilename": "LICENSE",
-            "size_mb": 0.01
-          },
-          {
-            "rfilename": "README.md",
-            "size_mb": 0.0
-          },
-          {
-            "rfilename": "config.json",
-            "size_mb": 0.0
-          },
-          {
-            "rfilename": "entropy_model/consolidated.pth",
-            "size_mb": 199.06
-          },
-          {
-            "rfilename": "entropy_model/consolidated_with_rope.pth",
-            "size_mb": 199.07
-          },
-          {
-            "rfilename": "entropy_model/params.json",
-            "size_mb": 0.0
-          },
-          {
-            "rfilename": "model.safetensors",
-            "size_mb": 9067.81
-          },
-          {
-            "rfilename": "train_args.json",
-            "size_mb": 0.01
-          }
-        ]
-      },
-      "blt_entropy": {
-        "reachable": true,
-        "repo_id": "facebook/blt-entropy",
-        "gated": "manual",
-        "total_bytes": 199041595,
-        "total_gb": 0.199,
-        "files": [
-          {
-            "rfilename": ".gitattributes",
-            "size_mb": 0.0
-          },
-          {
-            "rfilename": "README.md",
-            "size_mb": 0.0
-          },
-          {
-            "rfilename": "config.json",
-            "size_mb": 0.0
-          },
-          {
-            "rfilename": "model.safetensors",
-            "size_mb": 199.04
-          }
-        ]
-      },
-      "blt_1b_config_http_unauthenticated": 401,
-      "hf_gated_access_with_current_token": {
-        "facebook/blt-1b": "GatedRepoError",
-        "facebook/blt-entropy": "GatedRepoError"
-      }
-    },
-    "ready_for_real_blt1b_inference": false,
-    "hard_blockers": [
-      "BLOCKED_HF_GATED_APPROVAL_PENDING_403"
-    ],
-    "diagnostics": [
-      {
-        "code": "BLOCKED_HF_GATED_APPROVAL_PENDING_403",
-        "detail": "Hugging Face token is authenticated, but account is not yet authorized for gated repositories {'facebook/blt-1b': 'GatedRepoError', 'facebook/blt-entropy': 'GatedRepoError'}. Request/confirm Meta access approval at https://huggingface.co/facebook/blt-1b and https://huggingface.co/facebook/blt-entropy (and ensure fine-grained tokens include gated repo read permission)."
-      },
-      {
-        "code": "WARNING_VRAM_REQUIRES_HYBRID_CPU_EMBEDDING_OFFLOAD",
-        "detail": "RTX 3050 has 3621 MiB free / 4096 MiB total VRAM, whereas facebook/blt-1b model.safetensors is ~9.07 GB (dominated by hash n-gram tables + ~1B transformer weights). Stage A uses hybrid placement (CPU memory-mapped hash n-gram embeddings + bf16 GPU transformer)."
-      },
-      {
-        "code": "WARNING_LOW_SYSTEM_RAM_REQUIRES_MMAP_LOADING",
-        "detail": "Host has 7.48 GiB total RAM (2.73 GiB available; 9.25 GiB free swap); Stage A uses safetensors mmap to avoid materializing unused hash n-gram rows in RAM."
-      }
-    ]
+  "device": "cuda",
+  "gpu_name": "NVIDIA A100-SXM4-40GB",
+  "dtype": "torch.bfloat16",
+  "attn_backend": "sdpa",
+  "batch_size": 1,
+  "backbone_frozen": true,
+  "model_load_seconds": 36.657,
+  "peak_vram_allocated_mib": 26441.55,
+  "peak_vram_reserved_mib": 26524.0,
+  "dataset_path": "data/annotation/researcher_annotated_pilot.jsonl",
+  "dataset_provenance_warning": "Input records are single-researcher pilot reference labels (human_reviewed_single), NOT independently adjudicated ground truth.",
+  "primary_representation": {
+    "component": "global_transformer",
+    "pooling": "mean_over_patches",
+    "dim": 2048
   },
-  "per_record_results": []
+  "secondary_representation": {
+    "component": "local_encoder",
+    "pooling": "mean_over_bytes",
+    "dim": 1024
+  },
+  "features_path": "outputs/experiments/blt1b_pilot/extracted_representations.npz",
+  "record_count": 24,
+  "per_record_results": [
+    {
+      "record_id": "REC-001",
+      "pair_id": "PAIR-001",
+      "scenario_id": "SCN-001",
+      "language": "id",
+      "utf8_bytes": 131,
+      "success": true,
+      "latency_ms": 8050.85,
+      "byte_nll": 1.1638,
+      "patch_count": 77,
+      "patch_length_mean": 1.727,
+      "patch_length_max": 6,
+      "entropy_stats": {
+        "mean": 1.5779,
+        "max": 3.5938,
+        "min": 0.0019
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-002",
+      "pair_id": "PAIR-001",
+      "scenario_id": "SCN-001",
+      "language": "en",
+      "utf8_bytes": 136,
+      "success": true,
+      "latency_ms": 13210.94,
+      "byte_nll": 0.6774,
+      "patch_count": 31,
+      "patch_length_mean": 4.452,
+      "patch_length_max": 14,
+      "entropy_stats": {
+        "mean": 0.7717,
+        "max": 3.8125,
+        "min": 0.0002
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-003",
+      "pair_id": "PAIR-002",
+      "scenario_id": "SCN-001",
+      "language": "id",
+      "utf8_bytes": 77,
+      "success": true,
+      "latency_ms": 11246.03,
+      "byte_nll": 1.7157,
+      "patch_count": 64,
+      "patch_length_mean": 1.234,
+      "patch_length_max": 4,
+      "entropy_stats": {
+        "mean": 2.0936,
+        "max": 3.8125,
+        "min": 0.001
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-004",
+      "pair_id": "PAIR-002",
+      "scenario_id": "SCN-001",
+      "language": "en",
+      "utf8_bytes": 93,
+      "success": true,
+      "latency_ms": 80.12,
+      "byte_nll": 1.0768,
+      "patch_count": 28,
+      "patch_length_mean": 3.393,
+      "patch_length_max": 9,
+      "entropy_stats": {
+        "mean": 0.9614,
+        "max": 3.8438,
+        "min": 0.0003
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-005",
+      "pair_id": "PAIR-003",
+      "scenario_id": "SCN-002",
+      "language": "id",
+      "utf8_bytes": 149,
+      "success": true,
+      "latency_ms": 79.86,
+      "byte_nll": 0.8181,
+      "patch_count": 76,
+      "patch_length_mean": 1.987,
+      "patch_length_max": 8,
+      "entropy_stats": {
+        "mean": 1.4463,
+        "max": 3.7344,
+        "min": 0.0004
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-006",
+      "pair_id": "PAIR-003",
+      "scenario_id": "SCN-002",
+      "language": "en",
+      "utf8_bytes": 120,
+      "success": true,
+      "latency_ms": 75.2,
+      "byte_nll": 0.5885,
+      "patch_count": 34,
+      "patch_length_mean": 3.588,
+      "patch_length_max": 12,
+      "entropy_stats": {
+        "mean": 0.856,
+        "max": 3.4219,
+        "min": 0.0
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-007",
+      "pair_id": "PAIR-004",
+      "scenario_id": "SCN-002",
+      "language": "id",
+      "utf8_bytes": 115,
+      "success": true,
+      "latency_ms": 73.87,
+      "byte_nll": 1.1585,
+      "patch_count": 79,
+      "patch_length_mean": 1.481,
+      "patch_length_max": 8,
+      "entropy_stats": {
+        "mean": 1.7075,
+        "max": 3.8594,
+        "min": 0.0107
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-008",
+      "pair_id": "PAIR-004",
+      "scenario_id": "SCN-002",
+      "language": "en",
+      "utf8_bytes": 97,
+      "success": true,
+      "latency_ms": 72.7,
+      "byte_nll": 0.851,
+      "patch_count": 32,
+      "patch_length_mean": 3.094,
+      "patch_length_max": 9,
+      "entropy_stats": {
+        "mean": 0.9252,
+        "max": 3.4219,
+        "min": 0.0001
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-009",
+      "pair_id": "PAIR-005",
+      "scenario_id": "SCN-003",
+      "language": "id",
+      "utf8_bytes": 132,
+      "success": true,
+      "latency_ms": 76.12,
+      "byte_nll": 0.9361,
+      "patch_count": 78,
+      "patch_length_mean": 1.718,
+      "patch_length_max": 8,
+      "entropy_stats": {
+        "mean": 1.6028,
+        "max": 3.8594,
+        "min": 0.0011
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-010",
+      "pair_id": "PAIR-005",
+      "scenario_id": "SCN-003",
+      "language": "en",
+      "utf8_bytes": 130,
+      "success": true,
+      "latency_ms": 74.32,
+      "byte_nll": 0.6467,
+      "patch_count": 24,
+      "patch_length_mean": 5.5,
+      "patch_length_max": 24,
+      "entropy_stats": {
+        "mean": 0.7424,
+        "max": 3.8906,
+        "min": 0.0004
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-011",
+      "pair_id": "PAIR-006",
+      "scenario_id": "SCN-003",
+      "language": "id",
+      "utf8_bytes": 107,
+      "success": true,
+      "latency_ms": 73.99,
+      "byte_nll": 1.4578,
+      "patch_count": 84,
+      "patch_length_mean": 1.298,
+      "patch_length_max": 5,
+      "entropy_stats": {
+        "mean": 1.9478,
+        "max": 3.7656,
+        "min": 0.0034
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-012",
+      "pair_id": "PAIR-006",
+      "scenario_id": "SCN-003",
+      "language": "en",
+      "utf8_bytes": 93,
+      "success": true,
+      "latency_ms": 74.35,
+      "byte_nll": 0.9729,
+      "patch_count": 35,
+      "patch_length_mean": 2.714,
+      "patch_length_max": 8,
+      "entropy_stats": {
+        "mean": 1.1341,
+        "max": 3.8281,
+        "min": 0.0007
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-013",
+      "pair_id": "PAIR-007",
+      "scenario_id": "SCN-004",
+      "language": "id",
+      "utf8_bytes": 162,
+      "success": true,
+      "latency_ms": 75.8,
+      "byte_nll": 1.0774,
+      "patch_count": 87,
+      "patch_length_mean": 1.885,
+      "patch_length_max": 7,
+      "entropy_stats": {
+        "mean": 1.474,
+        "max": 3.7344,
+        "min": 0.0028
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-014",
+      "pair_id": "PAIR-007",
+      "scenario_id": "SCN-004",
+      "language": "en",
+      "utf8_bytes": 110,
+      "success": true,
+      "latency_ms": 72.94,
+      "byte_nll": 0.9728,
+      "patch_count": 39,
+      "patch_length_mean": 2.872,
+      "patch_length_max": 12,
+      "entropy_stats": {
+        "mean": 1.014,
+        "max": 3.4219,
+        "min": 0.0003
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-015",
+      "pair_id": "PAIR-008",
+      "scenario_id": "SCN-004",
+      "language": "id",
+      "utf8_bytes": 105,
+      "success": true,
+      "latency_ms": 74.77,
+      "byte_nll": 1.2889,
+      "patch_count": 81,
+      "patch_length_mean": 1.321,
+      "patch_length_max": 6,
+      "entropy_stats": {
+        "mean": 1.9048,
+        "max": 3.8594,
+        "min": 0.0869
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-016",
+      "pair_id": "PAIR-008",
+      "scenario_id": "SCN-004",
+      "language": "en",
+      "utf8_bytes": 87,
+      "success": true,
+      "latency_ms": 73.93,
+      "byte_nll": 0.7949,
+      "patch_count": 26,
+      "patch_length_mean": 3.423,
+      "patch_length_max": 9,
+      "entropy_stats": {
+        "mean": 0.967,
+        "max": 3.4219,
+        "min": 0.0002
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-017",
+      "pair_id": "PAIR-009",
+      "scenario_id": "SCN-005",
+      "language": "id",
+      "utf8_bytes": 106,
+      "success": true,
+      "latency_ms": 74.71,
+      "byte_nll": 1.4305,
+      "patch_count": 72,
+      "patch_length_mean": 1.5,
+      "patch_length_max": 6,
+      "entropy_stats": {
+        "mean": 1.7459,
+        "max": 3.7969,
+        "min": 0.0013
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-018",
+      "pair_id": "PAIR-009",
+      "scenario_id": "SCN-005",
+      "language": "en",
+      "utf8_bytes": 103,
+      "success": true,
+      "latency_ms": 75.06,
+      "byte_nll": 0.8167,
+      "patch_count": 29,
+      "patch_length_mean": 3.621,
+      "patch_length_max": 9,
+      "entropy_stats": {
+        "mean": 0.8752,
+        "max": 3.5938,
+        "min": 0.0
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-019",
+      "pair_id": "PAIR-010",
+      "scenario_id": "SCN-005",
+      "language": "id",
+      "utf8_bytes": 97,
+      "success": true,
+      "latency_ms": 72.78,
+      "byte_nll": 1.5544,
+      "patch_count": 75,
+      "patch_length_mean": 1.32,
+      "patch_length_max": 6,
+      "entropy_stats": {
+        "mean": 1.9432,
+        "max": 3.875,
+        "min": 0.0019
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-020",
+      "pair_id": "PAIR-010",
+      "scenario_id": "SCN-005",
+      "language": "en",
+      "utf8_bytes": 89,
+      "success": true,
+      "latency_ms": 71.31,
+      "byte_nll": 0.8569,
+      "patch_count": 26,
+      "patch_length_mean": 3.5,
+      "patch_length_max": 10,
+      "entropy_stats": {
+        "mean": 0.919,
+        "max": 3.875,
+        "min": 0.0002
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-021",
+      "pair_id": "PAIR-011",
+      "scenario_id": "SCN-006",
+      "language": "id",
+      "utf8_bytes": 96,
+      "success": true,
+      "latency_ms": 72.22,
+      "byte_nll": 0.871,
+      "patch_count": 49,
+      "patch_length_mean": 2.0,
+      "patch_length_max": 6,
+      "entropy_stats": {
+        "mean": 1.4915,
+        "max": 3.7969,
+        "min": 0.0017
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-022",
+      "pair_id": "PAIR-011",
+      "scenario_id": "SCN-006",
+      "language": "en",
+      "utf8_bytes": 89,
+      "success": true,
+      "latency_ms": 85.86,
+      "byte_nll": 0.5692,
+      "patch_count": 16,
+      "patch_length_mean": 5.688,
+      "patch_length_max": 13,
+      "entropy_stats": {
+        "mean": 0.5927,
+        "max": 3.4219,
+        "min": 0.0
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-023",
+      "pair_id": "PAIR-012",
+      "scenario_id": "SCN-006",
+      "language": "id",
+      "utf8_bytes": 78,
+      "success": true,
+      "latency_ms": 71.93,
+      "byte_nll": 1.4052,
+      "patch_count": 63,
+      "patch_length_mean": 1.27,
+      "patch_length_max": 4,
+      "entropy_stats": {
+        "mean": 1.9652,
+        "max": 3.8281,
+        "min": 0.0183
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    },
+    {
+      "record_id": "REC-024",
+      "pair_id": "PAIR-012",
+      "scenario_id": "SCN-006",
+      "language": "en",
+      "utf8_bytes": 71,
+      "success": true,
+      "latency_ms": 71.17,
+      "byte_nll": 0.8212,
+      "patch_count": 21,
+      "patch_length_mean": 3.476,
+      "patch_length_max": 9,
+      "entropy_stats": {
+        "mean": 0.8311,
+        "max": 3.5312,
+        "min": 0.0003
+      },
+      "primary_component": "global_transformer",
+      "primary_dim": 2048,
+      "secondary_component": "local_encoder",
+      "secondary_dim": 1024
+    }
+  ]
 }
