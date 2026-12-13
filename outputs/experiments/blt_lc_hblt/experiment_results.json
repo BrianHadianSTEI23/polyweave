@@ -1,0 +1,1989 @@
+{
+  "experiment_id": "E3_PRETRAINED_BLT_LC_HBLT_SIDECAR",
+  "status": "COMPLETED_E3_OFFICIAL_BLT1B_SIDECAR",
+  "executed": true,
+  "official_checkpoints": {
+    "blt_model": "facebook/blt-1b",
+    "entropy_model": "facebook/blt-entropy",
+    "implementation_repo": "https://github.com/facebookresearch/blt",
+    "attachment_module": "blt_model.global_transformer",
+    "model_substituted": false
+  },
+  "provenance_warning": "Evaluated on single-researcher pilot labels (human_reviewed_single, n=24, 9 exact pairs across 5 propositions, 0 independently adjudicated pairs). Because the pilot lacks external conversational history, E3 tests language-conditioned pragmatic representation rather than full context-conditioned pragmatics. All conclusions are exploratory; no statistical significance is claimed.",
+  "distillation_note": "Because the pretrained BLT byte-generation pathway remains frozen and unmodified (Delta BPB == 0 by construction), lambda_kd is set to 0.0 rather than computing a meaningless zero-KL distillation term between identical frozen outputs.",
+  "sidecar_device": "cpu",
+  "torch_version": "2.11.0+cu130",
+  "config": {
+    "d_blt_patch": 2048,
+    "d_proj_in": 64,
+    "d_lang": 16,
+    "d_l1_shared": 32,
+    "d_l1_specific": 32,
+    "d_prop": 32,
+    "d_prag": 32,
+    "ema_tau": 0.99,
+    "epochs": 50,
+    "lr": 0.002,
+    "weight_decay": 0.01,
+    "grad_clip": 1.0,
+    "temperature": 0.2,
+    "lambda_kd": 0.0,
+    "lambda_hier": 0.5,
+    "alpha_content": 1.0,
+    "beta_pragmatic": 1.0,
+    "gamma_reg": 0.2,
+    "ridge_l2_reg": 1.0,
+    "min_train_class_support": 2,
+    "seed": 42
+  },
+  "extraction_metadata": {
+    "status": "COMPLETED_OFFICIAL_BLT1B_PATCH_SEQUENCE_EXTRACTION",
+    "official_blt_repo": "facebook/blt-1b",
+    "official_entropy_repo": "facebook/blt-entropy",
+    "official_blt_github": "https://github.com/facebookresearch/blt",
+    "model_substituted": false,
+    "attachment_module": "blt_model.global_transformer",
+    "patch_hidden_dim": 2048,
+    "n_records_extracted": 24,
+    "gpu_name": "NVIDIA A100-SXM4-40GB",
+    "gpu_total_vram_gib": 39.49,
+    "precision": "bf16",
+    "load_seconds": 37.79,
+    "inference_seconds": 21.28,
+    "peak_vram_allocated_mib": 9077.04,
+    "peak_vram_reserved_mib": 9162.0,
+    "native_patcher_config": {
+      "patching_mode": "PatchingModeEnum.entropy",
+      "threshold": 1.335442066192627,
+      "threshold_add": null,
+      "max_patch_length": null,
+      "realtime_patching": true
+    },
+    "live_byte_generation_invariance_checks": [
+      {
+        "record_id": "REC-001",
+        "language": "id",
+        "exact_logit_tensor_equal": true,
+        "max_abs_logit_diff": 0.0,
+        "bpb_blt_only": 1.678997,
+        "bpb_with_sidecar": 1.678997,
+        "delta_bpb": 0.0
+      },
+      {
+        "record_id": "REC-002",
+        "language": "en",
+        "exact_logit_tensor_equal": true,
+        "max_abs_logit_diff": 0.0,
+        "bpb_blt_only": 0.977334,
+        "bpb_with_sidecar": 0.977334,
+        "delta_bpb": 0.0
+      },
+      {
+        "record_id": "REC-003",
+        "language": "id",
+        "exact_logit_tensor_equal": true,
+        "max_abs_logit_diff": 0.0,
+        "bpb_blt_only": 2.475279,
+        "bpb_with_sidecar": 2.475279,
+        "delta_bpb": 0.0
+      },
+      {
+        "record_id": "REC-004",
+        "language": "en",
+        "exact_logit_tensor_equal": true,
+        "max_abs_logit_diff": 0.0,
+        "bpb_blt_only": 1.553478,
+        "bpb_with_sidecar": 1.553478,
+        "delta_bpb": 0.0
+      }
+    ],
+    "max_abs_logit_diff_across_checked_records": 0.0,
+    "max_abs_delta_bpb_across_checked_records": 0.0,
+    "patch_cache_path": "outputs/experiments/blt_lc_hblt/blt_patch_sequences.npz"
+  },
+  "sample_counts": {
+    "total_records": 24,
+    "human_reviewed_records": 24,
+    "unique_scenarios": 6,
+    "pilot_exact_alignment_pairs": 9,
+    "unique_exact_propositions": 5,
+    "canonical_independently_adjudicated_pairs": 0
+  },
+  "native_blt_patching_diagnostics": {
+    "id": {
+      "n_utterances": 12,
+      "mean_utf8_bytes": 112.92,
+      "total_patches": 885,
+      "mean_patch_count": 73.75,
+      "mean_bytes_per_patch": 1.558,
+      "median_bytes_per_patch": 1.0,
+      "p90_bytes_per_patch": 3.0,
+      "max_bytes_per_patch": 8,
+      "patch_length_histogram": {
+        "1": 639,
+        "2": 130,
+        "3": 39,
+        "4": 44,
+        "5": 18,
+        "6": 11,
+        "7": 1,
+        "8": 3
+      },
+      "mean_byte_nll_nats": 1.2398,
+      "mean_bits_per_byte": 1.7886,
+      "mean_entropy": 1.7417
+    },
+    "en": {
+      "n_utterances": 12,
+      "mean_utf8_bytes": 101.5,
+      "total_patches": 341,
+      "mean_patch_count": 28.42,
+      "mean_bytes_per_patch": 3.642,
+      "median_bytes_per_patch": 3.0,
+      "p90_bytes_per_patch": 8.0,
+      "max_bytes_per_patch": 24,
+      "patch_length_histogram": {
+        "1": 108,
+        "10": 5,
+        "11": 1,
+        "12": 5,
+        "13": 1,
+        "14": 1,
+        "2": 50,
+        "24": 1,
+        "3": 33,
+        "4": 48,
+        "5": 37,
+        "6": 12,
+        "7": 11,
+        "8": 15,
+        "9": 13
+      },
+      "mean_byte_nll_nats": 0.8037,
+      "mean_bits_per_byte": 1.1596,
+      "mean_entropy": 0.8825
+    },
+    "overall": {
+      "n_utterances": 24,
+      "mean_byte_nll_nats": 1.0218,
+      "mean_bits_per_byte": 1.4741,
+      "id_to_en_patch_count_ratio": 2.595,
+      "en_to_id_bytes_per_patch_ratio": 2.338
+    }
+  },
+  "conditions": {
+    "A_BLT_Frozen": {
+      "condition": "A_BLT_Frozen",
+      "status": "COMPLETED",
+      "trainable_sidecar_parameters": 0,
+      "use_hierarchy": false,
+      "shared_only": true,
+      "sidecar_training_seconds": 9.232,
+      "propositional_retrieval_oof": {
+        "evaluable": true,
+        "n_pairs": 9,
+        "candidate_bank_size": 9,
+        "relevance_criterion": "proposition_id_multi_positive",
+        "projection_protocol": "single_fold_projection_applied_to_query_and_full_candidate_bank",
+        "recall_at_1": 1.0,
+        "recall_at_5": 1.0,
+        "mrr": 1.0,
+        "mean_pos_cosine": 0.4651,
+        "mean_neg_cosine": 0.4412
+      },
+      "shuffled_group_control_oof": {
+        "evaluable": true,
+        "n_pairs": 9,
+        "candidate_bank_size": 9,
+        "relevance_criterion": "proposition_id_multi_positive",
+        "projection_protocol": "single_fold_projection_applied_to_query_and_full_candidate_bank",
+        "recall_at_1": 0.6667,
+        "recall_at_5": 0.7778,
+        "mrr": 0.7206,
+        "mean_pos_cosine": 0.4582,
+        "mean_neg_cosine": 0.4428
+      },
+      "pragmatic_preservation_oof": {
+        "directness": {
+          "evaluable": true,
+          "n_total_validation": 24,
+          "n_evaluated": 24,
+          "n_excluded_unsupported": 0,
+          "coverage": 1.0,
+          "accuracy": 0.75,
+          "macro_f1": 0.75,
+          "per_class_f1": {
+            "conventionally_indirect": 0.75,
+            "direct": 0.75
+          },
+          "shuffled_label_control_accuracy": 0.6667,
+          "per_language_coverage": {
+            "id": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            },
+            "en": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            }
+          },
+          "excluded_reasons": []
+        },
+        "register_verified": {
+          "evaluable": true,
+          "n_total_validation": 24,
+          "n_evaluated": 24,
+          "n_excluded_unsupported": 0,
+          "coverage": 1.0,
+          "accuracy": 0.7083,
+          "macro_f1": 0.5534,
+          "per_class_f1": {
+            "casual": 0.8421,
+            "formal": 0.8182,
+            "neutral": 0.0
+          },
+          "shuffled_label_control_accuracy": 0.25,
+          "per_language_coverage": {
+            "id": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            },
+            "en": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            }
+          },
+          "excluded_reasons": []
+        },
+        "social_relationship_verified": {
+          "evaluable": true,
+          "n_total_validation": 24,
+          "n_evaluated": 24,
+          "n_excluded_unsupported": 0,
+          "coverage": 1.0,
+          "accuracy": 0.75,
+          "macro_f1": 0.543,
+          "per_class_f1": {
+            "peer": 0.9231,
+            "superior": 0.7059,
+            "unfamiliar": 0.0
+          },
+          "shuffled_label_control_accuracy": 0.5,
+          "per_language_coverage": {
+            "id": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            },
+            "en": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            }
+          },
+          "excluded_reasons": []
+        }
+      },
+      "representation_separation_oof": null,
+      "hierarchical_ema_diagnostics_oof": null,
+      "folds": [
+        {
+          "fold_scenario_held_out": "SCN-001",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_val_exact_pairs": 1,
+          "retrieval_fold_query_ranks": {
+            "PAIR-001": 1
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-001": 7
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "supported_train_classes": [
+                "conventionally_indirect",
+                "direct"
+              ],
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.75
+            },
+            "register_verified": {
+              "evaluable": true,
+              "supported_train_classes": [
+                "casual",
+                "formal",
+                "neutral"
+              ],
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.5
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "supported_train_classes": [
+                "peer",
+                "superior",
+                "unfamiliar"
+              ],
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.75
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-002",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_val_exact_pairs": 2,
+          "retrieval_fold_query_ranks": {
+            "PAIR-003": 1,
+            "PAIR-004": 1
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-003": 5,
+            "PAIR-004": 7
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "supported_train_classes": [
+                "conventionally_indirect",
+                "direct"
+              ],
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            },
+            "register_verified": {
+              "evaluable": true,
+              "supported_train_classes": [
+                "casual",
+                "formal",
+                "neutral"
+              ],
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.25,
+              "shuffled_control_accuracy": 0.0
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "supported_train_classes": [
+                "peer",
+                "superior",
+                "unfamiliar"
+              ],
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.5
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-003",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_val_exact_pairs": 2,
+          "retrieval_fold_query_ranks": {
+            "PAIR-005": 1,
+            "PAIR-006": 1
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-005": 1,
+            "PAIR-006": 1
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "supported_train_classes": [
+                "conventionally_indirect",
+                "direct"
+              ],
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.5
+            },
+            "register_verified": {
+              "evaluable": true,
+              "supported_train_classes": [
+                "casual",
+                "formal",
+                "neutral"
+              ],
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.5
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "supported_train_classes": [
+                "peer",
+                "superior",
+                "unfamiliar"
+              ],
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-004",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_val_exact_pairs": 2,
+          "retrieval_fold_query_ranks": {
+            "PAIR-007": 1,
+            "PAIR-008": 1
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-007": 1,
+            "PAIR-008": 1
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "supported_train_classes": [
+                "conventionally_indirect",
+                "direct"
+              ],
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.5
+            },
+            "register_verified": {
+              "evaluable": true,
+              "supported_train_classes": [
+                "casual",
+                "formal",
+                "neutral"
+              ],
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "supported_train_classes": [
+                "peer",
+                "superior",
+                "unfamiliar"
+              ],
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.5
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-005",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_val_exact_pairs": 0,
+          "retrieval_fold_query_ranks": {},
+          "shuffled_control_fold_query_ranks": {},
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "supported_train_classes": [
+                "conventionally_indirect",
+                "direct"
+              ],
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.75
+            },
+            "register_verified": {
+              "evaluable": true,
+              "supported_train_classes": [
+                "casual",
+                "formal",
+                "neutral"
+              ],
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "supported_train_classes": [
+                "peer",
+                "superior",
+                "unfamiliar"
+              ],
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            }
+          }
+        },
+        {
+          "fold_scenario_held_out": "SCN-006",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_val_exact_pairs": 2,
+          "retrieval_fold_query_ranks": {
+            "PAIR-011": 1,
+            "PAIR-012": 1
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-011": 1,
+            "PAIR-012": 1
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "supported_train_classes": [
+                "conventionally_indirect",
+                "direct"
+              ],
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 1.0
+            },
+            "register_verified": {
+              "evaluable": true,
+              "supported_train_classes": [
+                "casual",
+                "formal",
+                "neutral"
+              ],
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.0
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "supported_train_classes": [
+                "peer",
+                "superior",
+                "unfamiliar"
+              ],
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.5
+            }
+          }
+        }
+      ]
+    },
+    "B_BLT_LC": {
+      "condition": "B_BLT_LC",
+      "status": "COMPLETED",
+      "trainable_sidecar_parameters": 187888,
+      "use_hierarchy": false,
+      "shared_only": false,
+      "sidecar_training_seconds": 54.103,
+      "propositional_retrieval_oof": {
+        "evaluable": true,
+        "n_pairs": 9,
+        "candidate_bank_size": 9,
+        "relevance_criterion": "proposition_id_multi_positive",
+        "projection_protocol": "single_fold_projection_applied_to_query_and_full_candidate_bank",
+        "recall_at_1": 0.3333,
+        "recall_at_5": 0.8889,
+        "mrr": 0.5269,
+        "mean_pos_cosine": 0.3087,
+        "mean_neg_cosine": -0.0202
+      },
+      "shuffled_group_control_oof": {
+        "evaluable": true,
+        "n_pairs": 9,
+        "candidate_bank_size": 9,
+        "relevance_criterion": "proposition_id_multi_positive",
+        "projection_protocol": "single_fold_projection_applied_to_query_and_full_candidate_bank",
+        "recall_at_1": 0.1111,
+        "recall_at_5": 0.4444,
+        "mrr": 0.3148,
+        "mean_pos_cosine": -0.0943,
+        "mean_neg_cosine": 0.084
+      },
+      "pragmatic_preservation_oof": {
+        "directness": {
+          "evaluable": true,
+          "n_total_validation": 24,
+          "n_evaluated": 24,
+          "n_excluded_unsupported": 0,
+          "coverage": 1.0,
+          "accuracy": 0.75,
+          "macro_f1": 0.7483,
+          "per_class_f1": {
+            "conventionally_indirect": 0.7692,
+            "direct": 0.7273
+          },
+          "shuffled_label_control_accuracy": 0.5417,
+          "per_language_coverage": {
+            "id": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            },
+            "en": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            }
+          },
+          "excluded_reasons": []
+        },
+        "register_verified": {
+          "evaluable": true,
+          "n_total_validation": 24,
+          "n_evaluated": 24,
+          "n_excluded_unsupported": 0,
+          "coverage": 1.0,
+          "accuracy": 0.7083,
+          "macro_f1": 0.5486,
+          "per_class_f1": {
+            "casual": 0.7368,
+            "formal": 0.9091,
+            "neutral": 0.0
+          },
+          "shuffled_label_control_accuracy": 0.3333,
+          "per_language_coverage": {
+            "id": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            },
+            "en": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            }
+          },
+          "excluded_reasons": []
+        },
+        "social_relationship_verified": {
+          "evaluable": true,
+          "n_total_validation": 24,
+          "n_evaluated": 20,
+          "n_excluded_unsupported": 4,
+          "coverage": 0.8333,
+          "accuracy": 0.95,
+          "macro_f1": 0.9488,
+          "per_class_f1": {
+            "peer": 0.9565,
+            "superior": 0.9412
+          },
+          "shuffled_label_control_accuracy": 0.3,
+          "per_language_coverage": {
+            "id": {
+              "n_total": 12,
+              "n_evaluated": 10,
+              "n_excluded_unsupported": 2,
+              "coverage": 0.8333
+            },
+            "en": {
+              "n_total": 12,
+              "n_evaluated": 10,
+              "n_excluded_unsupported": 2,
+              "coverage": 0.8333
+            }
+          },
+          "excluded_reasons": [
+            "SCN-003:REC-009(id):label='unfamiliar' lang_train_count=1<2",
+            "SCN-003:REC-010(en):label='unfamiliar' lang_train_count=1<2",
+            "SCN-005:REC-017(id):label='unfamiliar' lang_train_count=1<2",
+            "SCN-005:REC-018(en):label='unfamiliar' lang_train_count=1<2"
+          ]
+        }
+      },
+      "representation_separation_oof": {
+        "mean_abs_cross_corr": 0.1352,
+        "frobenius_cross_corr": 5.3756
+      },
+      "hierarchical_ema_diagnostics_oof": {
+        "mean_val_p1_ema_loss": 1.9745,
+        "mean_val_p2_ema_loss": 2.116
+      },
+      "folds": [
+        {
+          "fold_scenario_held_out": "SCN-001",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 8,
+          "n_val_exact_pairs": 1,
+          "train_final_losses": {
+            "total": 0.0086,
+            "hierarchical": 0.0,
+            "content": 0.005,
+            "pragmatic": 0.0003,
+            "regularization": 0.0166
+          },
+          "val_p1_ema_loss": 1.9671,
+          "val_p2_ema_loss": 2.1202,
+          "retrieval_fold_query_ranks": {
+            "PAIR-001": 3
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-001": 4
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.25
+            },
+            "register_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.25
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.5
+            }
+          },
+          "fold_wall_seconds": 9.909
+        },
+        {
+          "fold_scenario_held_out": "SCN-002",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "train_final_losses": {
+            "total": 0.0087,
+            "hierarchical": 0.0,
+            "content": 0.0046,
+            "pragmatic": 0.0005,
+            "regularization": 0.018
+          },
+          "val_p1_ema_loss": 2.0167,
+          "val_p2_ema_loss": 2.3372,
+          "retrieval_fold_query_ranks": {
+            "PAIR-003": 4,
+            "PAIR-004": 8
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-003": 1,
+            "PAIR-004": 3
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.75
+            },
+            "register_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.75
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.25
+            }
+          },
+          "fold_wall_seconds": 8.815
+        },
+        {
+          "fold_scenario_held_out": "SCN-003",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "train_final_losses": {
+            "total": 0.0076,
+            "hierarchical": 0.0,
+            "content": 0.0045,
+            "pragmatic": 0.0004,
+            "regularization": 0.0137
+          },
+          "val_p1_ema_loss": 1.9052,
+          "val_p2_ema_loss": 2.0968,
+          "retrieval_fold_query_ranks": {
+            "PAIR-005": 5,
+            "PAIR-006": 1
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-005": 2,
+            "PAIR-006": 6
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.75
+            },
+            "register_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.5
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 2,
+              "n_val_excluded_unsupported": 2,
+              "coverage": 0.5,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.5
+            }
+          },
+          "fold_wall_seconds": 8.794
+        },
+        {
+          "fold_scenario_held_out": "SCN-004",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "train_final_losses": {
+            "total": 0.0076,
+            "hierarchical": 0.0,
+            "content": 0.0046,
+            "pragmatic": 0.0004,
+            "regularization": 0.0131
+          },
+          "val_p1_ema_loss": 1.9195,
+          "val_p2_ema_loss": 1.9892,
+          "retrieval_fold_query_ranks": {
+            "PAIR-007": 1,
+            "PAIR-008": 3
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-007": 6,
+            "PAIR-008": 8
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.25
+            },
+            "register_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.0
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.0
+            }
+          },
+          "fold_wall_seconds": 8.838
+        },
+        {
+          "fold_scenario_held_out": "SCN-005",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 9,
+          "n_val_exact_pairs": 0,
+          "train_final_losses": {
+            "total": 0.0128,
+            "hierarchical": 0.0,
+            "content": 0.0094,
+            "pragmatic": 0.0002,
+            "regularization": 0.0158
+          },
+          "val_p1_ema_loss": 1.9772,
+          "val_p2_ema_loss": 2.2507,
+          "retrieval_fold_query_ranks": {},
+          "shuffled_control_fold_query_ranks": {},
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.75
+            },
+            "register_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 2,
+              "n_val_excluded_unsupported": 2,
+              "coverage": 0.5,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.5
+            }
+          },
+          "fold_wall_seconds": 8.825
+        },
+        {
+          "fold_scenario_held_out": "SCN-006",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "train_final_losses": {
+            "total": 0.0065,
+            "hierarchical": 0.0,
+            "content": 0.0045,
+            "pragmatic": 0.0002,
+            "regularization": 0.0093
+          },
+          "val_p1_ema_loss": 2.0616,
+          "val_p2_ema_loss": 1.9017,
+          "retrieval_fold_query_ranks": {
+            "PAIR-011": 2,
+            "PAIR-012": 1
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-011": 8,
+            "PAIR-012": 6
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            },
+            "register_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.25
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.25
+            }
+          },
+          "fold_wall_seconds": 8.916
+        }
+      ]
+    },
+    "C_BLT_LC_H": {
+      "condition": "C_BLT_LC_H",
+      "status": "COMPLETED",
+      "trainable_sidecar_parameters": 187888,
+      "use_hierarchy": true,
+      "shared_only": false,
+      "sidecar_training_seconds": 59.079,
+      "propositional_retrieval_oof": {
+        "evaluable": true,
+        "n_pairs": 9,
+        "candidate_bank_size": 9,
+        "relevance_criterion": "proposition_id_multi_positive",
+        "projection_protocol": "single_fold_projection_applied_to_query_and_full_candidate_bank",
+        "recall_at_1": 0.5556,
+        "recall_at_5": 0.7778,
+        "mrr": 0.6667,
+        "mean_pos_cosine": 0.4356,
+        "mean_neg_cosine": -0.0005
+      },
+      "shuffled_group_control_oof": {
+        "evaluable": true,
+        "n_pairs": 9,
+        "candidate_bank_size": 9,
+        "relevance_criterion": "proposition_id_multi_positive",
+        "projection_protocol": "single_fold_projection_applied_to_query_and_full_candidate_bank",
+        "recall_at_1": 0.0,
+        "recall_at_5": 0.4444,
+        "mrr": 0.1818,
+        "mean_pos_cosine": -0.1938,
+        "mean_neg_cosine": 0.1611
+      },
+      "pragmatic_preservation_oof": {
+        "directness": {
+          "evaluable": true,
+          "n_total_validation": 24,
+          "n_evaluated": 24,
+          "n_excluded_unsupported": 0,
+          "coverage": 1.0,
+          "accuracy": 0.6667,
+          "macro_f1": 0.6571,
+          "per_class_f1": {
+            "conventionally_indirect": 0.7143,
+            "direct": 0.6
+          },
+          "shuffled_label_control_accuracy": 0.4583,
+          "per_language_coverage": {
+            "id": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            },
+            "en": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            }
+          },
+          "excluded_reasons": []
+        },
+        "register_verified": {
+          "evaluable": true,
+          "n_total_validation": 24,
+          "n_evaluated": 24,
+          "n_excluded_unsupported": 0,
+          "coverage": 1.0,
+          "accuracy": 0.75,
+          "macro_f1": 0.5697,
+          "per_class_f1": {
+            "casual": 0.8,
+            "formal": 0.9091,
+            "neutral": 0.0
+          },
+          "shuffled_label_control_accuracy": 0.4167,
+          "per_language_coverage": {
+            "id": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            },
+            "en": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            }
+          },
+          "excluded_reasons": []
+        },
+        "social_relationship_verified": {
+          "evaluable": true,
+          "n_total_validation": 24,
+          "n_evaluated": 20,
+          "n_excluded_unsupported": 4,
+          "coverage": 0.8333,
+          "accuracy": 0.9,
+          "macro_f1": 0.9158,
+          "per_class_f1": {
+            "peer": 0.9565,
+            "superior": 0.875
+          },
+          "shuffled_label_control_accuracy": 0.45,
+          "per_language_coverage": {
+            "id": {
+              "n_total": 12,
+              "n_evaluated": 10,
+              "n_excluded_unsupported": 2,
+              "coverage": 0.8333
+            },
+            "en": {
+              "n_total": 12,
+              "n_evaluated": 10,
+              "n_excluded_unsupported": 2,
+              "coverage": 0.8333
+            }
+          },
+          "excluded_reasons": [
+            "SCN-003:REC-009(id):label='unfamiliar' lang_train_count=1<2",
+            "SCN-003:REC-010(en):label='unfamiliar' lang_train_count=1<2",
+            "SCN-005:REC-017(id):label='unfamiliar' lang_train_count=1<2",
+            "SCN-005:REC-018(en):label='unfamiliar' lang_train_count=1<2"
+          ]
+        }
+      },
+      "representation_separation_oof": {
+        "mean_abs_cross_corr": 0.1538,
+        "frobenius_cross_corr": 6.1128
+      },
+      "hierarchical_ema_diagnostics_oof": {
+        "mean_val_p1_ema_loss": 0.4974,
+        "mean_val_p2_ema_loss": 0.7128
+      },
+      "folds": [
+        {
+          "fold_scenario_held_out": "SCN-001",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 8,
+          "n_val_exact_pairs": 1,
+          "train_final_losses": {
+            "total": 0.1409,
+            "hierarchical": 0.2579,
+            "content": 0.0054,
+            "pragmatic": 0.0008,
+            "regularization": 0.0284
+          },
+          "val_p1_ema_loss": 0.5511,
+          "val_p2_ema_loss": 0.7864,
+          "retrieval_fold_query_ranks": {
+            "PAIR-001": 1
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-001": 4
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.25
+            },
+            "register_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.25
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.5
+            }
+          },
+          "fold_wall_seconds": 9.875
+        },
+        {
+          "fold_scenario_held_out": "SCN-002",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "train_final_losses": {
+            "total": 0.1311,
+            "hierarchical": 0.2406,
+            "content": 0.005,
+            "pragmatic": 0.0009,
+            "regularization": 0.025
+          },
+          "val_p1_ema_loss": 0.4743,
+          "val_p2_ema_loss": 0.7662,
+          "retrieval_fold_query_ranks": {
+            "PAIR-003": 3,
+            "PAIR-004": 6
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-003": 5,
+            "PAIR-004": 9
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            },
+            "register_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.75
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.5
+            }
+          },
+          "fold_wall_seconds": 9.789
+        },
+        {
+          "fold_scenario_held_out": "SCN-003",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "train_final_losses": {
+            "total": 0.1359,
+            "hierarchical": 0.2509,
+            "content": 0.0048,
+            "pragmatic": 0.0011,
+            "regularization": 0.0228
+          },
+          "val_p1_ema_loss": 0.5184,
+          "val_p2_ema_loss": 0.7997,
+          "retrieval_fold_query_ranks": {
+            "PAIR-005": 6,
+            "PAIR-006": 1
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-005": 3,
+            "PAIR-006": 5
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 1.0
+            },
+            "register_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.5
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 2,
+              "n_val_excluded_unsupported": 2,
+              "coverage": 0.5,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.0
+            }
+          },
+          "fold_wall_seconds": 9.821
+        },
+        {
+          "fold_scenario_held_out": "SCN-004",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "train_final_losses": {
+            "total": 0.1393,
+            "hierarchical": 0.2592,
+            "content": 0.0049,
+            "pragmatic": 0.0006,
+            "regularization": 0.0209
+          },
+          "val_p1_ema_loss": 0.4929,
+          "val_p2_ema_loss": 0.5172,
+          "retrieval_fold_query_ranks": {
+            "PAIR-007": 1,
+            "PAIR-008": 1
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-007": 6,
+            "PAIR-008": 8
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.25
+            },
+            "register_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.25
+            }
+          },
+          "fold_wall_seconds": 9.766
+        },
+        {
+          "fold_scenario_held_out": "SCN-005",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 9,
+          "n_val_exact_pairs": 0,
+          "train_final_losses": {
+            "total": 0.1403,
+            "hierarchical": 0.2509,
+            "content": 0.0094,
+            "pragmatic": 0.0005,
+            "regularization": 0.0246
+          },
+          "val_p1_ema_loss": 0.5672,
+          "val_p2_ema_loss": 0.6344,
+          "retrieval_fold_query_ranks": {},
+          "shuffled_control_fold_query_ranks": {},
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            },
+            "register_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 2,
+              "n_val_excluded_unsupported": 2,
+              "coverage": 0.5,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.5
+            }
+          },
+          "fold_wall_seconds": 9.912
+        },
+        {
+          "fold_scenario_held_out": "SCN-006",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "train_final_losses": {
+            "total": 0.1404,
+            "hierarchical": 0.263,
+            "content": 0.0051,
+            "pragmatic": 0.0005,
+            "regularization": 0.0164
+          },
+          "val_p1_ema_loss": 0.3805,
+          "val_p2_ema_loss": 0.773,
+          "retrieval_fold_query_ranks": {
+            "PAIR-011": 1,
+            "PAIR-012": 3
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-011": 8,
+            "PAIR-012": 8
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            },
+            "register_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.5
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.75
+            }
+          },
+          "fold_wall_seconds": 9.912
+        }
+      ]
+    },
+    "D_BLT_LC_H_SharedOnly": {
+      "condition": "D_BLT_LC_H_SharedOnly",
+      "status": "COMPLETED",
+      "trainable_sidecar_parameters": 167816,
+      "use_hierarchy": true,
+      "shared_only": true,
+      "sidecar_training_seconds": 49.184,
+      "propositional_retrieval_oof": {
+        "evaluable": true,
+        "n_pairs": 9,
+        "candidate_bank_size": 9,
+        "relevance_criterion": "proposition_id_multi_positive",
+        "projection_protocol": "single_fold_projection_applied_to_query_and_full_candidate_bank",
+        "recall_at_1": 0.5556,
+        "recall_at_5": 1.0,
+        "mrr": 0.75,
+        "mean_pos_cosine": 0.4218,
+        "mean_neg_cosine": 0.0411
+      },
+      "shuffled_group_control_oof": {
+        "evaluable": true,
+        "n_pairs": 9,
+        "candidate_bank_size": 9,
+        "relevance_criterion": "proposition_id_multi_positive",
+        "projection_protocol": "single_fold_projection_applied_to_query_and_full_candidate_bank",
+        "recall_at_1": 0.3333,
+        "recall_at_5": 1.0,
+        "mrr": 0.5926,
+        "mean_pos_cosine": 0.2964,
+        "mean_neg_cosine": 0.0709
+      },
+      "pragmatic_preservation_oof": {
+        "directness": {
+          "evaluable": true,
+          "n_total_validation": 24,
+          "n_evaluated": 24,
+          "n_excluded_unsupported": 0,
+          "coverage": 1.0,
+          "accuracy": 0.75,
+          "macro_f1": 0.75,
+          "per_class_f1": {
+            "conventionally_indirect": 0.75,
+            "direct": 0.75
+          },
+          "shuffled_label_control_accuracy": 0.5,
+          "per_language_coverage": {
+            "id": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            },
+            "en": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            }
+          },
+          "excluded_reasons": []
+        },
+        "register_verified": {
+          "evaluable": true,
+          "n_total_validation": 24,
+          "n_evaluated": 24,
+          "n_excluded_unsupported": 0,
+          "coverage": 1.0,
+          "accuracy": 0.7917,
+          "macro_f1": 0.7288,
+          "per_class_f1": {
+            "casual": 0.8421,
+            "formal": 0.9,
+            "neutral": 0.4444
+          },
+          "shuffled_label_control_accuracy": 0.3333,
+          "per_language_coverage": {
+            "id": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            },
+            "en": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            }
+          },
+          "excluded_reasons": []
+        },
+        "social_relationship_verified": {
+          "evaluable": true,
+          "n_total_validation": 24,
+          "n_evaluated": 24,
+          "n_excluded_unsupported": 0,
+          "coverage": 1.0,
+          "accuracy": 0.75,
+          "macro_f1": 0.5389,
+          "per_class_f1": {
+            "peer": 0.88,
+            "superior": 0.7368,
+            "unfamiliar": 0.0
+          },
+          "shuffled_label_control_accuracy": 0.625,
+          "per_language_coverage": {
+            "id": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            },
+            "en": {
+              "n_total": 12,
+              "n_evaluated": 12,
+              "n_excluded_unsupported": 0,
+              "coverage": 1.0
+            }
+          },
+          "excluded_reasons": []
+        }
+      },
+      "representation_separation_oof": null,
+      "hierarchical_ema_diagnostics_oof": {
+        "mean_val_p1_ema_loss": 0.4562,
+        "mean_val_p2_ema_loss": 0.8556
+      },
+      "folds": [
+        {
+          "fold_scenario_held_out": "SCN-001",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 8,
+          "n_val_exact_pairs": 1,
+          "train_final_losses": {
+            "total": 0.2153,
+            "hierarchical": 0.2944,
+            "content": 0.0389,
+            "pragmatic": 0.0292,
+            "regularization": 0.0
+          },
+          "val_p1_ema_loss": 0.4074,
+          "val_p2_ema_loss": 1.0146,
+          "retrieval_fold_query_ranks": {
+            "PAIR-001": 1
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-001": 4
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.75
+            },
+            "register_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.5
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.5
+            }
+          },
+          "fold_wall_seconds": 8.231
+        },
+        {
+          "fold_scenario_held_out": "SCN-002",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "train_final_losses": {
+            "total": 0.1668,
+            "hierarchical": 0.2532,
+            "content": 0.0199,
+            "pragmatic": 0.0202,
+            "regularization": 0.0
+          },
+          "val_p1_ema_loss": 0.4029,
+          "val_p2_ema_loss": 0.5341,
+          "retrieval_fold_query_ranks": {
+            "PAIR-003": 2,
+            "PAIR-004": 1
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-003": 3,
+            "PAIR-004": 2
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            },
+            "register_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.25
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.75
+            }
+          },
+          "fold_wall_seconds": 8.1
+        },
+        {
+          "fold_scenario_held_out": "SCN-003",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "train_final_losses": {
+            "total": 0.1828,
+            "hierarchical": 0.2752,
+            "content": 0.0245,
+            "pragmatic": 0.0207,
+            "regularization": 0.0
+          },
+          "val_p1_ema_loss": 0.5433,
+          "val_p2_ema_loss": 0.9369,
+          "retrieval_fold_query_ranks": {
+            "PAIR-005": 4,
+            "PAIR-006": 1
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-005": 4,
+            "PAIR-006": 1
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.25
+            },
+            "register_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.25
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            }
+          },
+          "fold_wall_seconds": 8.211
+        },
+        {
+          "fold_scenario_held_out": "SCN-004",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "train_final_losses": {
+            "total": 0.1674,
+            "hierarchical": 0.2416,
+            "content": 0.0267,
+            "pragmatic": 0.0199,
+            "regularization": 0.0
+          },
+          "val_p1_ema_loss": 0.4461,
+          "val_p2_ema_loss": 0.2602,
+          "retrieval_fold_query_ranks": {
+            "PAIR-007": 2,
+            "PAIR-008": 2
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-007": 2,
+            "PAIR-008": 2
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.5
+            },
+            "register_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.5
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.5
+            }
+          },
+          "fold_wall_seconds": 8.167
+        },
+        {
+          "fold_scenario_held_out": "SCN-005",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 9,
+          "n_val_exact_pairs": 0,
+          "train_final_losses": {
+            "total": 0.1852,
+            "hierarchical": 0.2419,
+            "content": 0.0392,
+            "pragmatic": 0.0251,
+            "regularization": 0.0
+          },
+          "val_p1_ema_loss": 0.5748,
+          "val_p2_ema_loss": 1.1993,
+          "retrieval_fold_query_ranks": {},
+          "shuffled_control_fold_query_ranks": {},
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.75,
+              "shuffled_control_accuracy": 0.5
+            },
+            "register_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.0
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.5
+            }
+          },
+          "fold_wall_seconds": 8.181
+        },
+        {
+          "fold_scenario_held_out": "SCN-006",
+          "n_train_records": 20,
+          "n_val_records": 4,
+          "n_train_exact_pairs": 7,
+          "n_val_exact_pairs": 2,
+          "train_final_losses": {
+            "total": 0.2023,
+            "hierarchical": 0.2976,
+            "content": 0.0307,
+            "pragmatic": 0.0228,
+            "regularization": 0.0
+          },
+          "val_p1_ema_loss": 0.3625,
+          "val_p2_ema_loss": 1.1887,
+          "retrieval_fold_query_ranks": {
+            "PAIR-011": 1,
+            "PAIR-012": 1
+          },
+          "shuffled_control_fold_query_ranks": {
+            "PAIR-011": 1,
+            "PAIR-012": 1
+          },
+          "pragmatic_fold": {
+            "directness": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 0.5,
+              "shuffled_control_accuracy": 0.75
+            },
+            "register_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 0.5
+            },
+            "social_relationship_verified": {
+              "evaluable": true,
+              "n_val_total": 4,
+              "n_val_evaluated": 4,
+              "n_val_excluded_unsupported": 0,
+              "coverage": 1.0,
+              "accuracy": 1.0,
+              "shuffled_control_accuracy": 1.0
+            }
+          },
+          "fold_wall_seconds": 8.29
+        }
+      ]
+    }
+  }
+}

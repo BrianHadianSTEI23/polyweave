@@ -1,0 +1,65 @@
+{
+  "status": "COMPLETED_OFFICIAL_BLT1B_PATCH_SEQUENCE_EXTRACTION",
+  "official_blt_repo": "facebook/blt-1b",
+  "official_entropy_repo": "facebook/blt-entropy",
+  "official_blt_github": "https://github.com/facebookresearch/blt",
+  "model_substituted": false,
+  "attachment_module": "blt_model.global_transformer",
+  "patch_hidden_dim": 2048,
+  "n_records_extracted": 24,
+  "gpu_name": "NVIDIA A100-SXM4-40GB",
+  "gpu_total_vram_gib": 39.49,
+  "precision": "bf16",
+  "load_seconds": 37.79,
+  "inference_seconds": 21.28,
+  "peak_vram_allocated_mib": 9077.04,
+  "peak_vram_reserved_mib": 9162.0,
+  "native_patcher_config": {
+    "patching_mode": "PatchingModeEnum.entropy",
+    "threshold": 1.335442066192627,
+    "threshold_add": null,
+    "max_patch_length": null,
+    "realtime_patching": true
+  },
+  "live_byte_generation_invariance_checks": [
+    {
+      "record_id": "REC-001",
+      "language": "id",
+      "exact_logit_tensor_equal": true,
+      "max_abs_logit_diff": 0.0,
+      "bpb_blt_only": 1.678997,
+      "bpb_with_sidecar": 1.678997,
+      "delta_bpb": 0.0
+    },
+    {
+      "record_id": "REC-002",
+      "language": "en",
+      "exact_logit_tensor_equal": true,
+      "max_abs_logit_diff": 0.0,
+      "bpb_blt_only": 0.977334,
+      "bpb_with_sidecar": 0.977334,
+      "delta_bpb": 0.0
+    },
+    {
+      "record_id": "REC-003",
+      "language": "id",
+      "exact_logit_tensor_equal": true,
+      "max_abs_logit_diff": 0.0,
+      "bpb_blt_only": 2.475279,
+      "bpb_with_sidecar": 2.475279,
+      "delta_bpb": 0.0
+    },
+    {
+      "record_id": "REC-004",
+      "language": "en",
+      "exact_logit_tensor_equal": true,
+      "max_abs_logit_diff": 0.0,
+      "bpb_blt_only": 1.553478,
+      "bpb_with_sidecar": 1.553478,
+      "delta_bpb": 0.0
+    }
+  ],
+  "max_abs_logit_diff_across_checked_records": 0.0,
+  "max_abs_delta_bpb_across_checked_records": 0.0,
+  "patch_cache_path": "outputs/experiments/blt_lc_hblt/blt_patch_sequences.npz"
+}

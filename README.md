@@ -7,8 +7,8 @@
 - **Canonical Repository:** https://github.com/BrianHadianSTEI23/polyweave
 - **Live GitHub Pages URL:** https://brianhadianstei23.github.io/polyweave/ *(GitHub Actions Pages deployment workflow verified succeeding on `main`)*
 
-> **Project Status:** Architectural specification (`LC-HBLT`), four-stage experimental protocol, validated CPU dataset infrastructure (53 automated unit tests), IEEE LaTeX manuscript (`paper/build/paper.pdf`), live GitHub Pages site, and **two bounded single-researcher empirical pilots (`E1` & `E2`)** on 24 Indonesian–English utterances (`human_reviewed_single`; 9 exact pairs across 5 propositions; `0/12` independently adjudicated pairs):
-> - **Completed:** **E1** (frozen official Meta `facebook/blt-1b` + `facebook/blt-entropy` inference on external Colab A100 followed by local CPU 6-fold LOSO proposition-level evaluation), **E2** (trainable `38,128`-parameter LC-HBLT CPU proof-of-concept and four-variant LOSO comparison), researcher-annotated pilot dataset & validation, and IEEE paper + GitHub Pages updates.
+> **Project Status:** Architectural specification (`LC-HBLT`), four-stage experimental protocol, validated CPU dataset infrastructure (65 automated unit tests), IEEE LaTeX manuscript (`paper/build/paper.pdf`), live GitHub Pages site, and **three bounded, strictly separated single-researcher empirical pilots (`E1`, `E2`, `E3`)** on 24 Indonesian–English utterances (`human_reviewed_single`; 9 exact pairs across 5 propositions; `0/12` independently adjudicated pairs):
+> - **Completed:** **E1** (frozen official Meta `facebook/blt-1b` + `facebook/blt-entropy` inference on external Colab A100 followed by local CPU 6-fold LOSO linear probing), **E2** (trainable `38,128`-parameter from-scratch LC-HBLT CPU proof-of-concept), **E3** (pretrained official `facebook/blt-1b` + trainable `168K–188K`-parameter EMA LC-HBLT sidecar with verified bit-for-bit byte-generation invariance, `max |Δlogit| = 0`, `Δbpb = 0` at `1.4741 bpb`), researcher-annotated pilot dataset & validation, and IEEE paper + GitHub Pages updates.
 > - **Still Pending:** Independent multi-annotator adjudication (`0/12` canonical pairs), full-scale LC-HBLT training, Experiment A (proper linguistic structural & patch-boundary stress testing), Experiment C (larger scale-matched controlled training), Experiment D (causal interchange validation), and general multilingual / statistical significance validation. **No hypothesis (`H1`–`H4`) is claimed to be conclusively confirmed.**
 
 ---
@@ -29,14 +29,14 @@ Neighboring architectures—**H-Net** (Hwang, Wang, & Gu, ICLR 2026; content- an
 
 > **Central Hypothesis:** Multilingual language models should not necessarily force all equivalent communicative content into a completely shared representation. They should share genuinely transferable information while retaining language- and context-conditioned information needed to represent pragmatic and sociolinguistic distinctions.
 
-| ID | Hypothesis (All Falsifiable) | Bounded Pilot Status (`E1` & `E2`, `n=24`) | Full-Scale Test |
+| ID | Hypothesis (All Falsifiable) | Bounded Pilot Status (`E1`, `E2` & `E3`, `n=24`) | Full-Scale Test |
 | :--- | :--- | :--- | :--- |
-| **H1** | **Predictability–Abstraction Mismatch:** Entropy-based patching may fail to allocate computation proportionally to low-entropy grammatical structures or long-range dependencies. | **Language-conditioned patch calibration demonstrates a preliminary mechanism-level effect; the core predictability–abstraction mismatch hypothesis remains unvalidated pending structural and linguistic boundary evaluation.** | Experiment A (pending) |
-| **H2** | **Pragmatic Divergence:** Equivalent propositions require divergent pragmatic realizations across Indonesian and English contexts; fully shared representations risk negative transfer. | **Not supported in E2 from-scratch** (`LC-HBLT` register `0.375` < `ByteFlat` `0.500` and below `0.458` shuffled ctrl); mixed/exploratory signal in frozen E1 (`C0` `0.417` vs `C2` `0.667`). | Experiments B & C (pending) |
-| **H3** | **Selective Representation Sharing:** Shared 256-byte primitives + language-conditioned local encoders/patchers + factorized higher latents preserve propositional transfer while retaining pragmatic fidelity. | **Preliminary retrieval advantage** (`LC-HBLT` MRR `0.657` vs `ByteFlat` `0.278`), **inconclusive overall** due to pragmatic/`bpb` trade-offs and unexecuted causal validation. | Experiments C & D (pending) |
-| **H4** | **Hierarchical Predictive Advantage:** Multi-scale predictive objectives improve compositional and longer-range generalization over a flat language-conditioned BLT. | **Not supported overall:** weak ablation gain over `LC-HBLT-NoHier` (held-out `bpb` `4.237` vs `4.308` in 5/6 folds; MRR `0.657` vs `0.578`), but outperformed by `ByteFlat` on `bpb` (`3.988`). | Experiments A & C (pending) |
+| **H1** | **Predictability–Abstraction Mismatch:** Entropy-based patching may fail to allocate computation proportionally to low-entropy grammatical structures or long-range dependencies. | **Diagnostic asymmetry observed & E2 calibration shown; core hypothesis unvalidated:** E3 native `facebook/blt-entropy` collapses `72.2%` of ID patches to 1-byte (`2.595×` patch inflation vs. EN); E2 calibration shifts density via per-language quantiles; structural boundary alignment remains pending. | Experiment A (pending) |
+| **H2** | **Pragmatic Divergence:** Equivalent propositions require divergent pragmatic realizations across Indonesian and English contexts; fully shared representations risk negative transfer. | **Not supported at pilot scale (`n=24`):** Both E2 (`ByteFlat` `0.500` > `LC-HBLT` `0.375`) and E3 (`D_BLT_LC_H_SharedOnly` register Macro-F1 `0.729` > `C_BLT_LC_H` `0.570`; directness `0.750` > `0.657`) show cross-lingual pooling outperforms separate per-language heads under small-sample scarcity. | Experiments B & C (pending) |
+| **H3** | **Selective Representation Sharing:** Shared 256-byte primitives + language-conditioned local encoders/patchers + factorized higher latents preserve propositional transfer while retaining pragmatic fidelity. | **Not supported in E3 at `n=24` (inconclusive overall):** E2 `LC-HBLT` beat `ByteFlat` on retrieval (`0.657` vs. `0.278`), but in E3 frozen BLT-1B (`1.000`) and shared-only `D` (`0.750`, register F1 `0.729`) outperform `C_BLT_LC_H` (`0.667`, F1 `0.570`); causal Exp. D unexecuted. | Experiments C & D (pending) |
+| **H4** | **Hierarchical Predictive Advantage:** Multi-scale predictive objectives improve compositional and longer-range generalization over a flat language-conditioned BLT. | **Preliminary positive ablation effect within trainable sidecars:** In E3, adding EMA hierarchy (`C_BLT_LC_H` vs. `B_BLT_LC`) raises retrieval R@1 `0.333→0.556` and MRR `0.527→0.667` at `Δbpb = 0`, and `D` surpasses frozen BLT on register F1 (`0.729` vs. `0.553`), though frozen BLT retrieval (`1.000`) still leads. | Experiments A & C (pending) |
 
-Full formal statements, pilot evidence, and falsification criteria: [docs/hypotheses.md](docs/hypotheses.md) · [E1 Report](outputs/experiments/blt1b_pilot/research_report.md) · [E2 Report](outputs/experiments/lc_hblt_pilot/research_report.md).
+Full formal statements, pilot evidence, and falsification criteria: [docs/hypotheses.md](docs/hypotheses.md) · [E1 Report](outputs/experiments/blt1b_pilot/research_report.md) · [E2 Report](outputs/experiments/lc_hblt_pilot/research_report.md) · [E3 Report](outputs/experiments/blt_lc_hblt/experiment_report.md).
 
 ---
 
@@ -57,8 +57,9 @@ Full architectural specification and BLT integration roadmap: [docs/architecture
 | :--- | :--- | :--- |
 | **Pilot E1 (Completed)** | Frozen official Meta `facebook/blt-1b` + `facebook/blt-entropy` on external Colab A100 (`26,441.55 MiB` VRAM) + local CPU 6-fold LOSO proposition-level evaluation (`C0`/`C1`/`C2`) | **Completed (single-researcher pilot, `n=24`)** — see [outputs/experiments/blt1b_pilot/research_report.md](outputs/experiments/blt1b_pilot/research_report.md) |
 | **Pilot E2 (Completed)** | Minimal trainable `38,128`-parameter LC-HBLT CPU proof-of-concept vs. `ByteFlat`, `LC-HBLT-SharedPatch`, and `LC-HBLT-NoHier` across 6 LOSO folds | **Completed (small-scale CPU pilot, `n=24`)** — see [outputs/experiments/lc_hblt_pilot/research_report.md](outputs/experiments/lc_hblt_pilot/research_report.md) |
-| **Experiment A** | Full linguistic structural and patch-boundary stress testing (morphology, long-range syntax, negation scope, nesting) | **Pending** (E1 telemetry + E2 bigram proxy do not substitute for Exp. A) |
-| **Experiment B** | Indonesian–English pragmatic divergence across 6 factorial axes with independent multi-annotator adjudication | Schema, 24-record provisional seed, single-researcher pilot CSV/JSONL (`human_reviewed_single`), strict pair-level `L_content` gate (`0/12` canonical pairs eligible), and 53 CPU tests implemented; **independent multi-annotator adjudication pending** |
+| **Pilot E3 (Completed)** | Pretrained official `facebook/blt-1b` + trainable `168K–188K` EMA LC-HBLT sidecar (`A_BLT_Frozen`, `B_BLT_LC`, `C_BLT_LC_H`, `D_BLT_LC_H_SharedOnly`; verified `Δbpb = 0`, Colab A100 `9,077.04 MiB` VRAM) | **Completed (single-researcher pilot, `n=24`)** — see [outputs/experiments/blt_lc_hblt/experiment_report.md](outputs/experiments/blt_lc_hblt/experiment_report.md) |
+| **Experiment A** | Full linguistic structural and patch-boundary stress testing (morphology, long-range syntax, negation scope, nesting) | **Pending** (E1/E3 telemetry + E2 bigram proxy do not substitute for Exp. A) |
+| **Experiment B** | Indonesian–English pragmatic divergence across 6 factorial axes with independent multi-annotator adjudication | Schema, 24-record provisional seed, single-researcher pilot CSV/JSONL (`human_reviewed_single`), strict pair-level `L_content` gate (`0/12` canonical pairs eligible), and 65 CPU tests implemented; **independent multi-annotator adjudication pending** |
 | **Experiment C** | Larger scale-matched controlled training of 6 architectures (fully shared BLT → LC-HBLT) + Ablations A–F | **Pending** (requires expanded adjudicated corpus & multi-GPU compute) |
 | **Experiment D** | Fail-closed causal interchange validation on $z_{\mathrm{proposition}}^{(2)}$ vs. $z_{\mathrm{pragmatic}, l, c}^{(2)}$ with matched controls | **Blocked / Pending** awaiting scale-matched checkpoints & adjudicated pairs |
 
@@ -128,14 +129,15 @@ polyweave/
     ├── seed_dataset_summary.json                 # Descriptive summary of provisional seed
     └── experiments/
         ├── blt1b_pilot/                          # Pilot E1: Frozen official Meta BLT-1B
-        └── lc_hblt_pilot/                        # Pilot E2: 38.1K LC-HBLT CPU proof-of-concept
+        ├── lc_hblt_pilot/                        # Pilot E2: 38.1K LC-HBLT CPU proof-of-concept
+        └── blt_lc_hblt/                          # Pilot E3: Pretrained BLT-1B + EMA LC-HBLT sidecar (Delta bpb = 0)
 ```
 
 ---
 
 ## 6. Reproduction (CPU-Only, No GPU Required)
 
-Core validation and splitting modules require only **Python 3.10+ standard library** (no PyTorch or foundation model weights required). Experiment E2 and the full 53-test suite run on CPU in the dedicated project virtual environment (`torch`, `numpy`, `pytest`).
+Core validation and splitting modules require only **Python 3.10+ standard library** (no PyTorch or foundation model weights required). Experiment E2 and the full 65-test suite run on CPU in the dedicated project virtual environment (`torch`, `numpy`, `pytest`).
 
 ```bash
 # 1. Validate provisional JSONL dataset, UTF-8 multibyte byte offsets, pair integrity, and zero-leakage splits
@@ -144,13 +146,13 @@ python3 scripts/validate_dataset.py --check-splits
 # 2. Generate descriptive dataset summary (and optionally re-export blank CSV annotation worksheets)
 python3 scripts/summarize_dataset.py --json-out outputs/seed_dataset_summary.json
 
-# 3. Run full automated unit-test suite (53 tests)
+# 3. Run full automated unit-test suite (65 tests)
 python3 -m pytest -q
 
 # 4. Reproduce Experiment E2 (38.1K LC-HBLT CPU proof-of-concept, seed 42)
 python3 scripts/run_lc_hblt_pilot.py --seed 42 --epochs 40
 
-# 5. (Optional) Recompile the IEEE LaTeX manuscript PDF (11 pages)
+# 5. (Optional) Recompile the IEEE LaTeX manuscript PDF (12 pages)
 cd paper && mkdir -p build
 pdflatex -interaction=nonstopmode -output-directory=build main.tex
 (cd build && BIBINPUTS=..: BSTINPUTS=..: bibtex main)
