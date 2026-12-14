@@ -1,22 +1,22 @@
 \section{Hypotheses and Related Work}
 
-\subsection{A Falsifiable Research Framework}
+\subsection{Falsifiable Hypotheses}
 
-We organize our investigation around one central idea: multilingual models should share transferable propositional content while retaining language- and context-conditioned streams for pragmatic distinctions. To make this idea concrete and falsifiable, we break it into four hypotheses (evaluated across pilots E1--E3 in Section~\ref{sec:pilot_results} and interpreted in Section~\ref{sec:discussion}):
+Our central hypothesis is that a multilingual byte-level model should share genuinely transferable communicative content while preserving dedicated language- and context-conditioned subspaces for pragmatic realization. To make this claim testable, we decompose it into four falsifiable hypotheses (examined across pilots E1--E3 in Section~\ref{sec:pilot_results} and discussed in Section~\ref{sec:discussion}):
 
-\textbf{H1 (Predictability--Abstraction Mismatch).} Entropy-based dynamic byte patching can under-allocate computation to low-entropy grammatical structures (negation markers, affixes, and closed-class scope particles) and long-range dependencies. H1 is falsified if entropy patching matches or exceeds fixed-granularity and linguistically aligned controls on nested syntax and negation scope across compute-matched sweeps.
+\textbf{H1 (Predictability--Abstraction Mismatch).} Shared entropy-based byte patching can under-allocate computation to low-entropy grammatical structures (negation markers, affixes, and closed-class scope particles) that govern long-range dependencies. H1 is falsified if entropy patching matches or exceeds fixed-granularity and linguistically aligned baselines on nested syntax and negation scope under matched compute.
 
-\textbf{H2 (Pragmatic Divergence and Negative Transfer).} Equivalent Indonesian and English propositions require divergent pragmatic realizations across register, relationship, and imposition, causing fully shared spaces to flatten pragmatic distinctions. H2 is falsified if a capacity-matched shared BLT matches or exceeds language-conditioned and monolingual baselines on human-adjudicated pragmatic metrics.
+\textbf{H2 (Pragmatic Divergence and Negative Transfer).} Because equivalent Indonesian and English propositions require distinct pragmatic realizations across register, relationship, and imposition, fully shared multilingual representations risk pragmatic flattening. H2 is falsified if a capacity-matched shared BLT matches or exceeds language-conditioned and monolingual baselines on human-adjudicated pragmatic evaluations.
 
-\textbf{H3 (Selective Representation Sharing).} Combining shared 256-byte primitives, language-conditioned local encoders, and factorized higher latents ($[z_{\mathrm{shared}}^{(1)}, z_{\mathrm{specific},l}^{(1)}]$ and $[z_{\mathrm{proposition}}^{(2)}, z_{\mathrm{pragmatic},l,c}^{(2)}]$) improves the trade-off between propositional transfer and pragmatic fidelity. H3 is falsified if selective sharing yields no Pareto gain at matched compute or fails causal dissociability tests in Stage~D.
+\textbf{H3 (Selective Representation Sharing).} Combining shared 256-byte primitives, language-conditioned local encoders, and factorized higher latents ($[z_{\mathrm{shared}}^{(1)}, z_{\mathrm{specific},l}^{(1)}]$ and $[z_{\mathrm{proposition}}^{(2)}, z_{\mathrm{pragmatic},l,c}^{(2)}]$) improves the trade-off between cross-lingual propositional transfer and pragmatic fidelity. H3 is falsified if selective sharing yields no Pareto gain at matched compute or fails causal interchange tests in Experiment~D.
 
-\textbf{H4 (Hierarchical Predictive Advantage).} Multi-scale latent predictive objectives ($L_{\mathrm{hierarchical}}$) improve compositional and long-range generalization over a flat language-conditioned BLT trained solely for next-byte prediction. H4 is falsified if a compute-matched flat baseline achieves parity on structural and discourse benchmarks.
+\textbf{H4 (Hierarchical Predictive Advantage).} Multi-scale latent prediction ($L_{\mathrm{hierarchical}}$) improves compositional and long-range generalization over a flat language-conditioned BLT trained solely for autoregressive next-byte prediction. H4 is falsified if a compute-matched flat baseline achieves parity on structural and discourse benchmarks.
 
-Our three pilots probe these hypotheses at distinct scales and must be interpreted accordingly. E1 probes frozen pretrained BLT-1B representations, E2 trains a compact model from scratch to verify mechanics, and E3 trains auxiliary representation streams over frozen BLT-1B patch states. E3 establishes sidecar feasibility on a pretrained backbone without constituting full-scale validation of the complete architecture.
+Because our three pilots operate at distinct model scales, we interpret each within its exact experimental regime. E1 probes frozen pretrained BLT-1B representations, E2 trains a compact prototype from scratch, and E3 trains auxiliary sidecar branches over frozen pretrained BLT-1B patch sequences. E3 tests sidecar feasibility without constituting full-scale training of the complete LC-HBLT specification.
 
-\subsection{How This Fits With Related Work}
+\subsection{Related Work}
 
-Table~\ref{tab:related_work} positions published byte-level, hierarchical, and multilingual approaches alongside the proposed full LC-HBLT specification and our bounded E2 and E3 implementations.
+Table~\ref{tab:related_work} situates published byte-level, hierarchical, and multilingual architectures alongside the full LC-HBLT specification and our bounded E2 and E3 pilot implementations.
 
 \begin{table*}[t]
 \centering
@@ -37,15 +37,15 @@ HiLP \cite{shi2026hilp} & arXiv:2608.05806 & No (tokenized) & Yes (aux.\ latent)
 MAD-X \cite{pfeiffer2020madx} & EMNLP 2020 & No (subword) & No & Yes (adapters) & Task/lang only & No \\
 Zhang et al.\ \cite{zhang2026oneform} & EMNLP 2026 & No (orth./rom./IPA) & No & Script equalization & No & No \\
 \midrule
-\textbf{LC-HBLT (Proposed Full)} & \textbf{Architectural spec.} & \textbf{Lang-cond.\ entropy} & \textbf{Yes (EMA L1/L2)} & \textbf{Yes (L0 adapters)} & \textbf{Yes ($z_{\mathrm{prop}}$ vs.\ $z_{\mathrm{prag}}$)} & \textbf{Planned (Stage D)} \\
+\textbf{LC-HBLT (Proposed Full)} & \textbf{Architectural spec.} & \textbf{Lang-cond.\ entropy} & \textbf{Yes (EMA L1/L2)} & \textbf{Yes (L0 adapters)} & \textbf{Yes ($z_{\mathrm{prop}}$ vs.\ $z_{\mathrm{prag}}$)} & \textbf{Planned (Exp.\ D)} \\
 \textbf{LC-HBLT (E2 Pilot)} & \textbf{38.1K CPU scratch} & \textbf{Bigram proxy} & \textbf{Yes (stop-grad)} & \textbf{Yes (FiLM L0)} & \textbf{Yes ($z_{\mathrm{prop}}$ vs.\ $z_{\mathrm{prag}}$)} & \textbf{Not executed} \\
 \textbf{LC-HBLT (E3 Sidecar)} & \textbf{BLT-1B + sidecar} & \textbf{Frozen BLT native} & \textbf{Yes (EMA $P_1, P_2$)} & \textbf{FiLM on L1/L2} & \textbf{B/C split; D shared} & \textbf{Not executed} \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-Three neighboring directions highlight what is already known and what remains open. H-Net \cite{hwang2026hnet} learns content- and context-dependent dynamic chunking jointly across stages, achieving strong byte-level scaling on Chinese, code, and DNA. PolyWeave explores a complementary axis: how language-conditioned interpretation, selective cross-lingual sharing, and pragmatic preservation behave over byte streams.
+Three neighboring contributions define the precise boundary of what is already known. H-Net \cite{hwang2026hnet} learns content- and context-dependent dynamic chunking jointly across multiple stages, yielding strong byte-level scaling in Chinese, code, and DNA. PolyWeave investigates a distinct axis: how language-conditioned interpretation and selective propositional versus pragmatic representation sharing behave over byte primitives.
 
-HiLP \cite{shi2026hilp} adds an auxiliary abstract latent predictor to tokenized models to curb rollout error and strengthen reasoning. It operates over subword tokens without raw byte primitives, language-conditioned adapters, or pragmatic factorization.
+HiLP \cite{shi2026hilp} attaches an auxiliary abstract latent predictor to tokenized language models to reduce rollout error and improve reasoning coherence. It operates over subword tokens without raw byte primitives, language-conditioned adapters, or pragmatic representation splitting.
 
-Zhang et al.\ \cite{zhang2026oneform} compare native orthography, IPA, and romanization across eight languages (467M--1.03B parameters), showing cross-script transfer gains from romanization. Because Indonesian and English already share Latin script, script equalization addresses a distinct challenge from pragmatic divergence. Alongside empirical studies of implicit pragmatic gaps \cite{nasim2026implicit} and cultural-distance transfer penalties \cite{liu2026culture}, the interplay among byte substrates, multi-horizon latent prediction, and selective propositional versus pragmatic sharing remains unresolved.
+Zhang et al.\ \cite{zhang2026oneform} compare native orthography, IPA, and romanization across eight languages (467M--1.03B parameters), establishing that romanized pretraining improves transfer across distinct scripts. Because Indonesian and English already share Latin script, cross-script equalization addresses a separate problem from pragmatic negative transfer. Combined with empirical evidence of implicit pragmatic adaptation gaps \cite{nasim2026implicit} and cultural-distance penalties \cite{liu2026culture}, these studies leave open how shared byte substrates, hierarchical prediction, and selective propositional--pragmatic factorization interact.

@@ -1,79 +1,103 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 310" width="1120" height="310" role="img" aria-labelledby="fig3-t fig3-d">
-  <title id="fig3-t">PolyWeave Experimental Progression and Validation Scope</title>
-  <desc id="fig3-d">Open horizontal progression diagram of Experiments A to D and completed bounded pilots E1, E2, and E3.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 430" width="1120" height="430" role="img" aria-labelledby="fig3-title">
+  <title id="fig3-title">Experiment E3 Frozen BLT-1B Sidecar and Four-Condition Ablation Structure</title>
   <defs>
     <style>
-      .h1 { font-family: "DejaVu Sans", Helvetica, Arial, sans-serif; font-size: 14.5px; font-weight: 700; fill: #1f1f1e; }
-      .tag { font-family: "DejaVu Sans", Helvetica, Arial, sans-serif; font-size: 9.2px; font-weight: 700; letter-spacing: 0.4px; }
-      .lbl { font-family: "DejaVu Sans", Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #1f1f1e; }
-      .cap { font-family: "DejaVu Sans", Helvetica, Arial, sans-serif; font-size: 10.2px; fill: #55534e; }
-      .blue-t { fill: #234a73; }
-      .ochre-t { fill: #7a4f0f; }
-      .teal-t { fill: #1e5947; }
-      .rose-t { fill: #8c3434; }
-      .arr { stroke: #7a7770; stroke-width: 1.5; fill: none; marker-end: url(#a-f3); }
+      .bg { fill: #ffffff; }
+      .title { font-family: "DejaVu Serif", "Times New Roman", serif; font-size: 16px; font-weight: 700; fill: #000000; }
+      .sub { font-family: "DejaVu Serif", "Times New Roman", serif; font-size: 11.2px; font-style: italic; fill: #222222; }
+      .hdr { font-family: "DejaVu Serif", "Times New Roman", serif; font-size: 11.5px; font-weight: 700; fill: #000000; }
+      .txt { font-family: "DejaVu Serif", "Times New Roman", serif; font-size: 10.8px; fill: #000000; }
+      .mi { font-family: "DejaVu Serif", "Times New Roman", serif; font-style: italic; }
+      .mr { font-family: "DejaVu Serif", "Times New Roman", serif; font-style: normal; }
+      .box { fill: #ffffff; stroke: #000000; stroke-width: 1.5; }
+      .box-shade { fill: #f2f2f2; stroke: #000000; stroke-width: 1.5; }
+      .group { fill: #fafafa; stroke: #000000; stroke-width: 1.3; }
+      .arr { stroke: #000000; stroke-width: 1.6; fill: none; marker-end: url(#a3); }
     </style>
-    <marker id="a-f3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1.5 L9.5 5 L0 8.5 z" fill="#7a7770"/></marker>
+    <marker id="a3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000" />
+    </marker>
   </defs>
 
-  <rect width="1120" height="310" fill="#ffffff" />
-  <text class="h1" x="28" y="28">Experimental Program (Stages A&#8211;D) and Completed Bounded Pilots (E1&#8211;E3)</text>
+  <rect class="bg" x="0" y="0" width="1120" height="430" />
+  <text class="title" x="28" y="34">Experiment E3: Frozen Pretrained BLT-1B Pathway and Detached LC-HBLT Sidecar</text>
+  <text class="sub" x="28" y="54">Read-only hook guarantees exact next-byte invariance (max |&#916;logit| = 0, &#916;BPB = 0) while training auxiliary hierarchical representations.</text>
 
-  <!-- Main horizontal pipeline track -->
-  <rect x="28" y="64" width="232" height="62" rx="2" fill="#f6f6f4" stroke="#88847c" stroke-width="1.3" />
-  <text class="tag" x="42" y="83" fill="#66645e">STAGE A · PENDING</text>
-  <text class="lbl" x="42" y="102">Structural Stress Tests</text>
-  <text class="cap" x="42" y="118">Tests H1 and H4 baseline</text>
+  <!-- TOP ROW: FROZEN BLT PATHWAY -->
+  <rect class="group" x="28" y="72" width="1064" height="104" rx="4" />
+  <text class="hdr" x="44" y="92">Frozen Pretrained Pathway (BLT-1B and BLT-Entropy; Parameters Strictly Frozen, &#955;<tspan class="mr" font-size="8" dy="2">KD</tspan><tspan dy="-2">&#160;=&#160;0)</tspan></text>
 
-  <rect x="304" y="64" width="232" height="62" rx="2" fill="#fdf6e7" stroke="#c2852a" stroke-width="1.4" />
-  <text class="tag ochre-t" x="318" y="83">STAGE B · PILOT DATA BUILT</text>
-  <text class="lbl ochre-t" x="318" y="102">ID&#8211;EN Pragmatic Corpus</text>
-  <text class="cap ochre-t" x="318" y="118">Tests H2; adjudication pending</text>
+  <rect class="box" x="44" y="106" width="170" height="54" rx="3" />
+  <text class="hdr" x="129" y="126" text-anchor="middle">UTF-8 Bytes</text>
+  <text class="txt" x="129" y="147" text-anchor="middle"><tspan class="mi">x</tspan><tspan class="mr" font-size="8" dy="2.5">1:</tspan><tspan class="mi" font-size="8">T</tspan><tspan dy="-2.5">&#160;&#8712;&#160;{0,&#8230;,255}</tspan><tspan class="mi" font-size="8" dy="-4.5">T</tspan></text>
 
-  <rect x="580" y="64" width="232" height="62" rx="2" fill="#edf4fb" stroke="#4a7fb5" stroke-width="1.4" />
-  <text class="tag blue-t" x="594" y="83">STAGE C · PILOTS E1&#8211;E3 DONE</text>
-  <text class="lbl blue-t" x="594" y="102">Selective Sharing Matrix</text>
-  <text class="cap blue-t" x="594" y="118">Tests H2, H3, H4 (full pending)</text>
+  <rect class="box" x="252" y="106" width="218" height="54" rx="3" />
+  <text class="hdr" x="361" y="126" text-anchor="middle">Native BLT-Entropy Patcher</text>
+  <text class="txt" x="361" y="147" text-anchor="middle">Threshold 1.335 &#8594; <tspan class="mi">M</tspan> patches</text>
 
-  <rect x="856" y="64" width="236" height="62" rx="2" fill="#fcf0f0" stroke="#b55454" stroke-width="1.3" stroke-dasharray="4,3" />
-  <text class="tag rose-t" x="870" y="83">STAGE D · BLOCKED</text>
-  <text class="lbl rose-t" x="870" y="102">Causal Latent Patching</text>
-  <text class="cap rose-t" x="870" y="118">Tests H3 dissociability</text>
+  <rect class="box-shade" x="508" y="106" width="270" height="54" rx="3" />
+  <text class="hdr" x="643" y="126" text-anchor="middle">Frozen BLT-1B Global Transformer</text>
+  <text class="txt" x="643" y="147" text-anchor="middle"><tspan class="mi">H</tspan>&#160;&#8712;&#160;&#8477;<tspan class="mi" font-size="8" dy="-4.5">M</tspan><tspan class="mr" font-size="8">&#215;2048</tspan><tspan dy="4">&#160;(BF16 on A100)</tspan></text>
 
-  <line class="arr" x1="260" y1="95" x2="300" y2="95" />
-  <line class="arr" x1="536" y1="95" x2="576" y2="95" />
-  <line class="arr" x1="812" y1="95" x2="852" y2="95" />
+  <rect class="box" x="816" y="106" width="260" height="54" rx="3" />
+  <text class="hdr" x="946" y="126" text-anchor="middle">Frozen BLT Local Decoder</text>
+  <text class="txt" x="946" y="147" text-anchor="middle"><tspan class="mi">p</tspan>(<tspan class="mi">x</tspan><tspan class="mi" font-size="8" dy="2">t</tspan><tspan class="mr" font-size="8">+1</tspan><tspan dy="-2">|<tspan class="mi">x</tspan></tspan><tspan class="mr" font-size="8" dy="2">&#8804;</tspan><tspan class="mi" font-size="8">t</tspan><tspan dy="-2">): 1.4741 BPB (&#916;0)</tspan></text>
 
-  <!-- Open floating annotations below each stage (no boxed walls) -->
-  <text class="cap" x="32" y="150">Morphology, negation scope,</text>
-  <text class="cap" x="32" y="166">nested depth, patch alignment</text>
+  <line class="arr" x1="214" y1="133" x2="250" y2="133" />
+  <line class="arr" x1="470" y1="133" x2="506" y2="133" />
+  <line class="arr" x1="778" y1="133" x2="814" y2="133" />
 
-  <text class="cap" x="308" y="150">24 single-researcher utterances,</text>
-  <text class="cap" x="308" y="166">9 exact pairs (0/12 adjudicated)</text>
+  <!-- HOOK ARROW -->
+  <line class="arr" x1="643" y1="160" x2="643" y2="212" />
+  <rect class="box" x="530" y="179" width="226" height="22" rx="2" />
+  <text class="txt" x="643" y="194" text-anchor="middle">Read-only hook:&#160;<tspan class="mi">H</tspan><tspan class="mr" font-size="8" dy="2">det</tspan><tspan dy="-2">&#160;=&#160;sg(</tspan><tspan class="mi">H</tspan><tspan>)</tspan></text>
 
-  <text class="cap" x="584" y="150">Compute-matched models +</text>
-  <text class="cap" x="584" y="166">Ablations A&#8211;F at scale</text>
+  <!-- MIDDLE ROW: TRAINABLE SIDECAR -->
+  <rect class="group" x="28" y="214" width="1064" height="110" rx="4" />
+  <text class="hdr" x="44" y="234">Trainable LC-HBLT Sidecar (Six-Fold LOSO on Cached Sequences, 50 Epochs, EMA &#964; = 0.99)</text>
 
-  <text class="cap" x="860" y="150">Norm-matched noise, drift checks,</text>
-  <text class="cap" x="860" y="166">blinded native evaluation</text>
+  <rect class="box" x="44" y="248" width="224" height="62" rx="3" />
+  <text class="hdr" x="156" y="268" text-anchor="middle">Input Adapter and Causal Enc.</text>
+  <text class="txt" x="156" y="291" text-anchor="middle"><tspan class="mi">u</tspan>&#160;=&#160;Causal(LN(<tspan class="mi">H</tspan><tspan class="mr" font-size="8" dy="2">det</tspan><tspan dy="-2">)</tspan><tspan class="mi">W</tspan><tspan class="mr" font-size="8" dy="2">in</tspan><tspan dy="-2">)&#160;&#8712;&#160;&#8477;</tspan><tspan class="mi" font-size="8" dy="-4.5">M</tspan><tspan class="mr" font-size="8">&#215;64</tspan></text>
 
-  <!-- Subtle divider separating completed pilots track -->
-  <line x1="28" y1="196" x2="1092" y2="196" stroke="#e5e3dc" stroke-width="1" />
-  <text class="tag teal-t" x="28" y="218">COMPLETED EXPLORATORY PILOTS (6-FOLD LOSO, n = 24)</text>
+  <rect class="box-shade" x="306" y="248" width="244" height="62" rx="3" />
+  <text class="hdr" x="428" y="268" text-anchor="middle">Level-1 FiLM Factorization</text>
+  <text class="txt" x="428" y="291" text-anchor="middle">
+    <tspan class="mi">z</tspan><tspan class="mi" font-size="8" dy="2">l</tspan><tspan class="mr" font-size="8" dy="-6" dx="-4">(1)</tspan><tspan dy="4">&#160;=&#160;[</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">sh</tspan><tspan class="mr" font-size="8" dy="-6" dx="-10">(1)</tspan><tspan dy="4" dx="2">,&#160;FiLM(</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">sp</tspan><tspan class="mr" font-size="8" dy="-6" dx="-10">(1)</tspan><tspan dy="4" dx="2">,&#160;</tspan><tspan class="mi">e</tspan><tspan class="mi" font-size="8" dy="2">l</tspan><tspan dy="-2">)]</tspan>
+  </text>
 
-  <!-- Three open pilot nodes -->
-  <rect x="28" y="232" width="320" height="56" rx="2" fill="#edf7f3" stroke="#3b8c74" stroke-width="1.3" />
-  <text class="lbl teal-t" x="42" y="254">E1 · Frozen BLT-1B Probing</text>
-  <text class="cap teal-t" x="42" y="272">Linear probes over 2048-d patch features</text>
+  <rect class="box" x="588" y="248" width="234" height="62" rx="3" />
+  <text class="hdr" x="705" y="268" text-anchor="middle">EMA Causal Predictors</text>
+  <text class="txt" x="705" y="291" text-anchor="middle">
+    <tspan class="mi">P</tspan><tspan class="mr" font-size="8" dy="2">1</tspan><tspan dy="-2">(</tspan><tspan class="mi">z</tspan><tspan class="mi" font-size="8" dy="2">m</tspan><tspan dy="-2">)&#8594;</tspan><tspan class="mi">z&#771;</tspan><tspan class="mi" font-size="8" dy="2">m</tspan><tspan class="mr" font-size="8">+1</tspan><tspan dy="-2">;&#160;</tspan><tspan class="mi">P</tspan><tspan class="mr" font-size="8" dy="2">2</tspan><tspan dy="-2">(</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">&lt;</tspan><tspan class="mi" font-size="8">k</tspan><tspan dy="-2">)&#8594;</tspan><tspan class="mi">z&#771;</tspan><tspan class="mr" font-size="8" dy="2">&#8805;</tspan><tspan class="mi" font-size="8">k</tspan>
+  </text>
 
-  <rect x="398" y="232" width="320" height="56" rx="2" fill="#edf7f3" stroke="#3b8c74" stroke-width="1.3" />
-  <text class="lbl teal-t" x="412" y="254">E2 · Compact CPU Prototype (38.1K)</text>
-  <text class="cap teal-t" x="412" y="272">From-scratch mechanics + bigram proxy</text>
+  <rect class="box-shade" x="860" y="248" width="216" height="62" rx="3" />
+  <text class="hdr" x="968" y="268" text-anchor="middle">Level-2 Output Heads</text>
+  <text class="txt" x="968" y="291" text-anchor="middle">
+    <tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">prop</tspan><tspan dy="-2">&#160;(InfoNCE);&#160;</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">prag</tspan><tspan dy="-2">&#160;(Prag.)</tspan>
+  </text>
 
-  <rect x="768" y="232" width="324" height="56" rx="2" fill="#edf7f3" stroke="#3b8c74" stroke-width="1.5" />
-  <text class="lbl teal-t" x="782" y="254">E3 · Pretrained BLT-1B + EMA Sidecar</text>
-  <text class="cap teal-t" x="782" y="272">Native patching, EMA P1/P2, zero BPB delta</text>
+  <line class="arr" x1="268" y1="279" x2="304" y2="279" />
+  <line class="arr" x1="550" y1="279" x2="586" y2="279" />
+  <line class="arr" x1="822" y1="279" x2="858" y2="279" />
 
-  <line class="arr" x1="348" y1="260" x2="394" y2="260" />
-  <line class="arr" x1="718" y1="260" x2="764" y2="260" />
+  <!-- BOTTOM ROW: FOUR CONDITIONS COMPARISON -->
+  <rect class="box" x="28" y="344" width="252" height="54" rx="3" />
+  <text class="hdr" x="154" y="364" text-anchor="middle">Condition A: BLT-Frozen</text>
+  <text class="txt" x="154" y="384" text-anchor="middle">0 sidecar params; mean(<tspan class="mi">H</tspan>) probes</text>
+
+  <rect class="box" x="298" y="344" width="252" height="54" rx="3" />
+  <text class="hdr" x="424" y="364" text-anchor="middle">Condition B: BLT-LC</text>
+  <text class="txt" x="424" y="384" text-anchor="middle">187,888 params; FiLM split, <tspan class="mi">&#955;</tspan><tspan class="mi" font-size="8" dy="2">h</tspan><tspan dy="-2">&#160;=&#160;0</tspan></text>
+
+  <rect class="box-shade" x="568" y="344" width="252" height="54" rx="3" />
+  <text class="hdr" x="694" y="364" text-anchor="middle">Condition C: BLT-LC-H</text>
+  <text class="txt" x="694" y="384" text-anchor="middle">187,888 params; FiLM + EMA <tspan class="mi">&#955;</tspan><tspan class="mi" font-size="8" dy="2">h</tspan><tspan dy="-2">&#160;=&#160;0.5</tspan></text>
+
+  <rect class="box" x="838" y="344" width="254" height="54" rx="3" />
+  <text class="hdr" x="965" y="364" text-anchor="middle">Condition D: Shared-Only</text>
+  <text class="txt" x="965" y="384" text-anchor="middle">167,816 params; <tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">prag</tspan><tspan dy="-2">&#160;=&#160;</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">prop</tspan></text>
+
+  <text class="sub" x="28" y="418">Figure 3. Exact E3 sidecar architecture attached to frozen BLT-1B and its four controlled experimental conditions.</text>
 </svg>

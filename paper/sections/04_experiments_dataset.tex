@@ -1,30 +1,25 @@
-\section{Experimental Methodology and Pilot Results}
+\section{Experimental Methodology and Results}
 
-We structure our empirical work around a four-stage program (Fig.~\ref{fig:pipeline}) supported by validated data pipelines and evaluated first through three bounded pilots (E1, E2, and E3).
+We organize our empirical study around a four-stage research program (Experiments~A--D) and evaluate our initial architectural hypotheses through three bounded pilots (E1--E3) on a controlled Indonesian--English dataset.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.98\textwidth]{fig3_experimental_pipeline.pdf}
-\caption{Four-stage experimental program (Stages~A--D) and completed bounded pilots (E1--E3). Automated validation checks (65 tests passing) and single-researcher pilots E1, E2, and E3 are complete; independent multi-annotator adjudication, full-scale Stages~A and~C, and causal Stage~D remain pending.}
-\label{fig:pipeline}
-\end{figure*}
+\subsection{Dataset Protocol and Validation Hygiene}
 
-\subsection{Experimental Program and Pilot Corpus}
+Evaluating pragmatic preservation requires avoiding two common pitfalls: scraping unconsented conversations and treating literal translations as ground truth. Our dataset protocol enforces a strictly typed 17-field record schema, exact Unicode-to-UTF-8 byte-span alignment, scenario-grouped splitting with zero overlap across scenarios, pairs, or propositions, and four explicit provenance tiers (`synthetic\_provisional', `machine\_candidate', `human\_reviewed\_single', and `independently\_adjudicated'). Under the canonical alignment gate, a bilingual pair qualifies for cross-lingual $L_{\mathrm{content}}$ supervision only when both records pass all structural checks, carry `independently\_adjudicated' and `verified\_propositional\_equivalent', and are annotated `exact'.
 
-The full program comprises four stages. Stage~A tests H1 across seven Indonesian--English structural suites (morphology, long-range dependencies, negation scope, compositional generalization, nested clauses of depth 1--4, cross-lingual structural transfer, and patch-boundary alignment) under matched parameter, data, and FLOP budgets. Stage~B constructs a factorial Indonesian--English pragmatic corpus spanning language, register, social relationship, speech act, imposition, and domain with multiple acceptable realizations per proposition. Stage~C compares six compute-matched models (fully shared BLT, language-ID BLT, local-adapter BLT, independent monolingual BLTs, flat hierarchical BLT, and complete LC-HBLT) alongside six ablations: removing Level-0 adapters (Abl.\ A), removing language-specific higher latents (Abl.\ B), setting $\alpha=0$ (Abl.\ C), removing $L_{\mathrm{hierarchical}}$ (Abl.\ D), using independent byte tables (Abl.\ E), and removing context $c$ (Abl.\ F). Stage~D applies fail-closed causal interchange interventions \cite{geiger2021causal,zhang2024patching} on $z_{\mathrm{proposition}}^{(2)}$ and $z_{\mathrm{pragmatic},l,c}^{(2)}$ with norm-matched noise controls, orthogonal controls, off-target drift audits, and blinded native evaluation.
+Pilots E1--E3 use 24 single-researcher-annotated utterances (12 Indonesian and 12 English across six scenarios). Nine exact alignment pairs spanning five canonical propositions enter via an explicit single-researcher pilot gate, while three partial pairs remain available for pragmatic analysis only. All 24 records carry `human\_reviewed\_single', keeping the canonical adjudicated pair count strictly at 0/12. Every pilot uses six-fold leave-one-scenario-out (LOSO) cross-validation in which scenario, pair, and proposition groups stay disjoint between training and validation, and pragmatic class support is determined exclusively from training folds (minimum support of two training examples per class).
 
-Our validation pipeline enforces a strictly typed 17-field schema, exact Unicode-to-UTF-8 byte-span alignment, zero-leakage scenario-grouped splitting, and four provenance tiers (`synthetic\_provisional', `machine\_candidate', `human\_reviewed\_single', `independently\_adjudicated'). The canonical alignment gate admits pairs to $L_{\mathrm{content}}$ solely when both records (`id' and `en') pass every check, carry `independently\_adjudicated' and `verified\_propositional\_equivalent', and are annotated `exact'.
+\subsection{Long-Term Experimental Program (Experiments A--D)}
 
-Pilots E1--E3 examine a 24-utterance single-researcher Indonesian--English corpus (12 Indonesian, 12 English, six scenarios). Nine exact alignment pairs across five propositions enter via a separate pilot alignment gate, while three partial pairs remain available for pragmatic analysis. All 24 utterances carry `human\_reviewed\_single', leaving the canonical adjudicated gate strictly at 0/12. Every pilot uses six-fold leave-one-scenario-out (LOSO) validation with disjoint scenario, pair, and proposition groups and training-only class-support filtering (minimum support two per class).
+Four planned stages establish full-scale evaluation beyond our initial pilots. Experiment~A tests H1 across seven Indonesian--English structural suites (morphology, long-range dependencies, negation scope, compositional generalization, nested clauses of depth 1--4, cross-lingual structural transfer, and patch-boundary alignment) under matched parameter, byte, and FLOP budgets. Experiment~B expands our factorial pragmatic benchmark across language, register, social relationship, speech act, imposition, and domain with independent multi-annotator adjudication. Experiment~C compares six compute-matched architectures (fully shared BLT, language-ID BLT, local-adapter BLT, independent monolingual BLTs, flat hierarchical BLT, and complete LC-HBLT) with six ablations removing Level-0 adapters, language-specific higher latents, $L_{\mathrm{content}}$, $L_{\mathrm{hierarchical}}$, shared byte tables, and context $c$. Experiment~D conducts fail-closed causal interchange interventions \cite{geiger2021causal,zhang2024patching} on $z_{\mathrm{proposition}}^{(2)}$ and $z_{\mathrm{pragmatic},l,c}^{(2)}$ with norm-matched noise controls, orthogonal controls, off-target drift audits, and blinded human grading.
 
 \subsection{Reference Pilots E1 and E2}
 \label{sec:pilot_results}
 
-Before testing the pretrained-BLT sidecar, we ran E1 and E2 under identical LOSO splits to establish frozen-probe and from-scratch baselines (Table~\ref{tab:pilot_e1_e2}).
+Before attaching a trainable sidecar to pretrained BLT-1B, we ran two bounded reference pilots across the six LOSO folds (Table~\ref{tab:pilot_e1_e2}).
 
-\textbf{E1 (Frozen BLT-1B Probing).} To check whether pretrained BLT states already expose separable propositional and pragmatic structure, we extracted 2048-dimensional mean-pooled `global\_transformer' features from frozen `facebook/blt-1b' and `facebook/blt-entropy' in BF16 on an external NVIDIA A100-SXM4-40GB GPU (26,441.55~MiB peak allocated VRAM). Lightweight linear projections and Ridge probes trained on CPU compared pooled alignment (C0), per-language pragmatic heads (C1), and factorized projections (C2). As Table~\ref{tab:pilot_e1_e2} shows, factorized C2 achieved the strongest E1 retrieval and pragmatic accuracies, while per-language social-relationship heads dropped to 83.3\% coverage under rare-class scarcity.
+\textbf{E1 (Frozen BLT-1B Probing).} A natural first question is whether frozen pretrained BLT representations already separate propositional content from pragmatic attributes. We extracted 2048-dimensional mean-pooled `global\_transformer' features from frozen `facebook/blt-1b' and `facebook/blt-entropy' in BF16 on an external NVIDIA A100-SXM4-40GB GPU (26,441.55~MiB peak allocated VRAM) and trained lightweight linear projections and Ridge probes across pooled (C0), per-language-head (C1), and factorized (C2) configurations. Table~\ref{tab:pilot_e1_e2} shows that factorized C2 achieved the strongest E1 retrieval and pragmatic probe scores, while per-language social-relationship heads dropped to 83.3\% coverage under rare-class scarcity.
 
-\textbf{E2 (Compact From-Scratch Prototype).} To verify end-to-end LC-HBLT optimization mechanics on CPU, we trained four compact models from scratch (40 epochs, seed 42): `ByteFlat' (48,104 parameters) and three 38,128-parameter `LC-HBLT' variants using a training-fold bigram surprisal proxy. Table~\ref{tab:pilot_e1_e2} shows that full `LC-HBLT' outperformed `ByteFlat' on proposition retrieval and improved held-out BPB over `LC-HBLT-NoHier' in 5/6 folds, while `ByteFlat' achieved stronger overall BPB and register accuracy. Given its 38.1K capacity and per-language 65th-percentile proxy thresholds, E2 checks training mechanics only and is not comparable in scale to BLT-1B.
+\textbf{E2 (From-Scratch CPU Proof-of-Concept).} To verify that our multi-objective LC-HBLT formulation trains stably end-to-end, we optimized four compact models from scratch on CPU (40 epochs, seed 42): `ByteFlat' (48,104 parameters) and three 38,128-parameter `LC-HBLT' variants using a training-fold bigram byte-surprisal proxy. Table~\ref{tab:pilot_e1_e2} shows that full `LC-HBLT' outperformed `ByteFlat' on proposition retrieval and improved BPB over `LC-HBLT-NoHier' in 5/6 folds, while `ByteFlat' achieved lower overall BPB and higher register accuracy. Because E2 uses 38.1K from-scratch parameters and per-language 65th-percentile proxy thresholds, it establishes optimization mechanics without capacity comparability to BLT-1B.
 
 \begin{table*}[t]
 \centering
@@ -49,23 +44,30 @@ E2 LC-HBLT (Full) & 38,128 CPU & 4.237 & 0.444 & 0.657 & 0.571 & 0.583 [0.333] &
 \end{tabular}
 \end{table*}
 
-\subsection{E3: Pretrained-BLT-Backed Sidecar Evaluation}
+\subsection{E3: Pretrained-BLT-Backed LC-HBLT Evaluation}
 
-We next ask whether a trainable LC-HBLT sidecar can learn hierarchical and language-conditioned representations directly on pretrained BLT patch sequences without modifying BLT's generation pathway. We loaded official `facebook/blt-1b' and `facebook/blt-entropy' frozen in BF16 on an external NVIDIA A100-SXM4-40GB GPU (peak allocated memory 9,077.04~MiB), applied native entropy patching to all 24 utterances, and cached the resulting 2048-dimensional `global\_transformer' patch sequences.
+In E3, we test our central practical question: can a trainable LC-HBLT sidecar learn hierarchical and language-conditioned representations over frozen pretrained BLT-1B patch sequences without altering BLT's native byte-generation path? Fig.~\ref{fig:pipeline} maps the exact E3 computation graph and its four controlled conditions.
 
-We optimized every trainable condition on CPU across six LOSO folds with fixed settings (50 epochs, AdamW `lr=2e-3', EMA target encoder $\tau=0.99$, causal predictors $P_1, P_2$, seed 42, zero BLT fine-tuning). Four conditions were compared: Condition~A (`BLT-Frozen', 0 sidecar parameters) applies downstream probes directly to frozen BLT representations; Condition~B (`BLT-LC', 187,888 parameters) adds language-conditioned shared and specific streams without hierarchy ($\lambda_h=0$); Condition~C (`BLT-LC-H', 187,888 parameters) enables the EMA target encoder and causal predictors $P_1, P_2$ ($\lambda_h=0.5$); and Condition~D (`BLT-LC-H-SharedOnly', 167,816 parameters) removes the language-specific stream and sets $z_{\mathrm{pragmatic}} = z_{\mathrm{proposition}}$ as a shared-only control.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{fig3_experimental_pipeline.pdf}
+\caption{Exact Experiment~E3 computation graph showing the frozen pretrained BLT-1B and BLT-Entropy path, the read-only stop-gradient hook $H_{\mathrm{det}} = \operatorname{sg}(H)$, the trainable EMA LC-HBLT sidecar, and the four evaluated conditions (A--D).}
+\label{fig:pipeline}
+\end{figure*}
 
-\subsubsection{Checking Byte-Generation Invariance}
+We loaded official `facebook/blt-1b' and `facebook/blt-entropy' in BF16 on an external Google Colab Pro NVIDIA A100-SXM4-40GB GPU (peak allocated GPU memory 9,077.04~MiB), applied native entropy patching to all 24 utterances, and cached the 2048-dimensional `global\_transformer' patch sequences. Keeping BLT strictly frozen with zero fine-tuning, we trained each sidecar condition on the Colab VM CPU across six LOSO folds (50 epochs, AdamW `lr=2e-3', EMA target encoder $\tau=0.99$, causal predictors $P_1$ and $P_2$, seed 42). Condition~A (`BLT-Frozen', 0 sidecar parameters) probes frozen BLT directly; Condition~B (`BLT-LC', 187,888 parameters) adds FiLM language-conditioned shared and specific branches without hierarchy ($\lambda_h=0$); Condition~C (`BLT-LC-H', 187,888 parameters) enables EMA hierarchical prediction ($\lambda_h=0.5$); and Condition~D (`BLT-LC-H-SharedOnly', 167,816 parameters) removes the language-specific branch and sets $z_{\mathrm{pragmatic}} = z_{\mathrm{proposition}}$.
 
-A basic requirement of our sidecar design is that attaching auxiliary streams must never degrade BLT's next-byte distribution. We verified this directly via live sidecar-enabled versus sidecar-disabled inference on four utterances (two Indonesian, `REC-001' and `REC-003'; two English, `REC-002' and `REC-004'). Across all four checks, output logit tensors were bit-for-bit identical (maximum absolute difference 0, BPB change 0). Across all 24 utterances, frozen BLT-1B scored 1.4741~BPB overall (1.7886 Indonesian, 1.1596 English), confirming preservation of the tested frozen generation path.
+\subsubsection{Byte-Generation Invariance}
 
-\subsubsection{Inspecting Native BLT Entropy Patching}
+To confirm empirically that attaching the sidecar leaves BLT's next-byte distribution unchanged, we ran live sidecar-enabled versus sidecar-disabled forward passes on four utterances (two Indonesian, `REC-001' and `REC-003'; two English, `REC-002' and `REC-004'). All four checks returned bit-for-bit identical logit tensors (maximum absolute difference 0, BPB change 0). Across all 24 utterances, native frozen BLT-1B achieved 1.4741~BPB overall (1.7886 Indonesian, 1.1596 English), verifying exact preservation of the tested generation pathway.
 
-Recording full per-patch length histograms from `facebook/blt-entropy' revealed a sharp cross-lingual split. Indonesian produced 885 patches (73.75 patches/utterance; mean 1.558 UTF-8 bytes/patch; 72.2\% single-byte patches), whereas English produced 341 patches (28.42 patches/utterance; mean 3.642 bytes/patch; 31.7\% single-byte patches), giving an Indonesian-to-English patch-count ratio of 2.595. This shows a concrete compute-allocation asymmetry under a shared entropy threshold, while testing whether these boundaries align with linguistic structure requires Stage~A.
+\subsubsection{Native BLT Entropy Patching Diagnostics}
 
-\subsubsection{What We Observe Across the Four Conditions}
+Inspecting the native `facebook/blt-entropy' boundaries reveals a sharp cross-lingual compute asymmetry. Indonesian generated 885 total patches (73.75 patches/utterance; mean 1.558 UTF-8 bytes/patch; 72.2\% single-byte patches), whereas English generated 341 patches (28.42 patches/utterance; mean 3.642 bytes/patch; 31.7\% single-byte patches), an Indonesian-to-English patch-count ratio of 2.595. This documents asymmetric patch granularity under a shared entropy threshold, while assessing whether these boundaries harm morphological or syntactic modeling awaits Experiment~A.
 
-Table~\ref{tab:e3_results} summarizes all E3 retrieval and pragmatic Macro-F1 outcomes, and Table~\ref{tab:hypothesis_eval} synthesizes the resulting exploratory verdicts across E1--E3.
+\subsubsection{Four-Condition Quantitative Results}
+
+Table~\ref{tab:e3_results} summarizes all E3 retrieval and pragmatic Macro-F1 scores, and Table~\ref{tab:hypothesis_eval} consolidates the bounded verdicts across E1--E3.
 
 \begin{table*}[t]
 \centering
@@ -82,30 +84,30 @@ B: BLT-LC & 187,888 & 0.333 & 0.889 & 0.527 & 0.315 & 0.748 & 0.5486 & 0.949$^*$
 C: BLT-LC-H & 187,888 & 0.556 & 0.778 & 0.667 & 0.182 & 0.657 & 0.5697 & 0.916$^*$ \\
 D: BLT-LC-H-SharedOnly & 167,816 & 0.556 & 1.000 & 0.750 & 0.593 & 0.750 & 0.7288 & 0.5389 \\
 \bottomrule
-\multicolumn{9}{@{}p{17.4cm}@{}}{\footnotesize $^*$Conditions~B and~C evaluate 83.3\% social-relationship coverage (20/24 records) because the rare `unfamiliar' class has per-language training support $<2$ in `SCN-003' and `SCN-005', leaving a two-class evaluation (`peer', `superior') not directly comparable to the three-class results of A and D. Register per-class `neutral' F1 is 0.4444 in D versus 0.0000 in A, B, and C. In D, $z_{\mathrm{pragmatic}} = z_{\mathrm{proposition}}$ (shared-only control).}
+\multicolumn{9}{@{}p{17.4cm}@{}}{\footnotesize $^*$Conditions~B and~C evaluate only 83.3\% social-relationship coverage (20/24 records) because the rare `unfamiliar' class has per-language training count $<2$ in `SCN-003' and `SCN-005', reducing evaluation to two classes (`peer', `superior') that are not directly comparable to the full-coverage three-class results of A and D. Register per-class `neutral' F1 is 0.4444 in D versus 0.0000 in A, B, and C. In D, $z_{\mathrm{pragmatic}} = z_{\mathrm{proposition}}$ (shared-only control).}
 \end{tabular}
 \end{table*}
 
-Four observations stand out in Table~\ref{tab:e3_results}. First, frozen BLT (Condition~A) achieves ceiling proposition retrieval on the nine-candidate bank, though its high shuffled-control MRR warns against reading small-bank cosine ranking as broad semantic generalization. Training 168K--188K sidecar parameters on seven to eight exact pairs per fold overfits relative to this frozen reference.
+Four empirical patterns stand out in Table~\ref{tab:e3_results}. First, frozen BLT (Condition~A) achieves ceiling proposition retrieval on the nine-candidate bank, though its high shuffled-control MRR cautions against over-interpreting small-bank cosine similarity. None of the trainable sidecars beats Condition~A on retrieval because fitting 168K--188K parameters on seven to eight exact training pairs per fold overfits unseen scenarios.
 
-Second, comparing Conditions~B and~C isolates EMA hierarchical prediction at matched parameter count. Enabling the EMA target encoder and causal predictors $P_1, P_2$ raises proposition R@1 and MRR while lowering shuffled-control MRR and held-out EMA prediction losses ($P_1$: 1.975 to 0.497; $P_2$: 2.116 to 0.713), accompanied by a small register gain and declines on R@5 and directness. Hierarchical prediction thus provides a preliminary ranking gain inside trainable sidecars, without uniform gains across every metric.
+Second, contrasting Condition~C against Condition~B isolates EMA hierarchical prediction at fixed parameter count. Enabling the EMA target encoder and causal predictors $P_1, P_2$ raises proposition R@1 and MRR while lowering shuffled-control MRR and held-out EMA losses ($P_1$: 1.975 to 0.497; $P_2$: 2.116 to 0.713), with a slight register gain alongside lower R@5 and directness Macro-F1. Hierarchical prediction thus yields a targeted ranking improvement inside trainable sidecars, though its effect varies across tasks.
 
-Third, Condition~D yields the strongest retrieval and register Macro-F1 among trainable sidecars and is the sole condition recovering non-zero F1 on the rare `neutral' register class (0.4444 vs.\ 0.0000 in A, B, and C). Cross-lingual pooling helps when labeled data are tiny. Because Condition~D sets $z_{\mathrm{pragmatic}} = z_{\mathrm{proposition}}$, it functions strictly as a shared-only control and does not test latent disentanglement.
+Third, Condition~D achieves the best retrieval and register performance among trainable sidecars and is the sole condition recovering non-zero F1 on the rare `neutral' register class (0.4444 vs.\ 0.0000 in A, B, and C). This highlights a clear statistical benefit of cross-lingual pooling when supervision is scarce. Because Condition~D enforces $z_{\mathrm{pragmatic}} = z_{\mathrm{proposition}}$, it operates strictly as a shared-only control and does not test pragmatic disentanglement.
 
-Fourth, per-language heads in Conditions~B and~C lose coverage on social relationship (83.3\%) whenever `unfamiliar' drops below two training examples per language, making their two-class scores incomparable to the three-class full-coverage scores of Conditions~A and~D.
+Fourth, per-language heads in Conditions~B and~C drop to 83.3\% social-relationship coverage when `unfamiliar' falls below two training examples per language. Their resulting two-class Macro-F1 scores are not directly comparable to the full-coverage three-class results of Conditions~A and~D.
 
 \begin{table*}[t]
 \centering
-\caption{Bounded Hypothesis Assessment Matrix Across E1, E2, and E3 (Exploratory Findings on 24 Single-Researcher Utterances).}
+\caption{Bounded Hypothesis Assessment Matrix Across E1, E2, and E3 (All Conclusions Exploratory on 24 Single-Researcher Utterances).}
 \label{tab:hypothesis_eval}
 \renewcommand{\arraystretch}{1.14}
 \begin{tabular}{@{}p{0.85cm}p{3.15cm}p{8.1cm}p{4.2cm}@{}}
 \toprule
 \textbf{Hyp.} & \textbf{Pilot Evidence Source} & \textbf{Key Empirical Finding} & \textbf{Bounded Conclusion} \\
 \midrule
-\textbf{H1} & Native BLT-1B patching (E1/E3) + E2 bigram proxy & Native `facebook/blt-entropy' yields a 2.595$\times$ ID/EN patch-count ratio (72.2\% vs.\ 31.7\% single-byte patches). E2 bigram calibration normalizes densities via quantiles; E3 keeps native patching frozen. & \textbf{Diagnostic asymmetry observed;} structural boundary quality awaits Stage~A \\
-\textbf{H2} & LOSO pragmatic prediction (Tables~\ref{tab:pilot_e1_e2}--\ref{tab:e3_results}) & E1 linear probing favored factorized C2, while E2 (`ByteFlat') and E3 (shared-only D register F1, plus B/C 83.3\% social coverage drop) show per-language splitting suffers from scarcity at $n=24$. & \textbf{Not supported in this pilot} (inconclusive; requires larger adjudicated corpus) \\
-\textbf{H3} & Retrieval + pragmatic trade-off (Tables~\ref{tab:pilot_e1_e2}--\ref{tab:e3_results}) & E2 `LC-HBLT' beat `ByteFlat' on retrieval, while in E3 frozen A and shared-only D outperform C on retrieval and register; D sets $z_{\mathrm{prag}} = z_{\mathrm{prop}}$ and Stage~D is unexecuted. & \textbf{Inconclusive} (no selective-sharing gain at $n=24$; causal testing pending) \\
+\textbf{H1} & Native BLT-1B patching (E1/E3) + E2 bigram proxy & Native `facebook/blt-entropy' produces a 2.595$\times$ ID/EN patch-count ratio (72.2\% vs.\ 31.7\% single-byte patches). E2 bigram calibration normalizes densities via per-language quantiles; E3 keeps native patching frozen. & \textbf{Diagnostic asymmetry observed;} linguistic boundary quality awaits Exp.\ A \\
+\textbf{H2} & LOSO pragmatic prediction (Tables~\ref{tab:pilot_e1_e2}--\ref{tab:e3_results}) & E1 linear probing favored factorized C2, while E2 (`ByteFlat') and E3 (shared-only D register F1, plus B/C 83.3\% social coverage) show per-language splitting suffers from scarcity at $n=24$. & \textbf{Not supported in this pilot} (inconclusive; requires larger adjudicated corpus) \\
+\textbf{H3} & Retrieval + pragmatic trade-off (Tables~\ref{tab:pilot_e1_e2}--\ref{tab:e3_results}) & E2 `LC-HBLT' beat `ByteFlat' on retrieval, while in E3 frozen A and shared-only D outperform C on retrieval and register; D reuses $z_{\mathrm{prag}} = z_{\mathrm{prop}}$ and Exp.\ D is unexecuted. & \textbf{Inconclusive} (no selective-sharing gain at $n=24$; causal testing pending) \\
 \textbf{H4} & E2 `NoHier' and E3 EMA ($P_1, P_2$) ablations & E3 Condition~C improves R@1 and MRR over B while lowering shuffled MRR at zero BPB penalty in checked records, with trade-offs on R@5 and directness. & \textbf{Preliminary ranking benefit within sidecars} (non-uniform; below frozen BLT retrieval) \\
 \bottomrule
 \end{tabular}

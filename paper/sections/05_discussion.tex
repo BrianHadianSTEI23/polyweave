@@ -1,32 +1,32 @@
-\section{Discussion: What Do We Actually Know So Far?}
+\section{Discussion}
 \label{sec:discussion}
 
-Stepping back from individual numbers, our three pilots tell a consistent and instructive story. E1 shows that frozen BLT-1B representations already encode propositional and pragmatic signals accessible to linear probes. E2 shows that a compact LC-HBLT model optimizes cleanly from scratch, though its 38.1K capacity cannot be compared to pretrained BLT-1B. E3 shows that a trainable hierarchical sidecar can attach directly to frozen BLT-1B patch sequences without disturbing tested next-byte outputs, giving us a clean laboratory for auxiliary representation learning without sacrificing core language modeling.
+Stepping back from individual numbers, our three pilots tell a consistent structural story. E1 shows that frozen BLT-1B features carry decodable propositional and pragmatic structure. E2 verifies that a compact LC-HBLT prototype optimizes stably end-to-end on CPU, though its 38.1K capacity is not comparable to pretrained BLT-1B. E3 demonstrates that a trainable hierarchical sidecar can attach cleanly to frozen BLT-1B patch representations via $H_{\mathrm{det}} = \operatorname{sg}(H)$ while preserving tested next-byte outputs exactly. This gives us a safe, controlled testbed for studying auxiliary representation learning without degrading core language modeling.
 
 \subsection{H1: Predictability--Abstraction Mismatch}
 
-Native BLT entropy patching creates a wide granularity gap between Indonesian and English (Section~\ref{sec:pilot_results}). Because patch boundaries decide how bytes are grouped before entering the global transformer, breaking 72.2\% of Indonesian patches into single bytes substantially shifts how computation is allocated across the two languages.
+Native BLT entropy patching creates a large granularity divide between Indonesian and English (Section~\ref{sec:pilot_results}). Because patch boundaries determine which bytes merge before entering the global transformer, collapsing 72.2\% of Indonesian patches to single bytes alters sequence-level compute allocation substantially.
 
-Patch-count asymmetry alone is diagnostic and does not prove that boundaries are linguistically wrong. Checking whether entropy boundaries hurt morphological or syntactic composition requires annotated structural benchmarks in Stage~A.
+Granularity asymmetry is diagnostic evidence and does not by itself establish linguistic error. Determining whether high-entropy boundaries disrupt morphological or syntactic representation requires the annotated structural stress tests planned in Experiment~A.
 
 \subsection{H2: Pragmatic Divergence and Negative Transfer}
 
-At $n=24$, splitting pragmatic heads by language reduces examples per class and drops social-relationship coverage to 83.3\% in Conditions~B and~C (Table~\ref{tab:e3_results}). Pooling cross-lingual supervision in Condition~D yields stronger full-coverage register classification, showing that architectural separation carries a real data threshold.
+Splitting 20 training utterances per fold into separate per-language pragmatic heads reduces per-class support and drops social-relationship coverage to 83.3\% in Conditions~B and~C (Table~\ref{tab:e3_results}). Pooling cross-lingual supervision in Condition~D achieves stronger full-coverage register classification, showing that language-specific branching carries a clear sample-size threshold.
 
-This outcome does not mean Indonesian and English pragmatic systems are equivalent. It shows that sample scarcity overwhelms per-language heads at tiny scale, leaving H2 unsupported here and motivating a larger independently adjudicated corpus.
+This finding reflects small-sample statistical variance and does not imply that Indonesian and English pragmatics are interchangeable. Testing H2 cleanly requires an expanded independently adjudicated corpus with adequate per-class coverage in every language.
 
 \subsection{H3: Selective Representation Sharing}
 
-In E3, the full language-conditioned hierarchical sidecar (Condition~C) trails both frozen BLT (Condition~A) and the shared-only control (Condition~D) on retrieval and full-coverage pragmatic metrics (Table~\ref{tab:e3_results}). We therefore see no empirical gain from selective sharing at $n=24$.
+At $n=24$, E3 provides no evidence that language-specific branching outperforms frozen BLT (Condition~A) or pooled training (Condition~D) on retrieval or register prediction (Table~\ref{tab:e3_results}).
 
-Condition~D must also be read carefully: because it sets $z_{\mathrm{pragmatic}} = z_{\mathrm{proposition}}$, it acts as a shared-only control and never tests latent disentanglement. Settling H3 requires larger adjudicated datasets and the causal interchange interventions of Stage~D.
+An important mathematical qualification applies to Condition~D: because it sets $z_{\mathrm{pragmatic}} = z_{\mathrm{proposition}}$, it evaluates a single shared vector and does not test whether two separate subspaces encode causally distinct mechanisms. Resolving H3 therefore requires both larger adjudicated corpora and the interchange interventions of Experiment~D.
 
 \subsection{H4: Hierarchical Predictive Advantage}
 
-Comparing Conditions~B and~C at matched parameter count gives our clearest positive signal: adding the stop-gradient EMA target encoder ($\tau=0.99$) and causal predictors $P_1, P_2$ improves proposition ranking inside trainable BLT sidecars (Table~\ref{tab:e3_results}) at zero tested BPB cost.
+Comparing Conditions~B and~C at matched parameter count provides preliminary evidence that EMA-based hierarchical prediction improves proposition ranking inside trainable BLT sidecars (Table~\ref{tab:e3_results}). The slowly updated EMA target ($\tau=0.99$) stabilizes multi-horizon targets without altering frozen BLT generation.
 
-The gain is selective, since R@5 and directness Macro-F1 decline when hierarchy is added. Whether hierarchical prediction improves broader compositional and discourse generalization remains an open question for larger-scale Stage~A and Stage~C runs.
+The gain is selective, with declines in R@5 and directness Macro-F1 when hierarchy is added. Whether multi-horizon prediction aids broader compositional and discourse generalization remains open for scale-matched training in Experiments~A and~C.
 
-\subsection{Overall Perspective}
+\subsection{Synthesis}
 
-Taken together, E3 confirms that we can attach an auxiliary hierarchical pathway to frozen pretrained BLT without altering its tested byte-generation behavior. At the same time, our pilots expose two concrete hurdles: language-specific branching requires much larger pragmatic supervision, and representation gains must be verified causally beyond probe correlations.
+Taken together, E3 confirms that an auxiliary hierarchical representation pathway can be attached to frozen pretrained BLT at zero tested BPB cost. It also clarifies the two primary empirical hurdles ahead: language-specific pragmatic branches demand substantially larger datasets, and correlational probe gains must be verified causally before claiming subspace disentanglement.

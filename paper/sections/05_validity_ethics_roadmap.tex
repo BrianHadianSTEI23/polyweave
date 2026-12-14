@@ -1,27 +1,27 @@
-\section{Validity, Ethics, Limitations, and Next Steps}
+\section{Threats to Validity, Ethics, Limitations, and Roadmap}
 
 \subsection{Threats to Validity}
 
-Three risks govern how we interpret current and future results. For \emph{internal validity}, structural differences in Stage~A could reflect corpus imbalance, parameter scale, or optimization schedules unless compute-matched controls are enforced, and poorly tuned auxiliary losses in Stage~C could cause collapse or raise BPB. For \emph{construct validity}, literal translations understate authentic pragmatic divergence, classifier accuracy over $z_{\mathrm{proposition}}$ or $z_{\mathrm{pragmatic}}$ measures correlation alone \cite{geiger2021causal,zhang2024patching}, and shared UTF-8 byte values do not imply shared phonology. For \emph{external validity}, Indonesian and English both use Latin script, so Level-0 byte behavior may differ on non-Latin scripts with distinct multibyte entropy profiles, and single-turn utterances do not capture multi-turn dialogue.
+Three validity constraints govern interpretation of current and future results. For \emph{internal validity}, future structural differences in Experiment~A could arise from corpus imbalance, parameter scale, or optimization schedules unless compute-matched controls are enforced, and poorly weighted auxiliary losses in Experiment~C could induce collapse or degrade BPB. For \emph{construct validity}, literal translations understate authentic pragmatic divergence, classifier accuracy over $z_{\mathrm{proposition}}$ or $z_{\mathrm{pragmatic}}$ captures correlation without proving causal use \cite{geiger2021causal,zhang2024patching}, and shared UTF-8 byte values do not imply phonological equivalence. For \emph{external validity}, Indonesian and English both use Latin script, so Level-0 byte behavior may differ on non-Latin scripts with distinct multibyte entropy distributions, and single-turn utterances do not capture multi-turn interactive pragmatics.
 
 \subsection{Ethical Considerations}
 
-Four safeguards guide data and modeling choices: anti-essentialism through explicit situational context conditioning and multiple acceptable realizations per scenario; privacy through newly authored non-identifying templates under `CC-BY-4.0' with zero private conversation scraping; fair native-speaker annotation with informed consent, compensation, and agreement reporting in future phases; and dual-use safety auditing prior to releasing any controllable pragmatic generation models.
+We enforce four ethical safeguards: anti-essentialism through explicit situational context conditioning and multiple acceptable realizations per scenario; privacy through newly authored non-identifying templates released under `CC-BY-4.0' with zero private conversation scraping; fair native-speaker annotation with informed consent, compensation, and transparent agreement reporting in future phases; and dual-use safety audits prior to releasing any controllable pragmatic generation checkpoints.
 
 \subsection{Limitations}
 
-Eight explicit limitations bound every claim in this paper:
+Eight explicit limitations bound our conclusions:
 \begin{enumerate}
-  \item \emph{Small single-researcher corpus:} Our pilot contains 24 utterances (`human\_reviewed\_single'), nine exact alignment pairs across five propositions, and zero independently adjudicated pairs (canonical gate 0/12), precluding statistical significance claims.
-  \item \emph{Small-sample sidecar overfitting:} Fitting 167,816--187,888 sidecar parameters on seven to eight exact pairs per fold trails frozen BLT-1B retrieval (Table~\ref{tab:e3_results}).
+  \item \emph{Small single-researcher corpus:} The evaluated dataset contains 24 utterances (`human\_reviewed\_single'), nine exact alignment pairs across five propositions, and zero independently adjudicated pairs (canonical gate 0/12), precluding statistical significance claims.
+  \item \emph{Small-sample sidecar overfitting:} Fitting 167,816--187,888 sidecar parameters on seven to eight exact training pairs per fold underperforms frozen BLT-1B retrieval (Table~\ref{tab:e3_results}).
   \item \emph{Language-conditioned pragmatics only:} Without external speaker history or dialogue context, E3 evaluates language-conditioned pragmatic prediction alone.
-  \item \emph{Shared-only control design:} Condition~D sets $z_{\mathrm{pragmatic}} = z_{\mathrm{proposition}}$ and does not implement separate Level-2 subspaces.
-  \item \emph{Unmodified native BLT patching:} E3 retains frozen `facebook/blt-entropy' patching unmodified and does not test a language-conditioned BLT patcher.
-  \item \emph{Scope of live invariance checks:} Exact next-byte logit equality and zero BPB shift were checked live on four utterances (two Indonesian, two English), not individually across all 24 records.
-  \item \emph{External A100 compute:} Foundation-model extraction ran on an external NVIDIA A100-SXM4-40GB GPU (26,441.55~MiB in E1; 9,077.04~MiB in E3), which does not establish local 4~GiB RTX~3050 compatibility.
-  \item \emph{Pending stages and external baselines:} Stage~A, independent adjudication for Stage~B, full-scale Stage~C, and causal Stage~D remain pending, and H-Net, HiLP, and H-JEPA are cited from published literature without local reproduction.
+  \item \emph{Shared-only control design:} Condition~D enforces $z_{\mathrm{pragmatic}} = z_{\mathrm{proposition}}$ and does not implement distinct Level-2 subspaces.
+  \item \emph{Unmodified native BLT patching:} E3 preserves frozen `facebook/blt-entropy' patching unchanged and does not validate a language-conditioned BLT patcher.
+  \item \emph{Scope of live invariance checks:} Exact next-byte logit equality and zero BPB difference were verified live on four utterances (two Indonesian, two English), not individually on all 24 records.
+  \item \emph{External GPU compute:} Foundation-model extraction ran on an external NVIDIA A100-SXM4-40GB GPU (26,441.55~MiB in E1; 9,077.04~MiB in E3), which does not establish local 4~GiB RTX~3050 compatibility.
+  \item \emph{Pending stages and external baselines:} Experiment~A, independent adjudication for Experiment~B, full-scale Experiment~C, and causal Experiment~D remain unexecuted, and H-Net, HiLP, and H-JEPA are cited from published literature without local reproduction.
 \end{enumerate}
 
 \subsection{Further Improvements}
 
-Four concrete steps will carry this framework forward: expanding the Indonesian--English corpus to $\ge 150$--$300$ pairs across $\ge 25$ scenarios with external context metadata and independent multi-annotator adjudication ($\ge 2$ native annotators per language); running Stage~A structural and patch-boundary stress tests; training scale-matched Stage~C architectures and Ablations~A--F; and executing Stage~D fail-closed causal interchange interventions with blinded native evaluation.
+Four concrete steps define the next research phase: expanding the Indonesian--English corpus to $\ge 150$--$300$ pairs across $\ge 25$ scenarios with external conversational context and independent multi-annotator adjudication ($\ge 2$ native annotators per language); executing Experiment~A's structural and patch-boundary stress tests; training parameter- and FLOP-matched Experiment~C architectures and ablations; and running Experiment~D's fail-closed causal interchange interventions with blinded human grading.

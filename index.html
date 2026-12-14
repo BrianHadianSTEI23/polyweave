@@ -34,7 +34,7 @@
         Backbone: <code>facebook/blt-1b</code> + <code>facebook/blt-entropy</code> · Languages: <code>Indonesian (id)</code> &amp; <code>English (en)</code> · <code>65/65</code> CPU Tests Passing
       </div>
       <div class="actions">
-        <a class="btn btn-primary" href="paper/build/paper.pdf?v=20261214c">Download Paper (IEEE PDF)</a>
+        <a class="btn btn-primary" href="paper/build/paper.pdf?v=20261214c">Download Paper (IEEE PDF, 10 pp.)</a>
         <a class="btn" href="https://github.com/BrianHadianSTEI23/polyweave">GitHub Repository</a>
         <a class="btn" href="outputs/experiments/blt_lc_hblt/experiment_report.md">E3 Sidecar Report</a>
         <a class="btn" href="#bibtex">Cite (BibTeX)</a>
@@ -68,8 +68,8 @@
       <h2>Motivation, Hypotheses, and Four-Stage Program</h2>
       <p>An utterance expresses a transferable proposition while encoding register, directness, honorifics, and social stance. Byte-level architectures such as the Byte Latent Transformer (BLT) remove subword tokenizer bias and allocate computation via entropy-based patching, yet leave open how propositional content should be separated from language- and context-specific pragmatic realization. PolyWeave tests four falsifiable hypotheses across a four-stage experimental program (Experiments A&ndash;D), grounded initially in bounded pilots E1&ndash;E3.</p>
       <figure>
-        <img src="website/assets/images/fig3_experimental_pipeline.svg?v=20261214c" alt="Editorial progression diagram of the four-stage experimental program (Stages A to D) and completed bounded pilots E1, E2, and E3" />
-        <figcaption><strong>Figure 1.</strong> Four-stage experimental program (Experiments A&ndash;D) and current validation scope. Reproducible CPU dataset infrastructure (65/65 tests passing) and single-researcher pilots E1, E2, and E3 are complete; independent multi-annotator adjudication, full-scale Experiments A and C, and causal Experiment D remain pending.</figcaption>
+        <img src="website/assets/images/fig3_experimental_pipeline.svg?v=20261214c" alt="Black-and-white serif mathematical diagram of Experiment E3 frozen BLT-1B pathway, read-only hook, trainable EMA sidecar, and four conditions" />
+        <figcaption><strong>Figure 1.</strong> Exact Experiment E3 computation graph showing the frozen pretrained BLT-1B pathway, the read-only stop-gradient hook, the trainable EMA LC-HBLT sidecar, and the four evaluated conditions (A&ndash;D).</figcaption>
       </figure>
     </section>
 
@@ -78,12 +78,12 @@
       <p>The proposed full LC-HBLT architecture pairs a shared 256-byte UTF-8 substrate with language-conditioned local adapters and patching (Level 0), factorized intermediate latents [<em>z</em><sub>shared</sub><sup>(1)</sup>, <em>z</em><sub>specific,<em>l</em></sub><sup>(1)</sup>] (Level 1), and global propositional versus pragmatic latents [<em>z</em><sub>proposition</sub><sup>(2)</sup>, <em>z</em><sub>pragmatic,<em>l</em>,<em>c</em></sub><sup>(2)</sup>] (Level 2). Experiment E3 implements a narrower bounded integration: official <code>facebook/blt-1b</code> and <code>facebook/blt-entropy</code> remain frozen, and a lightweight trainable sidecar attaches via a read-only forward hook to 2048-dimensional <code>global_transformer</code> patch sequences with an EMA target encoder (&tau; = 0.99) and causal predictors <em>P</em><sub>1</sub> and <em>P</em><sub>2</sub>.</p>
 
       <figure>
-        <img src="website/assets/images/fig1_lc_hblt_architecture.svg?v=20261214c" alt="Open stream-style architectural diagram of LC-HBLT across Levels 0, 1, and 2" />
+        <img src="website/assets/images/fig1_lc_hblt_architecture.svg?v=20261214c" alt="Black-and-white serif mathematical state-transformation diagram of LC-HBLT across Levels 0, 1, and 2" />
         <figcaption><strong>Figure 2.</strong> Proposed full LC-HBLT architectural specification (conceptual design, untrained at full scale). Experiment E3 evaluates a narrower frozen-BLT sidecar over native BLT-1B patch representations while leaving the byte decoder unchanged.</figcaption>
       </figure>
 
       <figure>
-        <img src="website/assets/images/fig2_selective_sharing.svg?v=20261214c" alt="Editorial comparison between fully shared alignment and LC-HBLT selective representation sharing" />
+        <img src="website/assets/images/fig2_selective_sharing.svg?v=20261214c" alt="Black-and-white serif geometric comparison between forced global alignment and factorized selective sharing" />
         <figcaption><strong>Figure 3.</strong> Conceptual contrast between (a) fully shared multilingual alignment (H2) and (b) proposed selective representation sharing (H3), applying <em>L</em><sub>content</sub> only to <em>z</em><sub>proposition</sub><sup>(2)</sup> on independently adjudicated pairs while keeping pragmatic latents unaligned.</figcaption>
       </figure>
     </section>
