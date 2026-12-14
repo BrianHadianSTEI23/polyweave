@@ -1,113 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" width="1100" height="500" role="img" aria-labelledby="fig2-title fig2-desc">
-  <title id="fig2-title">Selective Cross-Lingual Representation Sharing vs Fully Shared Alignment</title>
-  <desc id="fig2-desc">Black-and-white conceptual comparison of fully shared alignment versus selective representation sharing in LC-HBLT.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 330" width="980" height="330" role="img" aria-labelledby="f2-t">
+  <title id="f2-t">Fully Shared Alignment vs Selective Representation Sharing</title>
   <defs>
     <style>
-      .title { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 16.5px; font-weight: 700; fill: #000000; }
-      .sub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11.5px; fill: #333333; }
-      .hdr { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11.6px; font-weight: 700; fill: #000000; }
-      .txt { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; fill: #000000; }
-      .small { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9.8px; fill: #222222; }
-      .quote { font-family: "DejaVu Serif", "Times New Roman", serif; font-size: 10.8px; font-style: italic; fill: #000000; }
-      .mi { font-family: "DejaVu Serif", "Times New Roman", serif; font-style: italic; }
-      .mr { font-family: "DejaVu Serif", "Times New Roman", serif; font-style: normal; }
-      .arr { stroke: #000000; stroke-width: 1.7; fill: none; marker-end: url(#m-black); }
-      .arr-dash { stroke: #222222; stroke-width: 1.6; stroke-dasharray: 4,3; fill: none; marker-end: url(#m-black); }
+      .cap { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 700; fill: #444; letter-spacing: 0.04em; }
+      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 600; fill: #222; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 10.5px; fill: #555; }
+      .qt { font-family: Georgia, "Times New Roman", serif; font-size: 11px; font-style: italic; fill: #333; }
+      .mi { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+      .mr { font-family: Georgia, "Times New Roman", serif; font-style: normal; }
+      .w-gray { stroke: #94a3b8; stroke-width: 1.5; fill: none; marker-end: url(#ag); }
+      .w-teal { stroke: #2d8a7a; stroke-width: 1.8; fill: none; marker-end: url(#at); }
+      .w-amb { stroke: #c46d2c; stroke-width: 1.6; stroke-dasharray: 4,3; fill: none; marker-end: url(#aa); }
     </style>
-    <marker id="m-black" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#000000"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#94a3b8"/></marker>
+    <marker id="at" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#2d8a7a"/></marker>
+    <marker id="aa" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#c46d2c"/></marker>
   </defs>
 
-  <rect x="0" y="0" width="1100" height="500" fill="#ffffff" />
-  <text class="title" x="28" y="34">Central Hypothesis (H2 and H3): Fully Shared Alignment vs. Selective Representation Sharing</text>
-  <text class="sub" x="28" y="54">Illustrative scenario (PROP-002: declining an extra weekend assignment). Pragmatic realizations diverge across Indonesian and English contexts.</text>
+  <rect width="980" height="330" fill="#ffffff" />
 
-  <!-- LEFT PANEL: FULLY SHARED -->
-  <rect x="28" y="74" width="485" height="394" rx="6" fill="#f7f7f7" stroke="#000000" stroke-width="1.6" stroke-dasharray="6,3" />
-  <text class="hdr" x="46" y="100">(a) Fully Shared Representation Space (Risk of Negative Transfer)</text>
+  <!-- Divider between (a) and (b) — open layout, no boxed panels -->
+  <line x1="455" y1="24" x2="455" y2="296" stroke="#e2e8f0" stroke-width="1.2" />
 
-  <rect x="46" y="118" width="449" height="62" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
-  <text class="txt" x="58" y="136" font-weight="700">Indonesian (formal, superior; mitigated and deferential):</text>
-  <text class="quote" x="58" y="154">&#8220;Mohon maaf sekali, Bapak, untuk akhir pekan ini saya belum bisa</text>
-  <text class="quote" x="58" y="169">mengambil tugas tambahan karena ada agenda keluarga&#8230;&#8221;</text>
+  <!-- LEFT: (a) Fully Shared -->
+  <text class="cap" x="24" y="34">(a) FULLY SHARED SPACE</text>
+  <text class="sub" x="24" y="52">One vector absorbs both proposition and social stance</text>
 
-  <rect x="46" y="192" width="449" height="54" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
-  <text class="txt" x="58" y="210" font-weight="700">English (formal, superior; explicit polite refusal):</text>
-  <text class="quote" x="58" y="229">&#8220;I&#8217;m really sorry, but I won&#8217;t be able to take on the extra assignment&#8230;&#8221;</text>
+  <text class="lbl" x="24" y="92">Indonesian (formal, superior)</text>
+  <text class="qt" x="24" y="109">&#8220;Mohon maaf, Bapak, saya belum bisa&#8230;&#8221;</text>
 
-  <path class="arr" d="M 270 246 L 270 282" />
-  <rect x="86" y="286" width="368" height="72" rx="34" fill="#e6e6e6" stroke="#000000" stroke-width="1.8" />
-  <text class="txt" x="270" y="314" text-anchor="middle" font-weight="700">
-    Single Collapsed Latent Space&#160;&#160;<tspan class="mi">z</tspan><tspan class="mr" font-size="8.2" dy="2.5">ID</tspan><tspan dy="-2.5">&#160;&#8776;&#160;</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8.2" dy="2.5">EN</tspan>
-  </text>
-  <text class="small" x="270" y="335" text-anchor="middle">Forces honorifics, indirectness, and mitigation into one shared vector</text>
+  <text class="lbl" x="24" y="168">English (formal, superior)</text>
+  <text class="qt" x="24" y="185">&#8220;I&#8217;m sorry, I won&#8217;t be able to take on&#8230;&#8221;</text>
 
-  <rect x="46" y="378" width="449" height="72" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
-  <text class="txt" x="60" y="398" font-weight="700">Hypothesized Failure Mode (H2, Falsifiable):</text>
-  <text class="small" x="60" y="417">&#8226; Translationese drift and loss of Indonesian honorific or mitigation markers</text>
-  <text class="small" x="60" y="434">&#8226; Cross-lingual parameter conflict (negative transfer) under fixed capacity</text>
+  <path class="w-gray" d="M 235 102 L 288 134" />
+  <path class="w-gray" d="M 235 178 L 288 148" />
 
-  <!-- RIGHT PANEL: SELECTIVE SHARING -->
-  <rect x="538" y="74" width="534" height="394" rx="6" fill="#f7f7f7" stroke="#000000" stroke-width="1.8" />
-  <text class="hdr" x="556" y="100">(b) PolyWeave LC-HBLT: Selective Sharing and Pragmatic Preservation</text>
+  <rect x="292" y="114" width="136" height="54" rx="27" fill="#fce8e6" stroke="#c55a52" stroke-width="1.5" />
+  <text class="lbl" x="360" y="138" text-anchor="middle">Collapsed</text>
+  <text class="sub" x="360" y="155" text-anchor="middle"><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">ID</tspan><tspan dy="-2"> &#8776; </tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">EN</tspan></text>
 
-  <!-- Two inputs side by side -->
-  <rect x="556" y="118" width="242" height="66" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
-  <text class="txt" x="568" y="136" font-weight="700">ID Input + (<tspan class="mi">l</tspan> = id, <tspan class="mi">c</tspan>)</text>
-  <text class="small" x="568" y="153">Level-0 ID Adapter and Patcher</text>
-  <text class="small" x="568" y="170">
-    Level-1: [<tspan class="mi">z</tspan><tspan class="mr" font-size="7.5" dy="2.5">sh</tspan><tspan class="mr" font-size="7.5" dy="-6" dx="-10">(1)</tspan><tspan dy="3.5" dx="2">,&#160;</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="7.5" dy="2.5">sp,id</tspan><tspan class="mr" font-size="7.5" dy="-6" dx="-18">(1)</tspan><tspan dy="3.5" dx="9">]</tspan>
-  </text>
+  <text class="sub" x="24" y="246" fill="#993b34" font-weight="600">Hypothesized risk (H2):</text>
+  <text class="sub" x="24" y="264">Honorifics and indirect mitigation compete with shared</text>
+  <text class="sub" x="24" y="280">propositional features under fixed capacity.</text>
 
-  <rect x="814" y="118" width="240" height="66" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
-  <text class="txt" x="826" y="136" font-weight="700">EN Input + (<tspan class="mi">l</tspan> = en, <tspan class="mi">c</tspan>)</text>
-  <text class="small" x="826" y="153">Level-0 EN Adapter and Patcher</text>
-  <text class="small" x="826" y="170">
-    Level-1: [<tspan class="mi">z</tspan><tspan class="mr" font-size="7.5" dy="2.5">sh</tspan><tspan class="mr" font-size="7.5" dy="-6" dx="-10">(1)</tspan><tspan dy="3.5" dx="2">,&#160;</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="7.5" dy="2.5">sp,en</tspan><tspan class="mr" font-size="7.5" dy="-6" dx="-20">(1)</tspan><tspan dy="3.5" dx="11">]</tspan>
-  </text>
+  <!-- RIGHT: (b) Selective Sharing -->
+  <text class="cap" x="486" y="34">(b) SELECTIVE SHARING (LC-HBLT)</text>
+  <text class="sub" x="486" y="52">Align propositions on verified pairs; keep pragmatic paths distinct</text>
 
-  <!-- Propositional Shared Box (Center) -->
-  <rect x="652" y="218" width="306" height="72" rx="6" fill="#ffffff" stroke="#000000" stroke-width="2" />
-  <text class="txt" x="805" y="240" text-anchor="middle" font-weight="700">
-    Shared Propositional Latent&#160;&#160;<tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">prop</tspan><tspan class="mr" font-size="8" dy="-6.5" dx="-19">(2)</tspan>
-  </text>
-  <text class="small" x="805" y="259" text-anchor="middle">
-    Aligned via&#160;<tspan class="mi">L</tspan><tspan class="mr" font-size="7.8" dy="2">content</tspan><tspan dy="-2">&#160;=&#160;</tspan><tspan class="mi">d</tspan>(<tspan class="mi">z</tspan><tspan class="mr" font-size="7.8" dy="2">prop,EN</tspan><tspan dy="-2">,&#160;</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="7.8" dy="2">prop,ID</tspan><tspan dy="-2">)</tspan>
-  </text>
-  <text class="small" x="805" y="276" text-anchor="middle" font-weight="700">Gated: independently adjudicated pairs only</text>
+  <rect x="486" y="80" width="124" height="38" rx="5" fill="#f3f4f6" stroke="#94a3b8" stroke-width="1.2" />
+  <text class="lbl" x="548" y="103" text-anchor="middle">ID Stream (<tspan class="mi">l</tspan>, <tspan class="mi">c</tspan>)</text>
 
-  <!-- Two Pragmatic Boxes (Preserved Separate) -->
-  <rect x="556" y="318" width="238" height="72" rx="4" fill="#eaeaea" stroke="#000000" stroke-width="1.5" />
-  <text class="txt" x="568" y="339" font-weight="700">
-    ID Pragmatic   <tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">prag,id,</tspan><tspan class="mi" font-size="8">c</tspan><tspan class="mr" font-size="8" dy="-6.5" dx="-32">(2)</tspan>
-  </text>
-  <text class="small" x="568" y="357">Preserves Bapak/Ibu, belum bisa,</text>
-  <text class="small" x="568" y="373">preparatory apology, and register <tspan class="mi">c</tspan></text>
+  <rect x="486" y="170" width="124" height="38" rx="5" fill="#f3f4f6" stroke="#94a3b8" stroke-width="1.2" />
+  <text class="lbl" x="548" y="193" text-anchor="middle">EN Stream (<tspan class="mi">l</tspan>, <tspan class="mi">c</tspan>)</text>
 
-  <rect x="816" y="318" width="238" height="72" rx="4" fill="#eaeaea" stroke="#000000" stroke-width="1.5" />
-  <text class="txt" x="828" y="339" font-weight="700">
-    EN Pragmatic   <tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">prag,en,</tspan><tspan class="mi" font-size="8">c</tspan><tspan class="mr" font-size="8" dy="-6.5" dx="-34">(2)</tspan>
-  </text>
-  <text class="small" x="828" y="357">Preserves explicit polite refusal,</text>
-  <text class="small" x="828" y="373">hedging, and professional register <tspan class="mi">c</tspan></text>
+  <!-- Shared Prop node -->
+  <rect x="698" y="120" width="150" height="48" rx="6" fill="#d7f0eb" stroke="#2d8a7a" stroke-width="1.7" />
+  <text class="lbl" x="773" y="141" text-anchor="middle">Shared <tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">prop</tspan><tspan class="mr" font-size="8" dy="-6" dx="-18">(2)</tspan></text>
+  <text class="sub" x="773" y="158" text-anchor="middle">Aligned via <tspan class="mi">L</tspan><tspan class="mr" font-size="8" dy="2">content</tspan></text>
 
-  <!-- No alignment icon between pragmatic boxes -->
-  <line x1="796" y1="354" x2="814" y2="354" stroke="#000000" stroke-width="1.8" stroke-dasharray="2,2" />
-  <text x="805" y="345" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="12" font-weight="700" fill="#000000">&#8800;</text>
+  <!-- Separate Prag nodes -->
+  <rect x="698" y="64" width="150" height="40" rx="5" fill="#fbe9d7" stroke="#c46d2c" stroke-width="1.4" />
+  <text class="lbl" x="773" y="88" text-anchor="middle">ID <tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">prag,id,</tspan><tspan class="mi" font-size="8">c</tspan><tspan class="mr" font-size="8" dy="-6" dx="-30">(2)</tspan></text>
 
-  <!-- Arrows from inputs to prop & prag -->
-  <path class="arr" d="M 677 184 L 740 216" />
-  <path class="arr" d="M 934 184 L 870 216" />
-  <path class="arr-dash" d="M 610 184 L 610 316" />
-  <path class="arr-dash" d="M 998 184 L 998 316" />
+  <rect x="698" y="184" width="150" height="40" rx="5" fill="#fbe9d7" stroke="#c46d2c" stroke-width="1.4" />
+  <text class="lbl" x="773" y="208" text-anchor="middle">EN <tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">prag,en,</tspan><tspan class="mi" font-size="8">c</tspan><tspan class="mr" font-size="8" dy="-6" dx="-32">(2)</tspan></text>
 
-  <!-- Bottom note -->
-  <rect x="556" y="406" width="498" height="46" rx="4" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
-  <text class="small" x="568" y="425">
-    <tspan font-weight="700">Causal Test (Exp. D):</tspan>&#160;Patching&#160;<tspan class="mi">z</tspan><tspan class="mr" font-size="7.8" dy="2">prag,</tspan><tspan class="mi" font-size="7.8">l,c</tspan><tspan class="mr" font-size="7.8" dy="-5.5" dx="-27">(2)</tspan><tspan dy="3.5" dx="17">&#160;alters register and politeness while holding</tspan>
-  </text>
-  <text class="small" x="568" y="442">
-    proposition fixed; patching&#160;<tspan class="mi">z</tspan><tspan class="mr" font-size="7.8" dy="2">prop</tspan><tspan class="mr" font-size="7.8" dy="-5.5" dx="-17">(2)</tspan><tspan dy="3.5" dx="7">&#160;alters content across languages above matched controls.</tspan>
-  </text>
+  <!-- Wires -->
+  <path class="w-teal" d="M 610 105 L 696 138" />
+  <path class="w-teal" d="M 610 183 L 696 150" />
+  <path class="w-amb" d="M 610 92 L 696 84" />
+  <path class="w-amb" d="M 610 196 L 696 204" />
 
-  <text class="small" x="28" y="488">Figure 2 (PolyWeave). Conceptual hypothesis diagram; empirical validation of negative transfer and selective alignment remains pending.</text>
+  <!-- Right annotations -->
+  <text class="sub" x="862" y="88">Bapak, belum bisa</text>
+  <text class="sub" x="862" y="148" fill="#2d8a7a" font-weight="600">Exact pairs only</text>
+  <text class="sub" x="862" y="208">Explicit refusal</text>
+
+  <text class="sub" x="486" y="264">Note: E3 Condition D sets&#160;<tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">prag</tspan><tspan dy="-2">&#160;=&#160;</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">prop</tspan><tspan dy="-2">&#160;as a shared-only control;</tspan></text>
+  <text class="sub" x="486" y="280">causal dissociability between subspaces remains untested (Experiment D).</text>
 </svg>

@@ -1,103 +1,121 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PolyWeave (LC-HBLT) | Language-Conditioned Hierarchical Byte Latent Modeling</title>
-  <meta name="description" content="PolyWeave research project investigating Language-Conditioned Hierarchical Byte Latent Modeling (LC-HBLT) for Indonesian and English." />
-  <link rel="stylesheet" href="website/assets/css/style.css?v=20261214b" />
+  <title>A Hierarchical Byte Latent Framework for Selective Cross-Lingual Sharing (PolyWeave)</title>
+  <meta name="description" content="PolyWeave: Investigating Language-Conditioned Hierarchical Byte Latent Modeling for Indonesian and English." />
+  <link rel="stylesheet" href="website/assets/css/style.css?v=20261214c" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#top">PolyWeave (LC-HBLT)</a>
-      <nav class="nav" aria-label="Primary navigation">
-        <a href="#tldr">TL;DR</a>
-        <a href="#overview">Overview</a>
-        <a href="#architecture">Architecture</a>
-        <a href="#experiments">Pilots E1&ndash;E3</a>
-        <a href="#hypotheses">Hypotheses</a>
-        <a href="#limitations">Limitations</a>
-        <a href="#reproducibility">Code</a>
-        <a href="#bibtex">BibTeX</a>
+  <header class="d-header">
+    <div class="d-header-inner">
+      <a class="d-site-name" href="#top">PolyWeave Research Note</a>
+      <nav class="d-nav" aria-label="Article sections">
+        <a href="#summary">Summary</a>
+        <a href="#framework">Framework</a>
+        <a href="#sidecar">Sidecar (E3)</a>
+        <a href="#results">Findings</a>
+        <a href="#evidence">Hypotheses</a>
+        <a href="#limitations">Open Questions</a>
+        <a href="#citation">Citation</a>
       </nav>
     </div>
   </header>
 
-  <main id="top" class="container">
-    <section class="hero">
-      <span class="kicker">PolyWeave · Exploratory Byte-Level Multilingual Study</span>
-      <h1>Language-Conditioned Hierarchical Byte Latent Modeling: Preserving Shared Communicative Content and Language-Specific Pragmatic Representations</h1>
-      <p class="subtitle">Investigating whether multilingual byte-level language models benefit from combining shared UTF-8 byte computation with language-conditioned hierarchical representations and selective propositional versus pragmatic sharing.</p>
-      <div class="authors"><strong>Brian Hadian</strong></div>
-      <div class="meta">
-        Backbone: <code>facebook/blt-1b</code> + <code>facebook/blt-entropy</code> · Languages: <code>Indonesian (id)</code> &amp; <code>English (en)</code> · <code>65/65</code> CPU Tests Passing
-      </div>
-      <div class="actions">
-        <a class="btn btn-primary" href="paper/build/paper.pdf?v=20261214b">Download Paper (IEEE PDF, 10 pp.)</a>
-        <a class="btn" href="https://github.com/BrianHadianSTEI23/polyweave">GitHub Repository</a>
-        <a class="btn" href="outputs/experiments/blt_lc_hblt/experiment_report.md">E3 Sidecar Report</a>
-        <a class="btn" href="#bibtex">Cite (BibTeX)</a>
-      </div>
-    </section>
+  <div id="top" class="d-title">
+    <h1>Language-Conditioned Hierarchical Byte Latent Modeling</h1>
+    <p>Investigating how multilingual byte-level language models can share transferable propositional content while preserving language- and context-specific pragmatic representations.</p>
+  </div>
 
-    <div id="tldr" class="tldr">
-      <strong>TL;DR:</strong> PolyWeave proposes the <strong>Language-Conditioned Hierarchical Byte Latent Transformer (LC-HBLT)</strong> and evaluates it through three bounded six-fold leave-one-scenario-out (LOSO) pilots on a 24-utterance single-researcher Indonesian&ndash;English dataset (<code>human_reviewed_single</code>; 9 exact alignment pairs across 5 propositions; <code>0/12</code> independently adjudicated pairs). <strong>E1</strong> probes frozen official <code>facebook/blt-1b</code> features, <strong>E2</strong> trains a compact 38.1K-parameter CPU prototype, and <strong>E3</strong> attaches a trainable exponential-moving-average (EMA) hierarchical sidecar to frozen <code>facebook/blt-1b</code> using its native <code>facebook/blt-entropy</code> patcher. In four live invariance checks, E3 preserves BLT's next-byte logits with zero maximum absolute difference at <code>1.4741</code> BPB. Adding EMA hierarchical prediction improves sidecar proposition retrieval MRR from <code>0.527</code> (<strong>B</strong>) to <code>0.667</code> (<strong>C</strong>), while the shared-only control (<strong>D</strong>, where <em>z</em><sub>pragmatic</sub> = <em>z</em><sub>proposition</sub>) reaches <code>0.750</code> MRR and <code>0.7288</code> register Macro-F1 and frozen BLT (<strong>A</strong>) reaches <code>1.000</code> MRR. All conclusions remain exploratory pending independent multi-annotator adjudication and larger-scale evaluation.
-    </div>
-
-    <div class="grid-cards">
-      <div class="card">
-        <div class="stat">1.4741 BPB (&Delta;0)</div>
-        <div class="label">Native BLT-1B byte modeling preserved bit-for-bit in 4 live E3 checks</div>
+  <div class="d-byline-wrap">
+    <div class="d-byline">
+      <div>
+        <h3>Author</h3>
+        <div>Brian Hadian</div>
       </div>
-      <div class="card">
-        <div class="stat">2.595&times; Patches</div>
-        <div class="label">Native BLT entropy asymmetry (73.75 ID vs 28.42 EN patches; 72.2% vs 31.7% 1-byte)</div>
+      <div>
+        <h3>Project</h3>
+        <div>PolyWeave (LC-HBLT)</div>
       </div>
-      <div class="card">
-        <div class="stat">0.527 &rarr; 0.667</div>
-        <div class="label">E3 proposition MRR gain from EMA hierarchy (B_BLT_LC vs C_BLT_LC_H)</div>
+      <div>
+        <h3>Published</h3>
+        <div>December 2026</div>
       </div>
-      <div class="card">
-        <div class="stat">0.7288 F1</div>
-        <div class="label">E3 shared-only control (D) register Macro-F1 (0.4444 on rare <code>neutral</code> class)</div>
+      <div>
+        <h3>Materials</h3>
+        <div>
+          <a href="paper/build/paper.pdf?v=20261214c">IEEE Paper (10 pp.)</a> &middot;
+          <a href="outputs/experiments/blt_lc_hblt/experiment_report.md">E3 Report</a> &middot;
+          <a href="https://github.com/BrianHadianSTEI23/polyweave">Code</a>
+        </div>
       </div>
     </div>
+  </div>
 
-    <section id="overview">
-      <h2>Motivation, Hypotheses, and Four-Stage Program</h2>
-      <p>An utterance expresses a transferable proposition while encoding register, directness, honorifics, and social stance. Byte-level architectures such as the Byte Latent Transformer (BLT) remove subword tokenizer bias and allocate computation via entropy-based patching, yet leave open how propositional content should be separated from language- and context-specific pragmatic realization. PolyWeave tests four falsifiable hypotheses across a four-stage experimental program (Experiments A&ndash;D), grounded initially in bounded pilots E1&ndash;E3.</p>
-      <figure>
-        <img src="website/assets/images/fig3_experimental_pipeline.svg?v=20261214b" alt="Black-and-white diagram of the four-stage experimental program (Experiments A to D) and completed bounded pilots E1, E2, and E3" />
-        <figcaption><strong>Figure 1.</strong> Four-stage experimental program (Experiments A&ndash;D) and current validation scope. Reproducible CPU dataset infrastructure (65/65 tests passing) and single-researcher pilots E1, E2, and E3 are complete; independent multi-annotator adjudication, full-scale Experiments A and C, and causal Experiment D remain pending.</figcaption>
+  <main class="d-article">
+    <section id="summary">
+      <p>An utterance carries two distinct layers of structure. It communicates a proposition that can often transfer across languages, and it positions that proposition within a social interaction through register, directness, honorifics, and relational mitigation. In Indonesian and English, equivalent propositions frequently take very different pragmatic forms. This raises a basic representational question: which features inside a multilingual byte-level model should be shared across languages, and which should remain language- and context-specific?</p>
+
+      <p>In this note, we formulate the <strong>Language-Conditioned Hierarchical Byte Latent Transformer (LC-HBLT)</strong> and test its mechanics through three exploratory pilots (E1, E2, and E3) on 24 single-researcher-annotated Indonesian&ndash;English utterances containing nine exact alignment pairs across five propositions. Our central experiment (E3) attaches a lightweight trainable hierarchical sidecar directly to the frozen official 'facebook/blt-1b' checkpoint using its native 'facebook/blt-entropy' patcher.</p>
+
+      <div class="comment">
+        <span class="comment-title">Summary of Findings</span>
+        <ol style="margin: 0; padding-left: 1.25rem;">
+          <li><strong>Zero-cost byte-generation preservation:</strong> Reading detached 2048-dimensional 'global_transformer' patch states through a read-only hook leaves BLT-1B's next-byte logits bit-for-bit identical across four live checks (maximum absolute difference 0; overall native byte modeling 1.4741 BPB).</li>
+          <li><strong>Cross-lingual patch asymmetry:</strong> Under BLT's shared entropy threshold, Indonesian utterances produce 2.595&times; as many patches as English (73.75 vs. 28.42 per utterance; 72.2% vs. 31.7% single-byte patches).</li>
+          <li><strong>Preliminary hierarchical ranking gain:</strong> Within matched trainable sidecars, adding an exponential-moving-average (EMA) target network and causal predictors raises proposition retrieval MRR from 0.527 to 0.667, with mixed trade-offs on R@5 and directness.</li>
+          <li><strong>Scarcity favors pooling at small scale:</strong> At <em>n</em> = 24, frozen BLT-1B (1.000 MRR) and a shared-only sidecar control (0.750 MRR, 0.7288 register Macro-F1) outperform separate per-language sidecar heads, showing that language-specific branching demands substantially more pragmatic data.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="framework">
+      <h2>A Stream View of Selective Byte-Level Sharing</h2>
+      <p>Byte-level architectures such as the Byte Latent Transformer (BLT) remove fixed subword vocabularies by embedding raw UTF-8 bytes and grouping predictable spans via an auxiliary entropy model. Because identical UTF-8 byte values map to different phonemes and morphemes across languages, sharing the 256-byte table shares an encoding substrate only. To separate reusable computation from language-specific interpretation, LC-HBLT views representation flow across three levels.</p>
+
+      <p>At Level 0, bytes enter a shared embedding table paired with language-conditioned local interpretation. At Level 1, intermediate patch representations split into a shared structural stream and a language-specific stream conditioned on language identity <em>l</em>:</p>
+      <div class="eq">
+        <em>z</em><sub><em>l</em></sub><sup>(1)</sup> = [ <em>z</em><sub>shared</sub><sup>(1)</sup>, &nbsp;<em>z</em><sub>specific,<em>l</em></sub><sup>(1)</sup> ]
+      </div>
+
+      <p>At Level 2, global representations split into a shared propositional latent aligned only on verified equivalent pairs and a pragmatic latent conditioned on language <em>l</em> and situational context <em>c</em>:</p>
+      <div class="eq">
+        <em>z</em><sub><em>l</em></sub><sup>(2)</sup> = [ <em>z</em><sub>proposition</sub><sup>(2)</sup>, &nbsp;<em>z</em><sub>pragmatic,<em>l</em>,<em>c</em></sub><sup>(2)</sup> ]
+      </div>
+
+      <figure class="l-page">
+        <img src="website/assets/images/fig1_lc_hblt_architecture.svg?v=20261214c" alt="Open stream schematic of the LC-HBLT architecture and frozen BLT-1B sidecar hook" />
+        <figcaption><strong>Figure 1:</strong> Stream view of LC-HBLT and its bounded E3 sidecar integration. A read-only hook extracts detached 2048-dimensional patch states from frozen BLT-1B's global transformer into trainable shared (teal) and language-conditioned (amber) streams regularized by EMA predictors (indigo), leaving byte decoding untouched.</figcaption>
+      </figure>
+
+      <figure class="l-page">
+        <img src="website/assets/images/fig2_selective_sharing.svg?v=20261214c" alt="Conceptual comparison between collapsed shared alignment and selective propositional sharing" />
+        <figcaption><strong>Figure 2:</strong> Selective sharing hypothesis. Left: forcing equivalent Indonesian and English utterances into one latent vector risks flattening honorifics and mitigation. Right: aligning only <em>z</em><sub>proposition</sub><sup>(2)</sup> on adjudicated pairs preserves separate pragmatic pathways.</figcaption>
       </figure>
     </section>
 
-    <section id="architecture">
-      <h2>Proposed LC-HBLT Architecture vs. E3 Sidecar Implementation</h2>
-      <p>The proposed full LC-HBLT architecture pairs a shared 256-byte UTF-8 substrate with language-conditioned local adapters and patching (Level 0), factorized intermediate latents [<em>z</em><sub>shared</sub><sup>(1)</sup>, <em>z</em><sub>specific,<em>l</em></sub><sup>(1)</sup>] (Level 1), and global propositional versus pragmatic latents [<em>z</em><sub>proposition</sub><sup>(2)</sup>, <em>z</em><sub>pragmatic,<em>l</em>,<em>c</em></sub><sup>(2)</sup>] (Level 2). Experiment E3 implements a narrower bounded integration: official <code>facebook/blt-1b</code> and <code>facebook/blt-entropy</code> remain frozen, and a lightweight trainable sidecar attaches via a read-only forward hook to 2048-dimensional <code>global_transformer</code> patch sequences with an EMA target encoder (&tau; = 0.99) and causal predictors <em>P</em><sub>1</sub> and <em>P</em><sub>2</sub>.</p>
+    <section id="sidecar">
+      <h2>The Pretrained-BLT Sidecar (Experiment E3)</h2>
+      <p>Before committing compute to full-scale pretraining, we need to verify whether auxiliary hierarchical and language-conditioned representations can be trained over a pretrained byte model without degrading next-byte generation. In E3, we freeze official 'facebook/blt-1b' and 'facebook/blt-entropy', extract native patch sequences on an external A100 GPU (BF16, 9,077.04 MiB peak allocated memory), and train a compact sidecar on the cached patch states across six leave-one-scenario-out (LOSO) folds.</p>
 
-      <figure>
-        <img src="website/assets/images/fig1_lc_hblt_architecture.svg?v=20261214b" alt="Black-and-white architectural diagram of the proposed LC-HBLT architecture across Levels 0, 1, and 2" />
-        <figcaption><strong>Figure 2.</strong> Proposed full LC-HBLT architectural specification (conceptual design, untrained at full scale). Experiment E3 evaluates a narrower frozen-BLT sidecar over native BLT-1B patch representations while leaving the byte decoder unchanged.</figcaption>
-      </figure>
+      <p>Hierarchical prediction uses a separate EMA target encoder updated without gradients after each step (&tau; = 0.99). Predictor <em>P</em><sub>1</sub> predicts the next patch's Level-1 EMA target from the preceding causal patch state, and predictor <em>P</em><sub>2</sub> predicts the second half of the utterance's Level-2 EMA target from the causal prefix of the first half. Because the pilot dataset provides no external dialogue history, E3 tests language-conditioned pragmatic prediction.</p>
 
-      <figure>
-        <img src="website/assets/images/fig2_selective_sharing.svg?v=20261214b" alt="Black-and-white conceptual comparison between fully shared alignment and LC-HBLT selective representation sharing" />
-        <figcaption><strong>Figure 3.</strong> Conceptual contrast between (a) fully shared multilingual alignment (H2) and (b) proposed selective representation sharing (H3), applying <em>L</em><sub>content</sub> only to <em>z</em><sub>proposition</sub><sup>(2)</sup> on independently adjudicated pairs while keeping pragmatic latents unaligned.</figcaption>
+      <figure class="l-page">
+        <img src="website/assets/images/fig3_experimental_pipeline.svg?v=20261214c" alt="Experimental progression from exploratory pilots E1-E3 to full validation stages A-D" />
+        <figcaption><strong>Figure 3:</strong> Research progression separating the three completed single-researcher pilots (E1, E2, E3) from the four planned full-scale validation stages (Experiments A&ndash;D).</figcaption>
       </figure>
     </section>
 
-    <section id="experiments">
-      <h2>Bounded Pilot Results (E1, E2, and E3)</h2>
-      <p>All three pilots evaluate the 24 single-researcher utterances across identical six-fold LOSO splits with disjoint scenario, pair, and proposition groups and training-only class-support filtering (&ge; 2 examples per class). In E3, frozen BLT-1B (<code>A</code>) was extracted on an external Google Colab Pro NVIDIA A100-SXM4-40GB GPU (BF16, <code>9,077.04</code> MiB peak allocated VRAM), and sidecar conditions (<code>B</code>, <code>C</code>, <code>D</code>) were trained on the Colab VM CPU (50 epochs, AdamW <code>lr=2e-3</code>, seed 42).</p>
+    <section id="results">
+      <h2>Empirical Findings Across Pilots</h2>
+      <p>We compare four controlled conditions in E3 under identical six-fold LOSO splits with disjoint scenario, pair, and proposition groups and training-only class-support filtering (minimum support two per class). Condition A probes frozen BLT-1B directly; Condition B trains the language-conditioned sidecar without hierarchy; Condition C adds EMA hierarchical prediction; and Condition D removes language-specific branching by setting <em>z</em><sub>pragmatic</sub> = <em>z</em><sub>proposition</sub>.</p>
 
-      <h3>Primary E3 Results (Pretrained BLT-1B + Trainable Sidecar)</h3>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Condition (E3, 6-Fold LOSO)</th>
+              <th>E3 Condition</th>
               <th class="num">Trainable Params</th>
               <th class="num">R@1</th>
               <th class="num">R@5</th>
@@ -110,143 +128,84 @@
           <tbody>
             <tr><td><strong>A: BLT-Frozen</strong></td><td class="num">0 sidecar</td><td class="num">1.000</td><td class="num">1.000</td><td class="num">1.000 [0.721]</td><td class="num">0.750</td><td class="num">0.5534</td><td class="num">0.543</td></tr>
             <tr><td><strong>B: BLT-LC</strong> (&lambda;<sub>h</sub> = 0)</td><td class="num">187,888</td><td class="num">0.333</td><td class="num">0.889</td><td class="num">0.527 [0.315]</td><td class="num">0.748</td><td class="num">0.5486</td><td class="num">0.949*</td></tr>
-            <tr><td><strong>C: BLT-LC-H</strong> (EMA &tau; = 0.99)</td><td class="num">187,888</td><td class="num">0.556</td><td class="num">0.778</td><td class="num">0.667 [0.182]</td><td class="num">0.657</td><td class="num">0.5697</td><td class="num">0.916*</td></tr>
+            <tr><td><strong>C: BLT-LC-H</strong> (EMA)</td><td class="num">187,888</td><td class="num">0.556</td><td class="num">0.778</td><td class="num">0.667 [0.182]</td><td class="num">0.657</td><td class="num">0.5697</td><td class="num">0.916*</td></tr>
             <tr><td><strong>D: BLT-LC-H-SharedOnly</strong></td><td class="num">167,816</td><td class="num">0.556</td><td class="num">1.000</td><td class="num">0.750 [0.593]</td><td class="num">0.750</td><td class="num">0.7288</td><td class="num">0.5389</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="table-note">*Conditions B and C evaluate 83.3% social-relationship coverage (20/24 records) because the rare <code>unfamiliar</code> class has per-language training count &lt; 2 in <code>SCN-003</code> and <code>SCN-005</code>, leaving a two-class evaluation (<code>peer</code>, <code>superior</code>) not directly comparable to the three-class results of A and D. Condition D sets <em>z</em><sub>pragmatic</sub> = <em>z</em><sub>proposition</sub> (shared-only control without separate Level-2 subspaces) and is the only condition achieving non-zero <code>neutral</code> register F1 (<code>0.4444</code> vs <code>0.0000</code> in A, B, and C).</p>
+      <p class="table-note">*Conditions B and C evaluate 83.3% social-relationship coverage (20/24 records) because the rare 'unfamiliar' class drops below per-language training support in two folds, reducing evaluation to two classes ('peer', 'superior') not directly comparable to the full three-class results of A and D. Condition D is the only condition recovering non-zero 'neutral' register F1 (0.4444 vs. 0.0000 in A, B, and C).</p>
 
-      <h3>Reference Pilots E1 (Frozen BLT-1B Linear Probes) and E2 (38.1K CPU Prototype)</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Pilot Model</th>
-              <th>Params / Mode</th>
-              <th class="num">Held-Out BPB</th>
-              <th class="num">Prop. R@1</th>
-              <th class="num">Prop. MRR [Shuf]</th>
-              <th class="num">Directness Acc.</th>
-              <th class="num">Register Acc.</th>
-              <th class="num">Social Acc.</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>E1 C0 (Shared + Pool)</td><td>Frozen BLT-1B</td><td class="num">1.4741*</td><td class="num">0.444</td><td class="num">0.615 [0.352]</td><td class="num">0.667</td><td class="num">0.417</td><td class="num">0.458</td></tr>
-            <tr><td>E1 C1 (Shared + ID/EN)</td><td>Frozen BLT-1B</td><td class="num">1.4741*</td><td class="num">0.444</td><td class="num">0.615 [0.389]</td><td class="num">0.750</td><td class="num">0.583</td><td class="num">0.750*</td></tr>
-            <tr><td>E1 C2 (Factorized)</td><td>Frozen BLT-1B</td><td class="num">1.4741*</td><td class="num">0.667</td><td class="num">0.744 [0.519]</td><td class="num">0.708</td><td class="num">0.667</td><td class="num">0.900*</td></tr>
-            <tr><td>E2 ByteFlat</td><td>48,104 CPU</td><td class="num">3.988</td><td class="num">0.000</td><td class="num">0.278 [0.507]</td><td class="num">0.583</td><td class="num">0.500</td><td class="num">0.667</td></tr>
-            <tr><td>E2 LC-HBLT-SharedPatch</td><td>38,128 CPU</td><td class="num">4.225</td><td class="num">0.111</td><td class="num">0.398 [0.648]</td><td class="num">0.625</td><td class="num">0.292</td><td class="num">0.650*</td></tr>
-            <tr><td>E2 LC-HBLT-NoHier</td><td>38,128 CPU</td><td class="num">4.308</td><td class="num">0.333</td><td class="num">0.578 [0.428]</td><td class="num">0.625</td><td class="num">0.333</td><td class="num">0.700*</td></tr>
-            <tr><td>E2 LC-HBLT (Full)</td><td>38,128 CPU</td><td class="num">4.237</td><td class="num">0.444</td><td class="num">0.657 [0.571]</td><td class="num">0.583</td><td class="num">0.375</td><td class="num">0.650*</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="table-note">*Zero-shot frozen BLT-1B mean BPB (1.7886 ID, 1.1596 EN); E2 models are trained from scratch on 20 utterances per fold using a bigram surprisal proxy and are not capacity-comparable to BLT-1B. Social accuracy rows marked * use 83.3% coverage.</p>
+      <p>Three observations stand out. First, frozen BLT-1B achieves ceiling retrieval on the nine-candidate bank (though its 0.721 shuffled-control MRR warns against over-interpreting small-bank cosine ranking), and 168K&ndash;188K sidecars overfit when trained on seven to eight exact pairs per fold. Second, enabling EMA hierarchical prediction (C vs. B) improves R@1 and MRR while lowering shuffled-control MRR and held-out EMA losses, with trade-offs on R@5 and directness. Third, cross-lingual pooling in Condition D achieves the best trainable-sidecar retrieval and register F1. Because Condition D reuses a single shared representation (<em>z</em><sub>pragmatic</sub> = <em>z</em><sub>proposition</sub>), it acts strictly as a shared-only control and does not test causal subspace separation.</p>
+
+      <h3>Earlier Reference Pilots (E1 and E2)</h3>
+      <p>E1 probed frozen BLT-1B mean-pooled features with lightweight linear projections (C2 factorized MRR 0.744 vs. C0 pooled 0.615; register accuracy 0.667 vs. 0.417). E2 trained compact from-scratch models on CPU using a bigram byte-surprisal proxy: full 38.1K 'LC-HBLT' improved retrieval MRR over 48.1K 'ByteFlat' (0.657 vs. 0.278), while 'ByteFlat' achieved lower held-out BPB (3.988 vs. 4.237) and higher register accuracy (0.500 vs. 0.375). Full tables appear in the <a href="outputs/experiments/blt1b_pilot/research_report.md">E1</a>, <a href="outputs/experiments/lc_hblt_pilot/research_report.md">E2</a>, and <a href="outputs/experiments/blt_lc_hblt/experiment_report.md">E3</a> reports.</p>
     </section>
 
-    <section id="hypotheses">
-      <h2>Bounded Hypothesis Assessment (H1&ndash;H4)</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Hyp.</th>
-              <th>Pilot Evidence</th>
-              <th>Bounded Conclusion</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>H1</strong></td>
-              <td>Native <code>facebook/blt-entropy</code> yields 2.595&times; more Indonesian patches (72.2% vs 31.7% 1-byte; 1.558 vs 3.642 bytes/patch). E2 bigram calibration normalizes densities via quantiles; E3 keeps native patching frozen.</td>
-              <td><span class="badge badge-warn">Diagnostic asymmetry only</span> Structural boundary quality awaits Exp. A.</td>
-            </tr>
-            <tr>
-              <td><strong>H2</strong></td>
-              <td>E1 linear probes favored C2, whereas E2 (<code>ByteFlat</code>) and E3 (shared-only D register F1 <code>0.7288</code> vs C <code>0.5697</code>; B/C 83.3% social coverage) show per-language splitting suffers from scarcity at <em>n</em> = 24.</td>
-              <td><span class="badge badge-block">Not supported in pilot</span> Not conclusively falsified; requires larger corpus.</td>
-            </tr>
-            <tr>
-              <td><strong>H3</strong></td>
-              <td>In E3, frozen BLT (A) and shared-only control (D) outperform language-conditioned C on retrieval and register; D sets <em>z</em><sub>pragmatic</sub> = <em>z</em><sub>proposition</sub> and causal Exp. D is unexecuted.</td>
-              <td><span class="badge badge-block">Inconclusive</span> Requires adjudicated data and causal Exp. D.</td>
-            </tr>
-            <tr>
-              <td><strong>H4</strong></td>
-              <td>E3 Condition C improves R@1 (0.333 &rarr; 0.556) and MRR (0.527 &rarr; 0.667) over B while lowering shuffled MRR (0.315 &rarr; 0.182) at zero BPB cost in checked records, with trade-offs on R@5 and directness.</td>
-              <td><span class="badge badge-warn">Preliminary ranking gain</span> Selective within sidecars; below frozen BLT retrieval.</td>
-            </tr>
-          </tbody>
-        </table>
+    <section id="evidence">
+      <h2>Hypothesis Evidence Summary</h2>
+      <p>We map our pilot observations directly onto PolyWeave's four falsifiable hypotheses (H1&ndash;H4), keeping each conclusion bounded to what 24 single-researcher utterances can actually support.</p>
+
+      <div class="evidence-grid">
+        <div class="ev-hdr">Hyp.</div>
+        <div class="ev-hdr">Focus</div>
+        <div class="ev-hdr">Observed Pilot Evidence</div>
+        <div class="ev-hdr">Assessment</div>
+
+        <div class="ev-cell"><strong>H1</strong></div>
+        <div class="ev-cell">Predictability&ndash;abstraction mismatch</div>
+        <div class="ev-cell">Native 'facebook/blt-entropy' creates 2.595&times; more Indonesian patches (72.2% vs. 31.7% one-byte). E3 keeps native patching frozen.</div>
+        <div class="ev-tag ev-warn">Diagnostic asymmetry; boundary quality pending Exp. A</div>
+
+        <div class="ev-cell"><strong>H2</strong></div>
+        <div class="ev-cell">Pragmatic divergence &amp; negative transfer</div>
+        <div class="ev-cell">Splitting 20 training utterances by language starves rare classes (83.3% social coverage); shared-only D beats C on register F1.</div>
+        <div class="ev-tag ev-weak">Not supported at n = 24; requires larger corpus</div>
+
+        <div class="ev-cell"><strong>H3</strong></div>
+        <div class="ev-cell">Selective representation sharing</div>
+        <div class="ev-cell">Frozen BLT (A) and shared-only control (D) outperform C on retrieval and register; causal interchange tests remain unexecuted.</div>
+        <div class="ev-tag ev-weak">Inconclusive; awaits Exp. D causal validation</div>
+
+        <div class="ev-cell"><strong>H4</strong></div>
+        <div class="ev-cell">Hierarchical predictive advantage</div>
+        <div class="ev-cell">Adding EMA predictors (C vs. B) improves R@1 (0.333 &rarr; 0.556) and MRR (0.527 &rarr; 0.667) at zero tested BPB cost, with trade-offs on R@5 and directness.</div>
+        <div class="ev-tag ev-med">Preliminary ranking gain within trainable sidecars</div>
       </div>
     </section>
 
     <section id="limitations">
-      <h2>Interpretation &amp; Key Limitations</h2>
-      <div class="callout callout-warn">
-        <strong>Epistemic boundaries:</strong> All experiments evaluate 24 single-researcher utterances (<code>human_reviewed_single</code>, 9 exact pairs across 5 propositions, <code>0/12</code> independently adjudicated pairs). No statistical significance or full-scale LC-HBLT validation is claimed.
+      <h2>Limitations and Open Questions</h2>
+      <div class="comment">
+        <span class="comment-title">Epistemic Scope</span>
+        Every empirical metric on this page comes from 24 single-researcher utterances ('human_reviewed_single', nine exact pairs across five propositions, zero independently adjudicated pairs). No statistical significance or general multilingual superiority is claimed.
       </div>
       <ul>
-        <li><strong>Small-sample sidecar overfitting:</strong> Training 167,816&ndash;187,888 sidecar parameters on 7&ndash;8 exact pairs per fold trails frozen BLT-1B retrieval (<code>1.000</code> vs <code>0.527&ndash;0.750</code> MRR).</li>
-        <li><strong>Language-conditioned pragmatics only:</strong> Without external speaker history or dialogue context, E3 evaluates language-conditioned rather than full context-conditioned pragmatics.</li>
-        <li><strong>Shared-only control design:</strong> Condition D reuses <em>z</em><sub>pragmatic</sub> = <em>z</em><sub>proposition</sub> and does not test distinct Level-2 latent subspaces.</li>
-        <li><strong>Frozen native patching &amp; invariance check scope:</strong> E3 leaves <code>facebook/blt-entropy</code> unmodified, and live bit-for-bit byte-logit invariance was verified explicitly on 4 utterances (2 ID, 2 EN), not individually across all 24.</li>
-        <li><strong>External A100 compute &amp; pending stages:</strong> Foundation-model extraction required an external A100 GPU (not establishing local 4 GiB RTX 3050 compatibility). Experiments A, independent adjudication for B, full-scale C, and causal D remain pending, and H-Net, HiLP, and H-JEPA are cited without local reproduction.</li>
+        <li><strong>Sample scarcity vs. adapter capacity:</strong> Optimizing 168K&ndash;188K sidecar parameters on seven to eight exact pairs per fold overfits relative to frozen BLT-1B retrieval.</li>
+        <li><strong>Language conditioning without external dialogue context:</strong> Because the pilot has no speaker history or multi-turn context, E3 evaluates language-conditioned pragmatic prediction only.</li>
+        <li><strong>Scope of invariance and patching:</strong> Exact next-byte logit equality was checked live on four utterances (two Indonesian, two English), and E3 keeps BLT's native entropy patcher unmodified.</li>
+        <li><strong>Next steps:</strong> Independent native-speaker adjudication across &ge; 150&ndash;300 pairs with external context fields, structural boundary evaluation (Experiment A), scale-matched training (Experiment C), and fail-closed causal interchange interventions (Experiment D).</li>
       </ul>
-
-      <div class="companion">
-        <strong>Detailed Reports &amp; Documentation:</strong>
-        <a href="outputs/experiments/blt_lc_hblt/experiment_report.md">E3 Pretrained-BLT Sidecar Report</a> ·
-        <a href="outputs/experiments/lc_hblt_pilot/research_report.md">E2 CPU Prototype Report</a> ·
-        <a href="outputs/experiments/blt1b_pilot/research_report.md">E1 Frozen BLT-1B Report</a> ·
-        <a href="docs/architecture.md">Architecture</a> ·
-        <a href="docs/hypotheses.md">Hypotheses</a> ·
-        <a href="docs/experimental_protocol.md">Protocol</a> ·
-        <a href="docs/related_work.md">Related Work</a> ·
-        <a href="docs/limitations.md">Limitations</a>
-      </div>
     </section>
 
-    <section id="reproducibility">
-      <h2>Reproducibility &amp; Artifacts</h2>
-      <pre><code># 1. Validate provisional JSONL schema, UTF-8 byte spans, pair integrity, and zero-leakage splits
-python3 scripts/validate_dataset.py --check-splits
-
-# 2. Run full automated CPU test suite (65 tests passing)
-python3 -m pytest -q
-
-# 3. Reproduce Experiment E2 (38.1K LC-HBLT CPU prototype, seed 42)
-python3 scripts/run_lc_hblt_pilot.py --seed 42 --epochs 40
-
-# 4. Reproduce Experiment E3 sidecar evaluation from cached official BLT-1B patch sequences
-python3 scripts/run_blt_lc_hblt.py --stage evaluate --device cpu --epochs 50 --seed 42
-
-# 5. Compile 10-page IEEE conference PDF
-cd paper &amp;&amp; pdflatex -output-directory=build main.tex &amp;&amp; (cd build &amp;&amp; BIBINPUTS=..: BSTINPUTS=..: bibtex main) &amp;&amp; pdflatex -output-directory=build main.tex &amp;&amp; pdflatex -output-directory=build main.tex</code></pre>
-      <p>Key repository artifacts: <a href="paper/build/paper.pdf">paper/build/paper.pdf</a> · <a href="notebooks/polyweave_e3_blt_lc_hblt_colab_a100.ipynb">E3 Colab A100 Notebook</a> · <a href="outputs/experiments/blt_lc_hblt/experiment_results.json">E3 JSON Results</a> · <a href="docs/dataset_card.md">Dataset Card</a></p>
-    </section>
-
-    <section id="bibtex">
-      <h2>BibTeX</h2>
+    <section id="citation">
+      <h2>Citation</h2>
       <div class="bib-wrap">
         <button class="copy-btn" type="button" data-copy-target="bibtex-code">Copy BibTeX</button>
         <pre id="bibtex-code">@misc{hadian2026polyweave,
   author = {Brian Hadian},
   title  = {Language-Conditioned Hierarchical Byte Latent Modeling: Preserving Shared Communicative Content and Language-Specific Pragmatic Representations},
   year   = {2026},
-  howpublished = {\url{https://github.com/BrianHadianSTEI23/polyweave}},
-  note   = {PolyWeave (LC-HBLT) specification, dataset infrastructure, and exploratory E1--E3 pilots}
+  howpublished = {\url{https://brianhadianstei23.github.io/polyweave/}},
+  note   = {PolyWeave (LC-HBLT) research note and exploratory Indonesian--English pilots}
 }</pre>
       </div>
     </section>
-
-    <footer>
-      <span>Brian Hadian · <code>BrianHadianSTEI23/polyweave</code></span>
-      <span>Static academic project page · Exploratory single-researcher pilots</span>
-    </footer>
   </main>
+
+  <footer>
+    <span>Brian Hadian &middot; PolyWeave Research Note</span>
+    <span><a href="paper/build/paper.pdf?v=20261214c">PDF</a> &middot; <a href="docs/architecture.md">Architecture</a> &middot; <a href="docs/related_work.md">Related Work</a> &middot; <a href="docs/limitations.md">Limitations</a></span>
+  </footer>
 
   <script src="website/assets/js/main.js"></script>
 </body>

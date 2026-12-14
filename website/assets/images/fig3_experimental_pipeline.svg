@@ -1,96 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 430" width="1120" height="430" role="img" aria-labelledby="fig3-title fig3-desc">
-  <title id="fig3-title">PolyWeave Four-Stage Experimental Program and Current Validation Scope</title>
-  <desc id="fig3-desc">Black-and-white diagram of the four-stage experimental program (Experiments A to D) and completed bounded pilots E1, E2, and E3.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 230" width="980" height="230" role="img" aria-labelledby="f3-t">
+  <title id="f3-t">PolyWeave Experimental Progression (Pilots E1-E3 and Full Program A-D)</title>
   <defs>
     <style>
-      .title { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 16.5px; font-weight: 700; fill: #000000; }
-      .sub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11.5px; fill: #333333; }
-      .card-t { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 13px; font-weight: 700; fill: #000000; }
-      .card-sub { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #222222; }
-      .body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11px; fill: #111111; }
-      .badge { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9.5px; font-weight: 700; fill: #000000; }
-      .badge-inv { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9.5px; font-weight: 700; fill: #ffffff; }
-      .arr { stroke: #000000; stroke-width: 1.9; fill: none; marker-end: url(#a3); }
+      .cap { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 10.5px; font-weight: 700; fill: #666; letter-spacing: 0.05em; }
+      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 600; fill: #222; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 10.5px; fill: #555; }
+      .w { stroke: #94a3b8; stroke-width: 1.6; fill: none; marker-end: url(#a); }
     </style>
-    <marker id="a3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="#000000"/></marker>
+    <marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#94a3b8"/></marker>
   </defs>
 
-  <rect x="0" y="0" width="1120" height="430" fill="#ffffff" />
-  <text class="title" x="28" y="34">Experimental Program and Validation Scope (Experiments A to D)</text>
-  <text class="sub" x="28" y="54">Clear separation between completed bounded pilots (E1, E2, E3), pending native adjudication, and full-scale experiments.</text>
+  <rect width="980" height="230" fill="#ffffff" />
 
-  <!-- EXP A -->
-  <rect x="28" y="80" width="244" height="270" rx="6" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
-  <rect x="42" y="94" width="160" height="22" rx="3" fill="#e6e6e6" stroke="#000000" stroke-width="1" />
-  <text class="badge" x="122" y="109" text-anchor="middle">DESIGNED (NOT EXECUTED)</text>
-  <text class="card-t" x="42" y="138">Experiment A</text>
-  <text class="card-sub" x="42" y="155">BLT Structural Stress Test</text>
-  <text class="body" x="42" y="179">Tests: H1 and H4 baseline</text>
-  <text class="body" x="42" y="201">&#8226; Morphology and affixation</text>
-  <text class="body" x="42" y="218">&#8226; Long-range dependencies</text>
-  <text class="body" x="42" y="235">&#8226; Negation and nested depth</text>
-  <text class="body" x="42" y="252">&#8226; Patch density vs. importance</text>
-  <text class="body" x="42" y="276" font-weight="700">Metrics:</text>
-  <text class="body" x="42" y="293">BPB, contrastive likelihood,</text>
-  <text class="body" x="42" y="310">accuracy vs. depth/distance,</text>
-  <text class="body" x="42" y="327">layerwise probes and sweeps</text>
+  <!-- Top row: Completed exploratory pilots -->
+  <text class="cap" x="20" y="26">EXECUTED EXPLORATORY PILOTS (24 SINGLE-RESEARCHER UTTERANCES)</text>
 
-  <!-- EXP B -->
-  <rect x="302" y="80" width="244" height="270" rx="6" fill="#f5f5f5" stroke="#000000" stroke-width="1.8" />
-  <rect x="316" y="94" width="212" height="22" rx="3" fill="#000000" />
-  <text class="badge-inv" x="422" y="109" text-anchor="middle">PILOT DATA BUILT (AUDIT PENDING)</text>
-  <text class="card-t" x="316" y="138">Experiment B</text>
-  <text class="card-sub" x="316" y="155">ID-EN Pragmatic Divergence</text>
-  <text class="body" x="316" y="179">Tests: H2 and ground truth for H3</text>
-  <text class="body" x="316" y="201">&#8226; 6 axes: lang, register, relation,</text>
-  <text class="body" x="316" y="218">  speech act, imposition, context</text>
-  <text class="body" x="316" y="235">&#8226; Multiple valid realizations</text>
-  <text class="body" x="316" y="252">&#8226; UTF-8 alignment and 0-leak splits</text>
-  <text class="body" x="316" y="276" font-weight="700">Implemented (65 CPU tests):</text>
-  <text class="body" x="316" y="293">24 single-researcher pilot records,</text>
-  <text class="body" x="316" y="310">9 exact pairs (5 propositions),</text>
-  <text class="body" x="316" y="327">0/12 independently adjudicated</text>
+  <rect x="20" y="40" width="265" height="54" rx="5" fill="#d7f0eb" stroke="#2d8a7a" stroke-width="1.4" />
+  <text class="lbl" x="36" y="62">E1: Frozen BLT-1B Probing</text>
+  <text class="sub" x="36" y="80">Native patching telemetry + linear probes</text>
 
-  <!-- EXP C -->
-  <rect x="576" y="80" width="244" height="270" rx="6" fill="#ffffff" stroke="#000000" stroke-width="1.5" />
-  <rect x="590" y="94" width="186" height="22" rx="3" fill="#e6e6e6" stroke="#000000" stroke-width="1" />
-  <text class="badge" x="683" y="109" text-anchor="middle">PILOTS E1-E3 (FULL PENDING)</text>
-  <text class="card-t" x="590" y="138">Experiment C</text>
-  <text class="card-sub" x="590" y="155">Selective Sharing Matrix</text>
-  <text class="body" x="590" y="179">Tests: H2, H3, H4 (Ablations A-F)</text>
-  <text class="body" x="590" y="201">&#8226; C1 Shared BLT / C2 +Lang-ID</text>
-  <text class="body" x="590" y="218">&#8226; C3 +Local Adapters and Patchers</text>
-  <text class="body" x="590" y="235">&#8226; C4 Independent Monolingual</text>
-  <text class="body" x="590" y="252">&#8226; C5 +Hier. Pred / C6 LC-HBLT</text>
-  <text class="body" x="590" y="276" font-weight="700">Controls:</text>
-  <text class="body" x="590" y="293">Matched params, bytes, FLOPs;</text>
-  <text class="body" x="590" y="310">proposition, pragmatics, register,</text>
-  <text class="body" x="590" y="327">negative transfer and efficiency</text>
+  <line class="w" x1="285" y1="67" x2="348" y2="67" />
 
-  <!-- EXP D -->
-  <rect x="850" y="80" width="242" height="270" rx="6" fill="#ffffff" stroke="#000000" stroke-width="1.5" stroke-dasharray="6,3" />
-  <rect x="864" y="94" width="194" height="22" rx="3" fill="#ffffff" stroke="#000000" stroke-width="1.2" />
-  <text class="badge" x="961" y="109" text-anchor="middle">BLOCKED (PREREQS PENDING)</text>
-  <text class="card-t" x="864" y="138">Experiment D</text>
-  <text class="card-sub" x="864" y="155">Causal Latent Validation</text>
-  <text class="body" x="864" y="179">Tests: Causal H3 dissociability</text>
-  <text class="body" x="864" y="201">&#8226; Hold prop / vary prag context</text>
-  <text class="body" x="864" y="218">&#8226; Swap lang / hold shared prop</text>
-  <text class="body" x="864" y="235">&#8226; Controlled activation patching</text>
-  <text class="body" x="864" y="252">&#8226; Probe accuracy &#8800; causal proof</text>
-  <text class="body" x="864" y="276" font-weight="700">Mandatory Gates:</text>
-  <text class="body" x="864" y="293">Norm-matched noise controls,</text>
-  <text class="body" x="864" y="310">off-target drift checks, blinded</text>
-  <text class="body" x="864" y="327">adjudicated human grading</text>
+  <rect x="352" y="40" width="265" height="54" rx="5" fill="#d7f0eb" stroke="#2d8a7a" stroke-width="1.4" />
+  <text class="lbl" x="368" y="62">E2: 38.1K CPU Prototype</text>
+  <text class="sub" x="368" y="80">From-scratch mechanics + bigram proxy</text>
 
-  <!-- Connecting arrows -->
-  <line class="arr" x1="272" y1="215" x2="300" y2="215" />
-  <line class="arr" x1="546" y1="215" x2="574" y2="215" />
-  <line class="arr" x1="820" y1="215" x2="848" y2="215" />
+  <line class="w" x1="617" y1="67" x2="680" y2="67" />
 
-  <!-- Bottom status strip -->
-  <rect x="28" y="368" width="1064" height="44" rx="4" fill="#f2f2f2" stroke="#000000" stroke-width="1.5" />
-  <text x="560" y="394" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#000000">
-    Completed Pilots: E1 (Frozen BLT-1B) | E2 (38.1K CPU Prototype) | E3 (BLT-1B + EMA Sidecar) | 65/65 Automated CPU Tests Passing
-  </text>
+  <rect x="684" y="40" width="276" height="54" rx="5" fill="#eef0fa" stroke="#5c6bc0" stroke-width="1.7" />
+  <text class="lbl" x="700" y="62">E3: BLT-1B + EMA Sidecar</text>
+  <text class="sub" x="700" y="80">Native patching, &#916;BPB = 0, Conditions A&#8211;D</text>
+
+  <!-- Bottom row: Planned full program -->
+  <text class="cap" x="20" y="132">PLANNED FULL VALIDATION PROGRAM (PENDING INDEPENDENT ADJUDICATION &amp; SCALE)</text>
+
+  <rect x="20" y="146" width="210" height="54" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,3" />
+  <text class="lbl" x="34" y="168">Exp. A: Structural Stress</text>
+  <text class="sub" x="34" y="186">Morphology, syntax, negation (H1)</text>
+
+  <line class="w" x1="230" y1="173" x2="262" y2="173" />
+
+  <rect x="266" y="146" width="210" height="54" rx="5" fill="#fdf1e6" stroke="#d98a4e" stroke-width="1.3" stroke-dasharray="4,3" />
+  <text class="lbl" x="280" y="168">Exp. B: Native Corpus</text>
+  <text class="sub" x="280" y="186">Multi-annotator adjudication (H2)</text>
+
+  <line class="w" x1="476" y1="173" x2="508" y2="173" />
+
+  <rect x="512" y="146" width="210" height="54" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,3" />
+  <text class="lbl" x="526" y="168">Exp. C: Scale-Matched</text>
+  <text class="sub" x="526" y="186">6 conditions + Ablations A&#8211;F (H3/H4)</text>
+
+  <line class="w" x1="722" y1="173" x2="754" y2="173" />
+
+  <rect x="758" y="146" width="202" height="54" rx="5" fill="#fce8e6" stroke="#c55a52" stroke-width="1.3" stroke-dasharray="4,3" />
+  <text class="lbl" x="772" y="168">Exp. D: Causal Patching</text>
+  <text class="sub" x="772" y="186">Interchange tests &amp; controls (H3)</text>
 </svg>
