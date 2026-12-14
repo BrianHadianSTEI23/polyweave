@@ -1,59 +1,59 @@
-\section{Architecture and Pilot Implementations}
+\section{Mathematical Framework and Pilot Models}
 
-This section presents the proposed full LC-HBLT specification (Fig.~\ref{fig:architecture} and Fig.~\ref{fig:selective}), followed by the narrower systems actually implemented in E3 and E2.
+It helps to view LC-HBLT as two parallel information streams emerging from a shared byte substrate (Fig.~\ref{fig:architecture} and Fig.~\ref{fig:selective}). Below, we lay out the proposed full framework first, and then describe the narrower sidecar and prototype implementations evaluated in E3 and E2.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.98\textwidth]{fig1_lc_hblt_architecture.pdf}
-\caption{Proposed full LC-HBLT architectural specification (conceptual design, untrained at full scale). Shared 256-byte UTF-8 primitives feed proposed language-conditioned local adapters and dynamic patching (Level~0), factorized intermediate latents (Level~1), and global propositional versus pragmatic latents (Level~2) with multi-horizon predictors ($P_1, P_2$) and gated propositional alignment ($L_{\mathrm{content}}$). Experiment~E3 implements a narrower sidecar over frozen BLT-1B patch representations.}
+\caption{Proposed full LC-HBLT representation streams (conceptual design, untrained at full scale). Shared UTF-8 byte primitives split into a transferable propositional stream (slate blue) and a language- and context-conditioned pragmatic stream (warm ochre), coupled with stop-gradient EMA predictors ($P_1, P_2$, sage teal) and a Local Byte Decoder. Experiment~E3 implements a narrower sidecar over frozen BLT-1B patch states.}
 \label{fig:architecture}
 \end{figure*}
 
-\subsection{Proposed Full Architecture (Levels 0--2)}
+\subsection{Proposed Full Framework (Levels 0--2)}
 
-At Level~0, raw UTF-8 byte sequences $x = (x_1, \dots, x_T)$ are embedded via a shared 256-entry table $E_{\mathrm{byte}} \in \mathbb{R}^{256 \times d_0}$ with hash $n$-gram byte context following BLT \cite{pagnoni2025blt}. Sharing UTF-8 bytes shares an encoding substrate only, because identical byte values map to different phonemes across languages (ASCII `0x63' encodes $/t\int/$ in Indonesian \emph{cara} and $/k/$ in English \emph{cat}). To separate shared byte computation from language-specific orthographic interpretation, Level~0 specifies lightweight language-conditioned local adapters \cite{pfeiffer2020madx} parameterized by language embedding $e_l$, language-conditioned dynamic patching to prevent cross-lingual segmentation imbalance, and an interface extensible to per-byte soft language routing $w_t \in \Delta^{|\mathcal{L}|-1}$ for code-switched text.
+At Level~0, raw UTF-8 bytes $x = (x_1, \dots, x_T)$ pass through a shared 256-entry embedding table $E_{\mathrm{byte}} \in \mathbb{R}^{256 \times d_0}$ with hash $n$-gram byte context following BLT \cite{pagnoni2025blt}. Sharing bytes provides a common encoding substrate only, because identical byte values correspond to different sounds across languages (ASCII `0x63' encodes $/t\int/$ in Indonesian \emph{cara} and $/k/$ in English \emph{cat}). To let each language interpret shared bytes according to its own orthography and morphology, Level~0 pairs lightweight language-conditioned local adapters \cite{pfeiffer2020madx} with language-conditioned dynamic patching, with an interface extensible to per-byte soft language routing $w_t \in \Delta^{|\mathcal{L}|-1}$ for code-switching.
 
-At Level~1, operating over dynamically pooled patches, intermediate compositional states are factorized into shared and language-specific components so cross-lingual alignment preserves language-dependent morphology and word order:
+At Level~1, dynamically pooled patch vectors split into a shared structural stream and a language-specific stream:
 \begin{equation}
 \label{eq:level1}
   z_l^{(1)} = \left[\, z_{\mathrm{shared}}^{(1)},\; z_{\mathrm{specific}, l}^{(1)} \,\right] \in \mathbb{R}^{d_1^{\mathrm{sh}} + d_1^{\mathrm{sp}}}.
 \end{equation}
-Here $z_{\mathrm{shared}}^{(1)}$ captures transferable intermediate structure, while $z_{\mathrm{specific}, l}^{(1)}$ receives no cross-lingual alignment penalty.
+Here $z_{\mathrm{shared}}^{(1)}$ carries transferable phrase and predicate-argument structure, while $z_{\mathrm{specific}, l}^{(1)}$ receives no cross-lingual alignment pressure and preserves language-specific morphology and word order.
 
-At Level~2, operating at discourse scope inside the Global Transformer, communicative representations separate transferable propositional content from context-conditioned pragmatic realization:
+At Level~2, discourse-scope representations separate transferable propositional content from context-dependent pragmatic realization:
 \begin{equation}
 \label{eq:level2}
   z_l^{(2)} = \left[\, z_{\mathrm{proposition}}^{(2)},\; z_{\mathrm{pragmatic}, l, c}^{(2)} \,\right] \in \mathbb{R}^{d_2^{\mathrm{prop}} + d_2^{\mathrm{prag}}},
 \end{equation}
-where $l$ denotes language identity and $c$ encodes situational context (register, social relationship, imposition, and domain). Conditioning $z_{\mathrm{pragmatic}, l, c}^{(2)}$ jointly on $(l, c)$ distinguishes intra-language register shifts within Indonesian or English. In the full proposal, Level-2 subspaces and Level-1 skip pathways condition the Local Decoder for byte generation (Fig.~\ref{fig:selective}).
+where $l$ specifies language identity and $c$ encodes situational context (register, social relationship, imposition, and domain). Conditioning $z_{\mathrm{pragmatic}, l, c}^{(2)}$ jointly on $(l, c)$ separates intra-language register shifts within Indonesian or English. Both Level-2 streams and Level-1 skip pathways condition the Local Byte Decoder (Fig.~\ref{fig:selective}).
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.96\textwidth]{fig2_selective_sharing.pdf}
-\caption{Conceptual contrast between (a) fully shared multilingual alignment (H2) and (b) the proposed LC-HBLT selective sharing design (H3), which applies $L_{\mathrm{content}}$ solely to $z_{\mathrm{proposition}}^{(2)}$ on independently adjudicated pairs while preserving separate $z_{\mathrm{pragmatic}, l, c}^{(2)}$ pathways.}
+\caption{Conceptual comparison of (a) fully shared alignment (H2) and (b) selective representation sharing in LC-HBLT (H3), applying $L_{\mathrm{content}}$ solely to $z_{\mathrm{proposition}}^{(2)}$ on independently adjudicated pairs while keeping pragmatic streams unaligned.}
 \label{fig:selective}
 \end{figure*}
 
 \subsection{Proposed Training Objectives}
 
-Next-byte cross-entropy anchors lossless surface modeling and provides BPB comparability with BLT:
+Next-byte cross-entropy anchors lossless byte modeling and preserves direct BPB comparability with BLT:
 \begin{equation}
 \label{eq:byte_ar}
   L_{\mathrm{byte\_AR}} = -\frac{1}{T}\sum_{t=1}^{T}\log p_\theta(x_t \mid x_{<t}, l, c).
 \end{equation}
-To encourage multi-horizon predictive abstraction inspired by H-JEPA \cite{zhang2026hjepa}, each level $k \in \{1, 2\}$ trains a predictor $P_k$ to predict future stop-gradient target states $\tilde{z}_{\mathrm{target}}^{(k)}$ generated by an EMA target encoder $\bar{\theta}$ over horizon $\Delta_k$ ($\Delta_2 > \Delta_1$):
+To encourage multi-horizon abstraction inspired by H-JEPA \cite{zhang2026hjepa}, each level $k \in \{1, 2\}$ trains a predictor $P_k$ to map preceding online context $z_{\mathrm{context}}^{(k)}$ to a future stop-gradient target $\tilde{z}_{\mathrm{target}}^{(k)}$ produced by an EMA target encoder $\bar{\theta}$ over horizon $\Delta_k$ ($\Delta_2 > \Delta_1$):
 \begin{equation}
 \label{eq:hier}
   L_{\mathrm{hierarchical}} = \sum_{k=1}^{K} \lambda_k \, d\!\left( P_k\!\left(z_{\mathrm{context}}^{(k)}, \Delta_k\right),\; \operatorname{sg}\!\left(\tilde{z}_{\mathrm{target}}^{(k)}\right) \right),
 \end{equation}
-where $d(\cdot,\cdot)$ is a normalized latent distance.
+where $d(\cdot,\cdot)$ denotes a normalized latent distance.
 
-Selective cross-lingual alignment acts strictly on $z_{\mathrm{proposition}}^{(2)}$ for verified equivalent pairs:
+Selective cross-lingual alignment acts exclusively on $z_{\mathrm{proposition}}^{(2)}$ for verified equivalent pairs:
 \begin{equation}
 \label{eq:content}
   L_{\mathrm{content}} = d_{\mathrm{align}}\!\left( z_{\mathrm{proposition}, \mathrm{EN}}^{(2)},\; z_{\mathrm{proposition}, \mathrm{ID}}^{(2)} \right),
 \end{equation}
-implemented via symmetric contrastive alignment so distinct propositions act as negatives. Pragmatic supervision $L_{\mathrm{pragmatic}}$ trains heads solely on $z_{\mathrm{pragmatic}, l, c}^{(2)}$ when labels exist ($\beta > 0$), and $L_{\mathrm{regularization}}$ combines VICReg variance--covariance regularization \cite{bardes2022vicreg} with cross-subspace decorrelation. The composite objective is:
+implemented via symmetric contrastive alignment so distinct propositions act as negatives. Pragmatic supervision $L_{\mathrm{pragmatic}}$ acts strictly on $z_{\mathrm{pragmatic}, l, c}^{(2)}$ when labels exist ($\beta > 0$), while $L_{\mathrm{regularization}}$ combines VICReg variance--covariance regularization \cite{bardes2022vicreg} with cross-subspace decorrelation:
 \begin{align}
 \label{eq:total}
   L_{\mathrm{total}} =\;& L_{\mathrm{byte\_AR}} + \lambda_h L_{\mathrm{hierarchical}} + \alpha L_{\mathrm{content}} \nonumber \\
@@ -62,19 +62,19 @@ implemented via symmetric contrastive alignment so distinct propositions act as 
 
 \subsection{E3: Pretrained-BLT-Backed Sidecar Implementation}
 
-Experiment~E3 implements a bounded integration of LC-HBLT's representation components over a frozen pretrained byte-level model. Official `facebook/blt-1b' and `facebook/blt-entropy' remain frozen, and a lightweight trainable sidecar attaches via a read-only forward hook to the 2048-dimensional patch sequence output by `global\_transformer'.
+To study these representation streams on a real pretrained byte model without altering its byte-generation weights, Experiment~E3 freezes official `facebook/blt-1b' and `facebook/blt-entropy' and attaches a trainable sidecar via a read-only forward hook onto the 2048-dimensional patch sequence output by `global\_transformer'.
 
-For each utterance, `facebook/blt-entropy' determines native patch boundaries. A trainable projection maps the 2048-dimensional patch states to a 64-dimensional feature space processed by a strictly causal temporal encoder. The sidecar factorizes intermediate states via Eq.~\eqref{eq:level1} into 32-dimensional shared and language-specific branches, applying feature-wise linear modulation (FiLM) from a 16-dimensional language embedding to the language-specific branch. At Level~2, the shared branch produces a 32-dimensional $z_{\mathrm{proposition}}$, while the language-conditioned branch combines its pooled state with utterance-internal patch context to produce a 32-dimensional $z_{\mathrm{pragmatic}}$. Because the pilot corpus contains no external dialogue history or speaker metadata, E3 evaluates language-conditioned pragmatic prediction.
+For each utterance, `facebook/blt-entropy' determines native patch boundaries. A trainable projection maps the 2048-dimensional patch states into a 64-dimensional space processed by a strictly causal temporal encoder. The sidecar splits intermediate states via Eq.~\eqref{eq:level1} into 32-dimensional shared and language-specific streams, applying feature-wise linear modulation (FiLM) from a 16-dimensional language embedding to the language-specific stream. At Level~2, the shared stream forms a 32-dimensional $z_{\mathrm{proposition}}$, while the language-conditioned stream combines its pooled state with utterance-internal patch context to form a 32-dimensional $z_{\mathrm{pragmatic}}$. Because our pilot lacks external dialogue history or speaker metadata, E3 tests language-conditioned pragmatic representation.
 
-Hierarchical prediction uses a stop-gradient EMA target encoder updated after each optimizer step:
+Hierarchical prediction relies on a stop-gradient EMA target encoder updated after every optimizer step:
 \begin{equation}
 \label{eq:ema}
   \bar{\theta}_t = \tau\bar{\theta}_{t-1} + (1-\tau)\theta_t, \qquad \tau=0.99.
 \end{equation}
-Predictor $P_1$ predicts the next patch's Level-1 EMA target from the preceding patch state, and predictor $P_2$ predicts the second half of the utterance's Level-2 EMA target from the causal prefix state of the first half. Strict causal convolution prevents future patches from entering either predictor's context.
+Predictor $P_1$ predicts the next patch's Level-1 EMA target from the preceding patch state, and predictor $P_2$ predicts the second half of the utterance's Level-2 EMA target from the causal prefix state of the first half. Causal convolution prevents future patches from leaking into either predictor's context.
 
-Because BLT's byte-generation path stays frozen, E3 leaves $L_{\mathrm{byte\_AR}}$ untrained, sets distillation weight $\lambda_{\mathrm{KD}} = 0.0$, and optimizes Eq.~\eqref{eq:total} with fixed pre-registered weights ($\lambda_h=0.5$ in hierarchical conditions, $\alpha=1.0$, $\beta=1.0$, $\gamma=0.2$) using symmetric multi-positive InfoNCE grouped by `proposition\_id' (temperature $T=0.2$). E3 retains native BLT patching unmodified and tests whether an auxiliary hierarchical pathway can be trained without changing BLT's byte-generation outputs. In Condition~D (`D\_BLT\_LC\_H\_SharedOnly'), the language-specific branch is omitted and the implementation sets $z_{\mathrm{pragmatic}} = z_{\mathrm{proposition}}$, acting as a shared-only latent control.
+Because BLT's byte decoder remains frozen, E3 leaves $L_{\mathrm{byte\_AR}}$ untouched, sets distillation weight $\lambda_{\mathrm{KD}} = 0.0$, and optimizes Eq.~\eqref{eq:total} with fixed pre-registered weights ($\lambda_h=0.5$ in hierarchical conditions, $\alpha=1.0$, $\beta=1.0$, $\gamma=0.2$) using symmetric multi-positive InfoNCE grouped by proposition identity (temperature $T=0.2$). E3 leaves native BLT patching unmodified. In Condition~D (`BLT-LC-H-SharedOnly'), the language-specific stream is removed and $z_{\mathrm{pragmatic}} = z_{\mathrm{proposition}}$, providing a shared-only latent control.
 
-\subsection{E2: From-Scratch CPU Proof-of-Concept}
+\subsection{E2: Compact From-Scratch Prototype}
 
-Experiment~E2 implemented a compact 38,128-parameter CPU prototype (`src/polyweave/lc\_hblt.py') trained from scratch to verify end-to-end mechanics. Level~0 paired a $256\times 32$ byte embedding, a two-layer causal dilated encoder, a residual FiLM language adapter, a $32\to 256$ byte head, and a UTF-8-safe training-fold bigram surprisal proxy ($q=0.65$, nominal `max\_patch\_bytes=8', observed max 8 bytes in Indonesian and 10 bytes in English). Levels~1 and~2 used 16-dimensional factorized subspaces with stop-gradient online targets and proposition-level multi-positive InfoNCE (fixed weights $\lambda_h=0.5$, $\alpha=1.0$, $\beta=1.0$, $\gamma=0.2$; AdamW `lr=3e-3\'; 40 epochs; seed 42). Because E2 is trained from scratch on 20 utterances per fold, its capacity is not comparable to pretrained BLT-1B.
+Prior to E3, Experiment~E2 trained a 38,128-parameter CPU prototype from scratch to verify basic optimization mechanics. Level~0 paired a $256\times 32$ byte embedding, a two-layer causal dilated encoder, a residual FiLM language adapter, a $32\to 256$ byte head, and a UTF-8-safe training-fold bigram surprisal proxy ($q=0.65$, nominal `max\_patch\_bytes=8', observed max 8 bytes in Indonesian and 10 bytes in English). Levels~1 and~2 used 16-dimensional streams with stop-gradient online targets and multi-positive InfoNCE ($\lambda_h=0.5$, $\alpha=1.0$, $\beta=1.0$, $\gamma=0.2$; AdamW `lr=3e-3'; 40 epochs; seed 42). Trained from scratch on 20 utterances per fold, E2 is not capacity-comparable to pretrained BLT-1B.

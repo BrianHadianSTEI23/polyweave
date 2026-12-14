@@ -1,109 +1,146 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 410" width="980" height="410" role="img" aria-labelledby="f1-t">
-  <title id="f1-t">LC-HBLT Stream Architecture Schematic</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 470" width="1120" height="470" role="img" aria-labelledby="fig1-t fig1-d">
+  <title id="fig1-t">LC-HBLT Information Flow Diagram</title>
+  <desc id="fig1-d">Open stream-style architectural diagram of LC-HBLT inspired by Transformer Circuits visual language.</desc>
   <defs>
     <style>
-      .cap { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #666; letter-spacing: 0.05em; }
-      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; font-weight: 600; fill: #222; }
-      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 10.5px; fill: #555; }
-      .mi { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
-      .mr { font-family: Georgia, "Times New Roman", serif; font-style: normal; }
-      .wire { stroke: #64748b; stroke-width: 1.6; fill: none; marker-end: url(#arr); }
-      .wire-teal { stroke: #2d8a7a; stroke-width: 1.8; fill: none; marker-end: url(#arr-t); }
-      .wire-amber { stroke: #c46d2c; stroke-width: 1.6; stroke-dasharray: 4,3; fill: none; marker-end: url(#arr-a); }
-      .wire-ind { stroke: #5c6bc0; stroke-width: 1.6; fill: none; marker-end: url(#arr-i); }
+      .h1 { font-family: "DejaVu Sans", Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #1f1f1e; }
+      .sub { font-family: "DejaVu Sans", Helvetica, Arial, sans-serif; font-size: 11px; fill: #66645e; }
+      .lane { font-family: "DejaVu Sans", Helvetica, Arial, sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.6px; fill: #7a7770; }
+      .lbl { font-family: "DejaVu Sans", Helvetica, Arial, sans-serif; font-size: 11.5px; font-weight: 600; fill: #1f1f1e; }
+      .cap { font-family: "DejaVu Sans", Helvetica, Arial, sans-serif; font-size: 10px; fill: #55534e; }
+      .blue-t { fill: #234a73; }
+      .ochre-t { fill: #7a4f0f; }
+      .teal-t { fill: #1e5947; }
+      .mi { font-family: "DejaVu Serif", Georgia, serif; font-style: italic; }
+      .mr { font-family: "DejaVu Serif", Georgia, serif; font-style: normal; }
+      .arr { stroke: #4a4843; stroke-width: 1.5; fill: none; marker-end: url(#a-gray); }
+      .arr-b { stroke: #4a7fb5; stroke-width: 1.6; fill: none; marker-end: url(#a-blue); }
+      .arr-o { stroke: #c2852a; stroke-width: 1.6; fill: none; marker-end: url(#a-ochre); }
+      .arr-t { stroke: #3b8c74; stroke-width: 1.5; stroke-dasharray: 4,3; fill: none; marker-end: url(#a-teal); }
     </style>
-    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#64748b"/></marker>
-    <marker id="arr-t" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#2d8a7a"/></marker>
-    <marker id="arr-a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#c46d2c"/></marker>
-    <marker id="arr-i" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1.5 L9 5 L0 8.5 z" fill="#5c6bc0"/></marker>
+    <marker id="a-gray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1.5 L9.5 5 L0 8.5 z" fill="#4a4843"/></marker>
+    <marker id="a-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1.5 L9.5 5 L0 8.5 z" fill="#4a7fb5"/></marker>
+    <marker id="a-ochre" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1.5 L9.5 5 L0 8.5 z" fill="#c2852a"/></marker>
+    <marker id="a-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1.5 L9.5 5 L0 8.5 z" fill="#3b8c74"/></marker>
   </defs>
 
-  <rect width="980" height="410" fill="#ffffff" />
+  <rect width="1120" height="470" fill="#ffffff" />
 
-  <!-- Column headers (open whitespace, no outer boxes) -->
-  <text class="cap" x="78" y="34" text-anchor="middle">INPUT STREAM</text>
-  <text class="cap" x="285" y="34" text-anchor="middle">LEVEL 0 (FROZEN BLT IN E3)</text>
-  <text class="cap" x="545" y="34" text-anchor="middle">LEVEL 1 STREAM</text>
-  <text class="cap" x="780" y="34" text-anchor="middle">LEVEL 2 STREAM</text>
+  <!-- Subtle column stage dividers (open editorial style, no heavy boxes) -->
+  <line x1="250" y1="68" x2="250" y2="418" stroke="#ebe9e2" stroke-width="1" stroke-dasharray="3,4" />
+  <line x1="510" y1="68" x2="510" y2="418" stroke="#ebe9e2" stroke-width="1" stroke-dasharray="3,4" />
+  <line x1="845" y1="68" x2="845" y2="418" stroke="#ebe9e2" stroke-width="1" stroke-dasharray="3,4" />
 
-  <!-- Frozen BLT dashed boundary -->
-  <rect x="180" y="52" width="210" height="236" rx="8" fill="#fafbfc" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="5,4" />
-  <text class="sub" x="285" y="274" text-anchor="middle">Byte path unchanged (&#916;BPB = 0)</text>
+  <!-- Stage Headers -->
+  <text class="lane" x="130" y="54" text-anchor="middle">LEVEL 0 · BYTE SUBSTRATE</text>
+  <text class="lane" x="380" y="54" text-anchor="middle">LEVEL 1 · COMPOSITION</text>
+  <text class="lane" x="678" y="54" text-anchor="middle">LEVEL 2 · COMMUNICATIVE STREAMS</text>
+  <text class="lane" x="980" y="54" text-anchor="middle">GENERATION &amp; LOSS</text>
 
-  <!-- Input nodes -->
-  <rect x="18" y="106" width="120" height="44" rx="5" fill="#f3f4f6" stroke="#94a3b8" stroke-width="1.3" />
-  <text class="lbl" x="78" y="126" text-anchor="middle">UTF-8 Bytes</text>
-  <text class="sub" x="78" y="142" text-anchor="middle"><tspan class="mi">x</tspan><tspan class="mr" font-size="8" dy="2">1..T</tspan><tspan dy="-2"> &#8712; {0..255}</tspan></text>
+  <!-- Title -->
+  <text class="h1" x="28" y="28">LC-HBLT Representation Streams (Proposed Full Design)</text>
 
-  <rect x="18" y="294" width="120" height="48" rx="5" fill="#fdf1e6" stroke="#d98a4e" stroke-width="1.3" />
-  <text class="lbl" x="78" y="314" text-anchor="middle">Conditioning</text>
-  <text class="sub" x="78" y="331" text-anchor="middle">Language <tspan class="mi">l</tspan>, Context <tspan class="mi">c</tspan></text>
+  <!-- Top EMA Hierarchical Predictive Track (Sage Teal) -->
+  <rect x="330" y="84" width="136" height="44" rx="2" fill="#edf7f3" stroke="#3b8c74" stroke-width="1.3" />
+  <text class="lbl teal-t" x="398" y="103" text-anchor="middle">
+    Predictor <tspan class="mi">P</tspan><tspan class="mr" font-size="8.5" dy="2.5">1</tspan>
+  </text>
+  <text class="cap teal-t" x="398" y="120" text-anchor="middle">next-patch EMA target</text>
 
-  <!-- Level 0 nodes -->
-  <rect x="200" y="72" width="170" height="44" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="1.3" />
-  <text class="lbl" x="285" y="92" text-anchor="middle">Entropy Patcher</text>
-  <text class="sub" x="285" y="107" text-anchor="middle">Dynamic byte spans</text>
+  <rect x="612" y="84" width="150" height="44" rx="2" fill="#edf7f3" stroke="#3b8c74" stroke-width="1.3" />
+  <text class="lbl teal-t" x="687" y="103" text-anchor="middle">
+    Predictor <tspan class="mi">P</tspan><tspan class="mr" font-size="8.5" dy="2.5">2</tspan>
+  </text>
+  <text class="cap teal-t" x="687" y="120" text-anchor="middle">long-horizon EMA target</text>
 
-  <rect x="200" y="138" width="170" height="46" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1.5" />
-  <text class="lbl" x="285" y="159" text-anchor="middle">Global Transformer</text>
-  <text class="sub" x="285" y="175" text-anchor="middle">Patch states (2048-d)</text>
+  <text class="cap teal-t" x="860" y="103">
+    <tspan class="mi" font-size="11.5">L</tspan><tspan class="mr" font-size="8.5" dy="2.5">hierarchical</tspan><tspan dy="-2.5">&#160;(stop-grad EMA&#160;</tspan><tspan class="mi">&#952;&#772;</tspan>)
+  </text>
 
-  <rect x="200" y="206" width="170" height="42" rx="5" fill="#f3f4f6" stroke="#94a3b8" stroke-width="1.3" />
-  <text class="lbl" x="285" y="225" text-anchor="middle">Local Byte Decoder</text>
-  <text class="sub" x="285" y="240" text-anchor="middle">Next-byte logits</text>
+  <!-- LEVEL 0: Raw UTF-8 Bytes -> Local Encoder & Dynamic Patcher -->
+  <rect x="32" y="198" width="190" height="58" rx="2" fill="#f6f6f4" stroke="#88847c" stroke-width="1.3" />
+  <text class="lbl" x="127" y="220" text-anchor="middle">Shared 256-Byte Table</text>
+  <text class="cap" x="127" y="238" text-anchor="middle">
+    <tspan class="mi">E</tspan><tspan class="mr" font-size="8" dy="2">byte</tspan><tspan dy="-2">&#160;+ Local Encoder + Patcher</tspan>
+  </text>
 
-  <!-- Level 1 factorized stream bars -->
-  <rect x="462" y="102" width="166" height="48" rx="5" fill="#d7f0eb" stroke="#2d8a7a" stroke-width="1.5" />
-  <text class="lbl" x="545" y="123" text-anchor="middle">Shared Stream</text>
-  <text class="sub" x="545" y="140" text-anchor="middle"><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">shared</tspan><tspan class="mr" font-size="8" dy="-6" dx="-26">(1)</tspan></text>
+  <text class="cap" x="108" y="278" text-anchor="middle">UTF-8 bytes (<tspan class="mi">x</tspan><tspan class="mr" font-size="8" dy="2">1</tspan><tspan dy="-2">&#160;&#8230;&#160;</tspan><tspan class="mi">x</tspan><tspan class="mi" font-size="8" dy="2">T</tspan><tspan dy="-2">)</tspan></text>
+  <text class="cap" x="108" y="294" text-anchor="middle">byte &#8800; shared phoneme</text>
 
-  <rect x="462" y="176" width="166" height="48" rx="5" fill="#fbe9d7" stroke="#c46d2c" stroke-width="1.5" />
-  <text class="lbl" x="545" y="197" text-anchor="middle">Specific Stream</text>
-  <text class="sub" x="545" y="214" text-anchor="middle">FiLM(<tspan class="mi">l</tspan>) &#8594; <tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">specific,</tspan><tspan class="mi" font-size="8">l</tspan><tspan class="mr" font-size="8" dy="-6" dx="-32">(1)</tspan></text>
+  <!-- Language & Context conditioning entry (Bottom) -->
+  <rect x="32" y="346" width="190" height="44" rx="2" fill="#fdf6e7" stroke="#c2852a" stroke-width="1.3" />
+  <text class="lbl ochre-t" x="127" y="365" text-anchor="middle">Conditioning (<tspan class="mi">l</tspan>, <tspan class="mi">c</tspan>)</text>
+  <text class="cap ochre-t" x="127" y="381" text-anchor="middle">language ID + social context</text>
 
-  <!-- Level 2 factorized stream bars -->
-  <rect x="694" y="102" width="174" height="48" rx="5" fill="#d7f0eb" stroke="#2d8a7a" stroke-width="1.8" />
-  <text class="lbl" x="781" y="123" text-anchor="middle">Proposition Latent</text>
-  <text class="sub" x="781" y="140" text-anchor="middle"><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">prop</tspan><tspan class="mr" font-size="8" dy="-6" dx="-18">(2)</tspan><tspan dy="4" dx="8">&#160;&#8594; </tspan><tspan class="mi">L</tspan><tspan class="mr" font-size="8" dy="2">content</tspan></text>
+  <!-- LEVEL 1: Shared Stream (Top, Blue) & Specific Stream (Bottom, Ochre) -->
+  <rect x="308" y="162" width="174" height="54" rx="2" fill="#edf4fb" stroke="#4a7fb5" stroke-width="1.4" />
+  <text class="lbl blue-t" x="395" y="185" text-anchor="middle">
+    Shared Structure  <tspan class="mi">z</tspan><tspan class="mr" font-size="8.2" dy="2.5">shared</tspan><tspan class="mr" font-size="8.2" dy="-6.5" dx="-26">(1)</tspan>
+  </text>
+  <text class="cap blue-t" x="395" y="204" text-anchor="middle">transferable syntax / phrases</text>
 
-  <rect x="694" y="176" width="174" height="48" rx="5" fill="#fbe9d7" stroke="#c46d2c" stroke-width="1.8" />
-  <text class="lbl" x="781" y="197" text-anchor="middle">Pragmatic Latent</text>
-  <text class="sub" x="781" y="214" text-anchor="middle"><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">prag,</tspan><tspan class="mi" font-size="8">l,c</tspan><tspan class="mr" font-size="8" dy="-6" dx="-28">(2)</tspan><tspan dy="4" dx="14">&#160;&#8594; </tspan><tspan class="mi">L</tspan><tspan class="mr" font-size="8" dy="2">prag</tspan></text>
+  <rect x="308" y="256" width="174" height="54" rx="2" fill="#fdf6e7" stroke="#c2852a" stroke-width="1.4" />
+  <text class="lbl ochre-t" x="395" y="279" text-anchor="middle">
+    Lang-Specific  <tspan class="mi">z</tspan><tspan class="mr" font-size="8.2" dy="2.5">specific,</tspan><tspan class="mi" font-size="8.2">l</tspan><tspan class="mr" font-size="8.2" dy="-6.5" dx="-32">(1)</tspan>
+  </text>
+  <text class="cap ochre-t" x="395" y="298" text-anchor="middle">morphology &amp; FiLM adapter</text>
 
-  <!-- EMA Hierarchical Predictors (open bottom lane) -->
-  <rect x="462" y="294" width="406" height="52" rx="5" fill="#eef0fa" stroke="#5c6bc0" stroke-width="1.4" />
-  <text class="lbl" x="665" y="316" text-anchor="middle">EMA Target Network (<tspan class="mi">&#964;</tspan> = 0.99) and Causal Predictors <tspan class="mi">P</tspan><tspan class="mr" font-size="8.5" dy="2">1</tspan><tspan dy="-2">, </tspan><tspan class="mi">P</tspan><tspan class="mr" font-size="8.5" dy="2">2</tspan></text>
-  <text class="sub" x="665" y="335" text-anchor="middle">Next-patch Level-1 target and future half-utterance Level-2 target (stop-gradient)</text>
+  <!-- LEVEL 2: Proposition Stream (Top, Blue) & Pragmatic Stream (Bottom, Ochre) -->
+  <rect x="565" y="162" width="234" height="58" rx="2" fill="#edf4fb" stroke="#4a7fb5" stroke-width="1.6" />
+  <text class="lbl blue-t" x="682" y="185" text-anchor="middle">
+    Propositional Latent  <tspan class="mi">z</tspan><tspan class="mr" font-size="8.2" dy="2.5">prop</tspan><tspan class="mr" font-size="8.2" dy="-6.5" dx="-18">(2)</tspan>
+  </text>
+  <text class="cap blue-t" x="682" y="205" text-anchor="middle">
+    selective&#160;<tspan class="mi">L</tspan><tspan class="mr" font-size="8" dy="2">content</tspan><tspan dy="-2">&#160;(validated pairs only)</tspan>
+  </text>
 
-  <!-- Right-side unaligned annotation -->
-  <text class="sub" x="886" y="129" fill="#2d8a7a" font-weight="600">Aligned</text>
-  <text class="sub" x="886" y="143">exact pairs</text>
-  <text class="sub" x="886" y="202" fill="#c46d2c" font-weight="600">Unaligned</text>
-  <text class="sub" x="886" y="216">per-lang</text>
+  <rect x="565" y="256" width="234" height="58" rx="2" fill="#fdf6e7" stroke="#c2852a" stroke-width="1.6" />
+  <text class="lbl ochre-t" x="682" y="279" text-anchor="middle">
+    Pragmatic Latent  <tspan class="mi">z</tspan><tspan class="mr" font-size="8.2" dy="2.5">prag,</tspan><tspan class="mi" font-size="8.2">l,c</tspan><tspan class="mr" font-size="8.2" dy="-6.5" dx="-28">(2)</tspan>
+  </text>
+  <text class="cap ochre-t" x="682" y="299" text-anchor="middle">register, honorifics (never aligned)</text>
 
-  <!-- Clean flow wires -->
-  <path class="wire" d="M 138 128 L 164 128 L 164 94 L 198 94" />
-  <path class="wire" d="M 285 116 L 285 136" />
-  <path class="wire" d="M 285 184 L 285 204" />
+  <!-- LEVEL 2 -> LOCAL DECODER (Right) -->
+  <rect x="884" y="198" width="204" height="62" rx="2" fill="#f6f6f4" stroke="#88847c" stroke-width="1.4" />
+  <text class="lbl" x="986" y="220" text-anchor="middle">Local Byte Decoder</text>
+  <text class="cap" x="986" y="238" text-anchor="middle">
+    next-byte prediction (<tspan class="mi">L</tspan><tspan class="mr" font-size="8" dy="2">byte AR</tspan><tspan dy="-2">, BPB)</tspan>
+  </text>
 
-  <!-- Hook from Global Transformer to Sidecar L1 -->
-  <path class="wire-teal" d="M 370 154 L 424 154 L 424 126 L 460 126" />
-  <path class="wire-amber" d="M 370 168 L 424 168 L 424 200 L 460 200" />
-  <text class="sub" x="424" y="114" text-anchor="middle" font-size="9.5">detached hook</text>
+  <!-- Regularization floating label -->
+  <text class="cap" x="986" y="294" text-anchor="middle">
+    <tspan class="mi">L</tspan><tspan class="mr" font-size="8" dy="2">reg</tspan><tspan dy="-2">: VICReg + decorrelation</tspan>
+  </text>
 
-  <!-- L1 to L2 -->
-  <line class="wire-teal" x1="628" y1="126" x2="692" y2="126" />
-  <line class="wire-amber" x1="628" y1="200" x2="692" y2="200" />
+  <!-- Clean open stream arrows -->
+  <path class="arr-b" d="M 222 216 C 264 216, 264 189, 305 189" />
+  <path class="arr-o" d="M 222 238 C 264 238, 264 283, 305 283" />
 
-  <!-- Conditioning wires -->
-  <path class="wire-amber" d="M 138 318 L 410 318 L 410 212 L 460 212" />
-  <path class="wire-amber" d="M 410 264 L 660 264 L 660 212 L 692 212" />
+  <line class="arr-b" x1="482" y1="189" x2="562" y2="189" />
+  <line class="arr-o" x1="482" y1="283" x2="562" y2="283" />
 
-  <!-- L1/L2 to EMA predictors -->
-  <path class="wire-ind" d="M 545 224 L 545 292" />
-  <path class="wire-ind" d="M 781 224 L 781 292" />
+  <path class="arr-b" d="M 799 189 C 842 189, 842 218, 881 218" />
+  <path class="arr-o" d="M 799 283 C 842 283, 842 242, 881 242" />
 
-  <!-- Clean bottom legend -->
-  <line x1="18" y1="372" x2="962" y2="372" stroke="#e2e8f0" stroke-width="1" />
-  <text class="sub" x="18" y="393">Flow schematic: E3 attaches the trainable Level-1/Level-2 sidecar and EMA predictors directly to frozen BLT-1B patch states while leaving byte generation untouched.</text>
+  <!-- Conditioning arrows (open subtle paths from bottom) -->
+  <path class="arr-o" d="M 196 346 L 196 259" />
+  <path class="arr-o" d="M 222 368 L 395 368 L 395 313" />
+  <path class="arr-o" d="M 395 368 L 682 368 L 682 317" />
+
+  <!-- EMA predictor arrows (dashed sage teal) -->
+  <line class="arr-t" x1="395" y1="162" x2="395" y2="131" />
+  <line class="arr-t" x1="682" y1="162" x2="682" y2="131" />
+  <line class="arr-t" x1="762" y1="106" x2="848" y2="106" />
+
+  <!-- Bottom composite equation in open whitespace -->
+  <line x1="28" y1="428" x2="1092" y2="428" stroke="#e5e3dc" stroke-width="1" />
+  <text x="560" y="452" text-anchor="middle" font-family="DejaVu Serif, Georgia, serif" font-size="12.5" fill="#1f1f1e">
+    <tspan font-family="DejaVu Sans, Helvetica, sans-serif" font-size="10.5" font-weight="600" fill="#66645e">Proposed Objective:&#160;&#160;</tspan>
+    <tspan class="mi">L</tspan><tspan class="mr" font-size="8.8" dy="2.5">total</tspan><tspan dy="-2.5">&#160;=&#160;</tspan>
+    <tspan class="mi">L</tspan><tspan class="mr" font-size="8.8" dy="2.5">byte AR</tspan><tspan dy="-2.5">&#160;+&#160;</tspan>
+    <tspan class="mi">&#955;</tspan><tspan class="mi" font-size="8.8" dy="2.5">h</tspan><tspan dy="-2.5">&#160;</tspan><tspan class="mi">L</tspan><tspan class="mr" font-size="8.8" dy="2.5">hierarchical</tspan><tspan dy="-2.5">&#160;+&#160;</tspan>
+    <tspan class="mi">&#945;&#160;L</tspan><tspan class="mr" font-size="8.8" dy="2.5">content</tspan><tspan dy="-2.5">&#160;+&#160;</tspan>
+    <tspan class="mi">&#946;&#160;L</tspan><tspan class="mr" font-size="8.8" dy="2.5">pragmatic</tspan><tspan dy="-2.5">&#160;+&#160;</tspan>
+    <tspan class="mi">&#947;&#160;L</tspan><tspan class="mr" font-size="8.8" dy="2.5">reg</tspan>
+  </text>
 </svg>
