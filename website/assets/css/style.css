@@ -107,16 +107,16 @@ code {
 }
 h1 {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+  font-size: clamp(1.75rem, 3.2vw, 2.55rem);
   line-height: 1.2;
   margin: 0 auto 0.75rem;
-  max-width: 840px;
+  max-width: 820px;
   font-weight: 700;
   letter-spacing: -0.015em;
 }
 .subtitle {
   color: var(--muted);
-  font-size: 1.04rem;
+  font-size: 1.05rem;
   max-width: 740px;
   margin: 0 auto 1.15rem;
 }
@@ -190,7 +190,7 @@ h3 {
 
 .grid-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 0.9rem;
   margin: 1.1rem 0;
 }
@@ -201,7 +201,7 @@ h3 {
   padding: 1rem 1.1rem;
 }
 .card .stat {
-  font-size: 1.38rem;
+  font-size: 1.45rem;
   font-weight: 700;
   line-height: 1.2;
   margin-bottom: 0.25rem;
