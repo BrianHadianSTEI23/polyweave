@@ -1,0 +1,38 @@
+\section{Discussion}
+\label{sec:discussion}
+
+The experiments provide three progressively stronger forms of evidence concerning the feasibility of LC-HBLT. E1 establishes that pretrained BLT representations contain information accessible to downstream proposition and pragmatic probes. E2 demonstrates that a compact trainable implementation of the proposed representation structure can be optimized, although its small capacity and from-scratch initialization make it incomparable to pretrained BLT. E3 advances this investigation by attaching a trainable sidecar directly to frozen BLT-1B representations while retaining the original byte-generation pathway.
+
+The most important architectural outcome is therefore not that LC-HBLT surpasses BLT, but that hierarchical and language-conditioned representations can be learned alongside a pretrained byte-level model without changing its tested next-byte outputs. This provides a controlled foundation for further studying auxiliary representation learning while preserving the original language-modeling capability.
+
+\subsection{H1: Predictability--Abstraction Mismatch}
+
+E1 and E3 reveal a substantial asymmetry in the native BLT patch distributions for Indonesian and English. Indonesian produces considerably more patches per utterance and a substantially higher proportion of one-byte patches ($72.2\%$ versus $31.7\%$). This observation is relevant because patch granularity determines how information is grouped before entering the global transformer.
+
+Nevertheless, patch-count asymmetry alone does not demonstrate that the entropy patcher fails to represent linguistic structure. A patch boundary may differ across languages without being linguistically incorrect. The existing pilot does not contain independently annotated morphological, syntactic, or dependency-boundary ground truth. H1 therefore remains an open hypothesis, with E1 and E3 providing diagnostic evidence rather than a direct test of linguistic boundary quality.
+
+\subsection{H2: Pragmatic Divergence and Negative Transfer}
+
+The pilot does not show a reliable advantage for separate language-specific pragmatic heads. Conditions~B and~C experience reduced coverage ($83.3\%$) for social-relationship prediction because rare classes are insufficiently represented within individual language partitions. The shared-only control (Condition~D) obtains a stronger full-coverage register score ($0.7288$ Macro-F1), suggesting that cross-lingual pooling may be preferable when supervision is extremely limited.
+
+This result should not be interpreted as evidence that Indonesian and English pragmatic realizations are equivalent. Instead, it demonstrates that architectural separation has a data requirement: splitting a small training set can reduce the number of examples available for learning each pragmatic class. H2 is therefore not supported by the current pilot, but it is not conclusively falsified. A larger independently adjudicated dataset is required to distinguish genuine cross-lingual sharing benefits from the effects of sample scarcity.
+
+\subsection{H3: Selective Representation Sharing}
+
+E3 does not establish that the proposed selective-sharing architecture provides a consistent advantage over shared-only representations. The full language-conditioned hierarchical sidecar (Condition~C) improves upon its non-hierarchical counterpart (Condition~B) in proposition retrieval, but it does not outperform the shared-only control (Condition~D) on the principal retrieval and pragmatic metrics.
+
+An additional distinction concerns the implementation of Condition~D. Its shared-only representation sets $z_{\mathrm{pragmatic}} = z_{\mathrm{proposition}}$ and is reused for both proposition and pragmatic prediction, rather than being divided into independently learned proposition and pragmatic subspaces. The condition therefore provides a useful shared-representation control, but does not constitute a causal test of whether separate latent subspaces are beneficial.
+
+Consequently, the central selective-sharing hypothesis remains unresolved. Experiment~D's planned interchange interventions and larger independently adjudicated data are needed to determine whether the two proposed subspaces encode functionally distinct information.
+
+\subsection{H4: Hierarchical Predictive Advantage}
+
+The comparison between Conditions~B and~C provides preliminary evidence that hierarchical prediction can improve proposition retrieval within trainable sidecars attached to pretrained BLT. The full hierarchical condition improves R@1 ($0.333$ to $0.556$) and MRR ($0.527$ to $0.667$) relative to the non-hierarchical condition, while also reducing the shuffled-control MRR ($0.315$ to $0.182$). The EMA target encoder ($\tau = 0.99$) provides a slowly updated prediction target, and causal predictors operate across distinct sequence horizons.
+
+However, the improvement is not uniform: R@5 ($0.889$ to $0.778$) and directness Macro-F1 ($0.748$ to $0.657$) decrease when hierarchy is introduced. The observed evidence therefore supports a narrower conclusion than general hierarchical superiority. Hierarchical prediction appears useful for the evaluated proposition-ranking objective under the current configuration, but its effect on broader linguistic generalization remains untested.
+
+\subsection{Overall Interpretation}
+
+Taken together, E3 supports the feasibility of extending frozen pretrained BLT with an auxiliary LC-HBLT representation pathway. It also shows that hierarchical prediction may improve selected representation-learning outcomes without altering the original byte-generation function. At the same time, the results expose limitations in the proposed language-specific branching, the scarcity of pragmatic supervision, and the distinction between shared representation performance and genuine latent disentanglement.
+
+The experiments therefore support continued investigation of the architecture rather than a claim of overall model superiority. In particular, the next meaningful step is to establish stronger annotation and structural evaluation conditions before increasing architectural complexity or training scale.

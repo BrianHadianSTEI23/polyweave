@@ -1,49 +1,53 @@
-\section{Research Questions and Hypotheses}
+\section{Research Questions, Hypotheses, and Related Work}
 
-\subsection{Central Research Hypothesis}
-Multilingual language models should not necessarily force all equivalent communicative content into a completely shared representation. Instead, they should share genuinely transferable information while retaining language- and context-conditioned representations needed to preserve pragmatic and sociolinguistic distinctions.
+\subsection{Central Research Hypothesis and Falsifiable Sub-Hypotheses}
 
-\subsection{Falsifiable Hypotheses}
-Every hypothesis below is explicitly falsifiable. Bounded pilot diagnostics from \textbf{E1} (frozen BLT-1B) and \textbf{E2} ($38.1\text{K}$-parameter LC-HBLT proof-of-concept) are summarized in Section~\ref{sec:pilot_results}; none of \textbf{H1}--\textbf{H4} is claimed to be conclusively confirmed.
+The central hypothesis of PolyWeave is that multilingual language models should not necessarily force all equivalent communicative content into a completely shared representation. Instead, they should share genuinely transferable information while retaining language- and context-conditioned representations needed to preserve pragmatic and sociolinguistic distinctions.
 
-\begin{itemize}
-  \item \textbf{H1 (Predictability--Abstraction Mismatch):} Entropy-based dynamic byte patching may fail to allocate computation proportionally to the linguistic importance of low-entropy grammatical structures (e.g., negation markers, affixal dependencies, or closed-class scope particles) or their contribution to long-range dependencies. \emph{Falsification:} H1 is falsified if, across controlled data-scale, model-size, and FLOPs sweeps, entropy patching matches or exceeds fixed-granularity and linguistically aligned controls on nested syntax and negation scope.
-  \item \textbf{H2 (Pragmatic Divergence and Negative Transfer):} Equivalent communicative propositions across Indonesian and English often require divergent pragmatic realizations depending on register, relationship, and imposition. Forcing fully shared multilingual representations may therefore exhibit negative transfer and pragmatic flattening. \emph{Falsification:} H2 is falsified if a capacity-matched, fully shared multilingual BLT matches or exceeds language-conditioned and independent monolingual models on human-adjudicated pragmatic appropriateness and register accuracy.
-  \item \textbf{H3 (Selective Representation Sharing):} Combining shared 256-byte primitives with language-conditioned local encoders/patchers and factorized higher-level latents ($[z_{\mathrm{shared}}^{(1)}, z_{\mathrm{specific},l}^{(1)}]$ and $[z_{\mathrm{proposition}}^{(2)}, z_{\mathrm{pragmatic},l,c}^{(2)}]$) may improve the trade-off between cross-lingual propositional transfer and language-specific pragmatic fidelity relative to fully shared or fully isolated architectures. \emph{Falsification:} H3 is falsified if selective sharing yields no Pareto gain at matched compute or fails causal dissociability tests in Experiment~D.
-  \item \textbf{H4 (Hierarchical Predictive Advantage):} Multi-scale latent predictive objectives ($L_{\mathrm{hierarchical}}$) may improve compositional and longer-range linguistic generalization compared with a flat language-conditioned BLT trained solely with autoregressive next-byte prediction. \emph{Falsification:} H4 is falsified if a compute-matched flat language-conditioned BLT achieves parity or better on long-range structural and discourse benchmarks.
-\end{itemize}
+From this premise, we formulate four explicitly falsifiable sub-hypotheses. Empirical pilot evidence from E1 (frozen pretrained BLT-1B probing), E2 (a compact from-scratch LC-HBLT CPU prototype), and E3 (a pretrained-BLT-backed LC-HBLT sidecar) is reported in Section~\ref{sec:pilot_results} and interpreted in Section~\ref{sec:discussion}; none of H1--H4 is claimed to be conclusively confirmed.
 
-\section{Related Work}
-PolyWeave sits at the intersection of four research threads: byte-level dynamic sequence modeling, hierarchical predictive representations, modular multilingual modeling, and cross-cultural pragmatics. Table~\ref{tab:related_work} summarizes what existing approaches establish and what remains unresolved.
+\textbf{H1 (Predictability--Abstraction Mismatch).} Entropy-based dynamic byte patching may fail to allocate computation proportionally to the linguistic importance of low-entropy grammatical structures---such as negation markers, affixal dependencies, or closed-class scope particles---or their contribution to long-range dependencies. H1 is falsified if, across controlled data-scale, model-size, and FLOPs sweeps, entropy patching matches or exceeds fixed-granularity and linguistically aligned controls on nested syntax and negation scope.
+
+\textbf{H2 (Pragmatic Divergence and Negative Transfer).} Equivalent communicative propositions across Indonesian and English often require divergent pragmatic realizations depending on register, social relationship, and imposition. Forcing fully shared multilingual representations may consequently induce negative transfer and pragmatic flattening. H2 is falsified if a capacity-matched, fully shared multilingual BLT matches or exceeds language-conditioned and independent monolingual models on human-adjudicated pragmatic appropriateness and register accuracy.
+
+\textbf{H3 (Selective Representation Sharing).} Combining shared 256-byte primitives with language-conditioned local encoders and patchers alongside factorized higher-level latents ($[z_{\mathrm{shared}}^{(1)}, z_{\mathrm{specific},l}^{(1)}]$ and $[z_{\mathrm{proposition}}^{(2)}, z_{\mathrm{pragmatic},l,c}^{(2)}]$) may improve the trade-off between cross-lingual propositional transfer and language-specific pragmatic fidelity relative to fully shared or fully isolated architectures. H3 is falsified if selective sharing yields no Pareto gain at matched compute or fails causal dissociability tests in Experiment~D.
+
+\textbf{H4 (Hierarchical Predictive Advantage).} Multi-scale latent predictive objectives ($L_{\mathrm{hierarchical}}$) may improve compositional and longer-range linguistic generalization compared with a flat language-conditioned BLT trained solely with autoregressive next-byte prediction. H4 is falsified if a compute-matched flat language-conditioned BLT achieves parity or better on long-range structural and discourse benchmarks.
+
+The three pilots provide different levels of evidence and must not be treated as capacity-matched comparisons. E1 evaluates frozen pretrained BLT features using downstream probes; E2 evaluates a compact LC-HBLT model trained from scratch; and E3 evaluates trainable representation branches attached to frozen pretrained BLT-1B representations. Accordingly, each result is interpreted within its experimental condition. In particular, E3 provides evidence about the feasibility of a pretrained-BLT-backed sidecar, but does not constitute full-scale training or validation of the complete proposed architecture.
+
+\subsection{Related Work and Positioning}
+
+PolyWeave sits at the intersection of four research threads: tokenization-free byte-level modeling, hierarchical predictive representation learning, modular multilingual adaptation, and cross-cultural pragmatics. Table~\ref{tab:related_work} contrasts established capabilities in published architectures against both the proposed full LC-HBLT design and the bounded E2 and E3 pilot implementations.
 
 \begin{table*}[t]
 \centering
-\caption{Comparison of Related Architectures and Research Directions (Published Claims vs.\ PolyWeave Proposal). None of the external models below have been reproduced in this repository.}
+\caption{Comparison of Related Architectures Against the Proposed Full LC-HBLT Architecture and Bounded E2/E3 Implementations. External Architectures Reflect Published Claims and Are Not Reproduced Locally (Official Pretrained BLT-1B Is Used Frozen in E1 and E3).}
 \label{tab:related_work}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}p{2.9cm}p{2.1cm}p{2.2cm}p{2.0cm}p{2.2cm}p{2.4cm}p{1.9cm}@{}}
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}p{2.9cm}p{2.1cm}p{2.15cm}p{2.0cm}p{2.1cm}p{2.3cm}p{1.8cm}@{}}
 \toprule
 \textbf{Method} & \textbf{Venue / Status} & \textbf{Byte Dynamic Segmentation} & \textbf{Multi-Scale Latent Pred.} & \textbf{Lang-Conditioned Local Enc.} & \textbf{Selective Prop.\ vs.\ Prag.\ Split} & \textbf{Causal Latent Validation} \\
 \midrule
-ByT5 \cite{xue2022byt5} & TACL 2022 (Peer-rev.) & Raw bytes (none) & No & No & No & No \\
-MEGABYTE \cite{yu2023megabyte} & NeurIPS 2023 (Peer-rev.) & Fixed patches & No & No & No & No \\
-BLT \cite{pagnoni2025blt} & ACL 2025 (Peer-rev.) & Entropy-based & No & No & No & No \\
-H-Net \cite{hwang2026hnet} & ICLR 2026 (Peer-rev.) & Content/context-dep.\ multi-stage & No & No & No & No \\
-H-JEPA \cite{zhang2026hjepa} & arXiv:2610.06805 (Preprint) & N/A (visual) & Yes (multi-horizon) & N/A & N/A & Planning ablations \\
-HiLP \cite{shi2026hilp} & arXiv:2608.05806 (Preprint) & No (tokenized) & Yes (aux.\ latent) & No & No & No \\
-MAD-X \cite{pfeiffer2020madx} & EMNLP 2020 (Peer-rev.) & No (subword) & No & Yes (adapters) & Task/lang only & No \\
-Zhang et al.\ \cite{zhang2026oneform} & EMNLP 2026 (Peer-rev.) & No (orth./rom./IPA) & No & Script equalization & No & No \\
+ByT5 \cite{xue2022byt5} & TACL 2022 & Raw bytes (none) & No & No & No & No \\
+MEGABYTE \cite{yu2023megabyte} & NeurIPS 2023 & Fixed patches & No & No & No & No \\
+BLT \cite{pagnoni2025blt} & ACL 2025 & Entropy-based & No & No & No & No \\
+H-Net \cite{hwang2026hnet} & ICLR 2026 & Learned multi-stage & No & No & No & No \\
+H-JEPA \cite{zhang2026hjepa} & arXiv:2610.06805 & N/A (visual) & Yes (multi-horizon) & N/A & N/A & Planning ablations \\
+HiLP \cite{shi2026hilp} & arXiv:2608.05806 & No (tokenized) & Yes (aux.\ latent) & No & No & No \\
+MAD-X \cite{pfeiffer2020madx} & EMNLP 2020 & No (subword) & No & Yes (adapters) & Task/lang only & No \\
+Zhang et al.\ \cite{zhang2026oneform} & EMNLP 2026 & No (orth./rom./IPA) & No & Script equalization & No & No \\
 \midrule
-\textbf{LC-HBLT (PolyWeave)} & \textbf{E2 CPU Pilot ($38.1\text{K}$)} & \textbf{Lang-cond.\ proxy (E2)} & \textbf{Yes (L1 \& L2)} & \textbf{Yes (FiLM L0)} & \textbf{Yes ($z_{\mathrm{prop}}$ vs.\ $z_{\mathrm{prag}}$)} & \textbf{Planned (Exp.\ D)} \\
+\textbf{LC-HBLT (Proposed Full)} & \textbf{Architectural spec.} & \textbf{Lang-cond.\ entropy} & \textbf{Yes (EMA L1/L2)} & \textbf{Yes (L0 adapters)} & \textbf{Yes ($z_{\mathrm{prop}}$ vs.\ $z_{\mathrm{prag}}$)} & \textbf{Planned (Exp.\ D)} \\
+\textbf{LC-HBLT (E2 Pilot)} & \textbf{38.1K CPU scratch} & \textbf{Bigram proxy} & \textbf{Yes (stop-grad)} & \textbf{Yes (FiLM L0)} & \textbf{Yes ($z_{\mathrm{prop}}$ vs.\ $z_{\mathrm{prag}}$)} & \textbf{Not executed} \\
+\textbf{LC-HBLT (E3 Sidecar)} & \textbf{BLT-1B + sidecar} & \textbf{Frozen BLT native} & \textbf{Yes (EMA $P_1, P_2$)} & \textbf{FiLM on L1/L2} & \textbf{B/C split; D shared} & \textbf{Not executed} \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\subsection{Positioning Against Neighboring 2026 Work}
-Three neighboring lines of work clarify what is already established and why PolyWeave cannot claim novelty merely by stacking segmentation stages, equalizing orthography, or adding latent prediction:
-\begin{itemize}
-  \item \textbf{H-Net} \cite{hwang2026hnet} replaces heuristic entropy patching with an end-to-end differentiable dynamic chunking mechanism that learns \emph{content- and context-dependent segmentation strategies jointly with the model} across multiple hierarchical stages, demonstrating strong byte-level scaling and nearly $4\times$ data-efficiency improvements in domains with weak tokenization heuristics (Chinese, code, DNA). Adding hierarchical chunking alone is therefore not sufficient novelty for PolyWeave; rather, whereas H-Net investigates learned multi-stage dynamic chunking, PolyWeave investigates language-conditioned local byte interpretation, selective cross-lingual representation sharing, and pragmatic preservation.
-  \item \textbf{HiLP} \cite{shi2026hilp} introduces an auxiliary higher-level abstract latent predictor in tokenized language models to reduce compounding rollout error during multi-step latent prediction, improving reasoning coherence and speculative decoding efficiency. However, HiLP operates over standard subword tokens without raw byte primitives, language-conditioned local adapters, or pragmatic representation preservation.
-  \item \textbf{Orthographic Transfer \& Pragmatic Bottlenecks (2026):} Zhang et al.\ \cite{zhang2026oneform} compare native orthography, IPA, and romanization during autoregressive multilingual pretraining across eight languages (467M--1.03B), establishing that romanized pretraining improves cross-lingual transfer across distinct scripts. While directly relevant to low-level orthographic substrate sharing, their findings concern cross-script input equalization and must not be construed as direct evidence of Indonesian--English pragmatic negative transfer (both languages already share Latin orthography). Complementarily, Nasim et al.\ \cite{nasim2026implicit} and Liu et al.\ \cite{liu2026culture} document implicit pragmatic adaptation deficits and cultural-distance bottlenecks in cross-lingual transfer—motivating PolyWeave's pragmatic focus without establishing a deficiency specific to BLT.
-\end{itemize}
-PolyWeave specifically targets the \emph{interaction} among shared UTF-8 byte primitives, language-conditioned local encoding and patching, multi-horizon latent prediction, selective cross-lingual propositional alignment, and causal preservation of pragmatic structure—an intersection that remains experimentally unresolved.
+Three neighboring lines of recent work clarify what has already been demonstrated and why stacking segmentation stages, equalizing orthography, or adding latent prediction alone does not constitute sufficient novelty. First, H-Net \cite{hwang2026hnet} replaces heuristic entropy patching with an end-to-end differentiable dynamic chunking mechanism that learns content- and context-dependent segmentation jointly with the model across multiple hierarchical stages, demonstrating strong byte-level scaling and data-efficiency gains in domains with weak tokenization heuristics such as Chinese, code, and DNA. Whereas H-Net investigates learned multi-stage dynamic chunking, PolyWeave investigates language-conditioned interpretation, selective cross-lingual representation sharing, and pragmatic preservation.
+
+Second, HiLP \cite{shi2026hilp} introduces an auxiliary higher-level latent predictor in tokenized language models to curb compounding rollout error during multi-step latent prediction, improving reasoning coherence and speculative decoding efficiency. However, HiLP operates over subword tokens without raw byte primitives, language-conditioned local interpretation, or pragmatic representation preservation.
+
+Third, Zhang et al.\ \cite{zhang2026oneform} compare native orthography, IPA, and romanization during autoregressive multilingual pretraining across eight languages (467M--1.03B parameters), showing that romanized pretraining improves transfer across distinct writing systems. Although relevant to low-level orthographic substrate sharing, those results address cross-script equalization and do not directly establish Indonesian--English pragmatic negative transfer, as both languages already use Latin orthography. Complementarily, Nasim et al.\ \cite{nasim2026implicit} and Liu et al.\ \cite{liu2026culture} document implicit pragmatic adaptation deficits and cultural-distance transfer bottlenecks in multilingual language models, motivating PolyWeave's pragmatic evaluation without establishing a BLT-specific architectural flaw. The interaction among shared UTF-8 byte primitives, language-conditioned interpretation, multi-horizon latent prediction, selective propositional alignment, and causal preservation of pragmatic structure therefore remains experimentally unresolved.
