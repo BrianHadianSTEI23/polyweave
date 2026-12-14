@@ -1,113 +1,147 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 470" width="1100" height="470" role="img" aria-labelledby="fig2-title">
-  <title id="fig2-title">Fully Shared Mapping vs Factorized Selective Sharing</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" width="1100" height="500" role="img" aria-labelledby="fig2-title">
+  <title id="fig2-title">Forced Global Alignment vs Factorized Selective Sharing Node Graph</title>
   <defs>
     <style>
       .bg { fill: #ffffff; }
-      .title { font-family: "DejaVu Serif", "Times New Roman", serif; font-size: 16px; font-weight: 700; fill: #000000; }
-      .sub { font-family: "DejaVu Serif", "Times New Roman", serif; font-size: 9.8px; font-style: italic; fill: #222222; }
-      .hdr { font-family: "DejaVu Serif", "Times New Roman", serif; font-size: 12px; font-weight: 700; fill: #000000; }
-      .txt { font-family: "DejaVu Serif", "Times New Roman", serif; font-size: 11px; fill: #000000; }
+      .title { font-family: "DejaVu Serif", "Times New Roman", serif; font-size: 16px; font-weight: 700; fill: #111827; }
+      .sub { font-family: "DejaVu Serif", "Times New Roman", serif; font-size: 10.4px; font-style: italic; fill: #4b5563; }
+      .hdr { font-family: "DejaVu Serif", "Times New Roman", serif; font-size: 11.8px; font-weight: 700; fill: #111827; }
+      .band { font-family: "DejaVu Serif", "Times New Roman", serif; font-size: 10.2px; font-weight: 700; fill: #334155; }
+      .node-math { font-family: "DejaVu Serif", "Times New Roman", serif; font-size: 11.6px; font-weight: 700; fill: #111827; }
+      .node-sub { font-family: "DejaVu Serif", "Times New Roman", serif; font-size: 9.2px; font-style: italic; fill: #334155; }
+      .fn { font-family: "DejaVu Serif", "Times New Roman", serif; font-size: 9.6px; fill: #111827; }
       .mi { font-family: "DejaVu Serif", "Times New Roman", serif; font-style: italic; }
       .mr { font-family: "DejaVu Serif", "Times New Roman", serif; font-style: normal; }
-      .box { fill: #ffffff; stroke: #000000; stroke-width: 1.4; }
-      .box-shade { fill: #f2f2f2; stroke: #000000; stroke-width: 1.5; }
-      .panel { fill: #fafafa; stroke: #000000; stroke-width: 1.4; }
-      .arr { stroke: #000000; stroke-width: 1.6; fill: none; marker-end: url(#a2); }
+      .divider { stroke: #64748b; stroke-width: 1.2; stroke-dasharray: 2.5,4.5; }
+      .vdiv { stroke: #94a3b8; stroke-width: 1.1; stroke-dasharray: 2.5,4.5; }
+      .arr { stroke: #1f2937; stroke-width: 1.55; fill: none; marker-end: url(#arr2); }
     </style>
-    <marker id="a2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#000000" />
+    <marker id="arr2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f2937" />
     </marker>
+    <linearGradient id="g2-slate" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f1f4f8" />
+      <stop offset="100%" stop-color="#dde3ec" />
+    </linearGradient>
+    <linearGradient id="g2-sage" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#eaf4f1" />
+      <stop offset="100%" stop-color="#cde3dc" />
+    </linearGradient>
+    <linearGradient id="g2-sand" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#faf2e6" />
+      <stop offset="100%" stop-color="#ebd7ba" />
+    </linearGradient>
+    <linearGradient id="g2-rose" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f7e8e8" />
+      <stop offset="100%" stop-color="#e5c8c8" />
+    </linearGradient>
+    <linearGradient id="g2-lav" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f0eef8" />
+      <stop offset="100%" stop-color="#dcd7ec" />
+    </linearGradient>
   </defs>
 
-  <rect class="bg" x="0" y="0" width="1100" height="470" />
-  <text class="title" x="28" y="34">Representational Geometry: Fully Shared Alignment vs. Factorized Selective Sharing</text>
-  <text class="sub" x="28" y="54">Two utterances expressing the same proposition &#960; under formal superior context c in Indonesian (id) and English (en).</text>
+  <rect class="bg" x="0" y="0" width="1100" height="500" />
+  <text class="title" x="28" y="32">Representational Geometry: Forced Alignment vs. Factorized Selective Sharing</text>
+  <text class="sub" x="28" y="50">Two utterances share proposition &#960; under formal context c while diverging in Indonesian (id) and English (en) pragmatic framing.</text>
 
-  <!-- LEFT PANEL -->
-  <rect class="panel" x="28" y="74" width="470" height="356" rx="4" />
-  <text class="hdr" x="44" y="98">(a) Fully Shared Mapping (H2 Risk of Pragmatic Collapse)</text>
+  <!-- Column headers -->
+  <text class="hdr" x="295" y="78" text-anchor="middle">(a) Forced Shared Mapping (H2 Collapse Risk)</text>
+  <text class="hdr" x="800" y="78" text-anchor="middle">(b) LC-HBLT Factorized Mapping (H3 Selective Sharing)</text>
+  <line class="vdiv" x1="510" y1="64" x2="510" y2="466" />
 
-  <rect class="box" x="44" y="114" width="210" height="72" rx="3" />
-  <text class="hdr" x="56" y="134">Indonesian Input</text>
-  <text class="txt" x="56" y="153">(<tspan class="mi">x</tspan><tspan class="mr" font-size="8" dy="2.5">ID</tspan><tspan dy="-2.5">,&#160;</tspan><tspan class="mi">&#960;</tspan><tspan>,&#160;</tspan><tspan class="mi">c</tspan><tspan>)</tspan></text>
-  <text class="sub" x="56" y="173">Honorific and mitigated refusal</text>
+  <!-- ==================== BAND 1: INPUTS ==================== -->
+  <line class="divider" x1="24" y1="90" x2="1076" y2="90" />
+  <text class="band" x="28" y="112">Inputs</text>
 
-  <rect class="box" x="272" y="114" width="210" height="72" rx="3" />
-  <text class="hdr" x="284" y="134">English Input</text>
-  <text class="txt" x="284" y="153">(<tspan class="mi">x</tspan><tspan class="mr" font-size="8" dy="2.5">EN</tspan><tspan dy="-2.5">,&#160;</tspan><tspan class="mi">&#960;</tspan><tspan>,&#160;</tspan><tspan class="mi">c</tspan><tspan>)</tspan></text>
-  <text class="sub" x="284" y="173">Explicit polite refusal</text>
+  <!-- Left inputs -->
+  <ellipse cx="195" cy="144" rx="68" ry="29" fill="url(#g2-sand)" stroke="#8a5a1e" stroke-width="1.5" />
+  <text class="node-math" x="195" y="141" text-anchor="middle">(<tspan class="mi">x</tspan><tspan class="mr" font-size="8" dy="2.5">ID</tspan><tspan dy="-2.5">,&#160;&#960;,&#160;</tspan><tspan class="mi">c</tspan>)</text>
+  <text class="node-sub" x="195" y="159" text-anchor="middle">deferential ID</text>
 
-  <line class="arr" x1="149" y1="186" x2="215" y2="232" />
-  <line class="arr" x1="377" y1="186" x2="311" y2="232" />
+  <ellipse cx="395" cy="144" rx="68" ry="29" fill="url(#g2-sage)" stroke="#1f5f54" stroke-width="1.5" />
+  <text class="node-math" x="395" y="141" text-anchor="middle">(<tspan class="mi">x</tspan><tspan class="mr" font-size="8" dy="2.5">EN</tspan><tspan dy="-2.5">,&#160;&#960;,&#160;</tspan><tspan class="mi">c</tspan>)</text>
+  <text class="node-sub" x="395" y="159" text-anchor="middle">explicit polite EN</text>
 
-  <rect class="box-shade" x="82" y="236" width="362" height="76" rx="3" />
-  <text class="hdr" x="263" y="260" text-anchor="middle">Forced Global Alignment</text>
-  <text class="txt" x="263" y="282" text-anchor="middle">
-    <tspan class="mi">d</tspan>(<tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">ID</tspan><tspan dy="-2.5">,&#160;</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">EN</tspan><tspan dy="-2.5">)&#160;&#8594;&#160;0&#160;&#160;&#8658;&#160;&#160;</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">ID</tspan><tspan dy="-2.5">&#160;&#8776;&#160;</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">EN</tspan>
-  </text>
-  <text class="sub" x="263" y="302" text-anchor="middle">Single vector conflates content and pragmatic stance</text>
+  <!-- Right inputs -->
+  <ellipse cx="645" cy="144" rx="68" ry="29" fill="url(#g2-sand)" stroke="#8a5a1e" stroke-width="1.5" />
+  <text class="node-math" x="645" y="141" text-anchor="middle">(<tspan class="mi">x</tspan><tspan class="mr" font-size="8" dy="2.5">ID</tspan><tspan dy="-2.5">,&#160;</tspan><tspan class="mi">l</tspan>=id,&#160;<tspan class="mi">c</tspan>)</text>
+  <text class="node-sub" x="645" y="159" text-anchor="middle">ID stream</text>
 
-  <line class="arr" x1="263" y1="312" x2="263" y2="342" />
+  <ellipse cx="955" cy="144" rx="68" ry="29" fill="url(#g2-sage)" stroke="#1f5f54" stroke-width="1.5" />
+  <text class="node-math" x="955" y="141" text-anchor="middle">(<tspan class="mi">x</tspan><tspan class="mr" font-size="8" dy="2.5">EN</tspan><tspan dy="-2.5">,&#160;</tspan><tspan class="mi">l</tspan>=en,&#160;<tspan class="mi">c</tspan>)</text>
+  <text class="node-sub" x="955" y="159" text-anchor="middle">EN stream</text>
 
-  <rect class="box" x="44" y="346" width="438" height="68" rx="3" />
-  <text class="hdr" x="56" y="368">Hypothesized Failure Mode (H2)</text>
-  <text class="txt" x="56" y="390">
-    Pragmatic offset&#160;<tspan class="mi">&#916;</tspan><tspan class="mr" font-size="8" dy="2.5">prag</tspan><tspan dy="-2.5">&#160;=&#160;</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">ID</tspan><tspan dy="-2.5">&#160;&#8722;&#160;</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">EN</tspan><tspan dy="-2.5">&#160;is compressed toward zero.
-  </tspan></text>
-  <text class="sub" x="56" y="407">Produces translationese drift and cross-lingual negative transfer.</text>
+  <!-- ==================== BAND 2: LATENT REPRESENTATIONS ==================== -->
+  <line class="divider" x1="24" y1="202" x2="1076" y2="202" />
+  <text class="band" x="28" y="224">Latent</text>
+  <text class="sub" x="28" y="238">Spaces</text>
 
-  <!-- RIGHT PANEL -->
-  <rect class="panel" x="524" y="74" width="548" height="356" rx="4" />
-  <text class="hdr" x="540" y="98">(b) LC-HBLT Factorized Mapping (H3 Selective Sharing)</text>
+  <!-- Left collapsed node -->
+  <ellipse cx="295" cy="276" rx="108" ry="36" fill="url(#g2-rose)" stroke="#7f2b2b" stroke-width="1.6" />
+  <text class="node-math" x="295" y="272" text-anchor="middle"><tspan class="mi">z</tspan><tspan class="mr" font-size="8.2" dy="2.5">ID</tspan><tspan dy="-2.5">&#160;&#8776;&#160;</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8.2" dy="2.5">EN</tspan></text>
+  <text class="node-sub" x="295" y="292" text-anchor="middle">single collapsed vector (&#916;<tspan class="mr" font-size="7.2" dy="2">prag</tspan><tspan dy="-2">&#160;&#8594;&#160;0)</tspan></text>
 
-  <rect class="box" x="540" y="114" width="248" height="62" rx="3" />
-  <text class="hdr" x="552" y="135">ID Branch:&#160;<tspan class="mi">f</tspan><tspan class="mr" font-size="8" dy="2.5">id</tspan><tspan dy="-2.5">(</tspan><tspan class="mi">x</tspan><tspan class="mr" font-size="8" dy="2.5">ID</tspan><tspan dy="-2.5">,&#160;</tspan><tspan class="mi">c</tspan><tspan>)</tspan></text>
-  <text class="txt" x="552" y="159">
-    <tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">id</tspan><tspan class="mr" font-size="8" dy="-6.5" dx="-8">(1)</tspan><tspan dy="4">&#160;=&#160;[</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">sh</tspan><tspan class="mr" font-size="8" dy="-6.5" dx="-10">(1)</tspan><tspan dy="4" dx="2">,&#160;</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">sp,id</tspan><tspan class="mr" font-size="8" dy="-6.5" dx="-20">(1)</tspan><tspan dy="4" dx="10">]</tspan>
-  </text>
+  <!-- Left arrows -->
+  <path class="arr" d="M 208 172 Q 232 212 258 240" />
+  <text class="fn" x="194" y="218" text-anchor="middle"><tspan class="mi">f</tspan><tspan class="mr" font-size="7.5" dy="2">shared</tspan></text>
+  <path class="arr" d="M 382 172 Q 358 212 332 240" />
+  <text class="fn" x="404" y="218" text-anchor="middle"><tspan class="mi">d</tspan>(<tspan class="mi">z</tspan><tspan class="mr" font-size="7.5" dy="2">ID</tspan><tspan dy="-2">,</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="7.5" dy="2">EN</tspan><tspan dy="-2">)&#8594;0</tspan></text>
 
-  <rect class="box" x="808" y="114" width="248" height="62" rx="3" />
-  <text class="hdr" x="820" y="135">EN Branch:&#160;<tspan class="mi">f</tspan><tspan class="mr" font-size="8" dy="2.5">en</tspan><tspan dy="-2.5">(</tspan><tspan class="mi">x</tspan><tspan class="mr" font-size="8" dy="2.5">EN</tspan><tspan dy="-2.5">,&#160;</tspan><tspan class="mi">c</tspan><tspan>)</tspan></text>
-  <text class="txt" x="820" y="159">
-    <tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">en</tspan><tspan class="mr" font-size="8" dy="-6.5" dx="-10">(1)</tspan><tspan dy="4">&#160;=&#160;[</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">sh</tspan><tspan class="mr" font-size="8" dy="-6.5" dx="-10">(1)</tspan><tspan dy="4" dx="2">,&#160;</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">sp,en</tspan><tspan class="mr" font-size="8" dy="-6.5" dx="-22">(1)</tspan><tspan dy="4" dx="12">]</tspan>
-  </text>
+  <!-- Right shared prop node -->
+  <ellipse cx="800" cy="248" rx="84" ry="30" fill="url(#g2-sage)" stroke="#1f5f54" stroke-width="1.6" />
+  <text class="node-math" x="800" y="246" text-anchor="middle"><tspan class="mi">z</tspan><tspan class="mr" font-size="8.2" dy="2.5">prop</tspan><tspan class="mr" font-size="8.2" dy="-6.5" dx="-20">(2)</tspan></text>
+  <text class="node-sub" x="800" y="264" text-anchor="middle">aligned via&#160;<tspan class="mi">L</tspan><tspan class="mr" font-size="7.2" dy="2">content</tspan></text>
 
-  <line class="arr" x1="664" y1="176" x2="738" y2="202" />
-  <line class="arr" x1="932" y1="176" x2="858" y2="202" />
+  <!-- Right unaligned pragmatic nodes -->
+  <ellipse cx="635" cy="306" rx="76" ry="29" fill="url(#g2-sand)" stroke="#8a5a1e" stroke-width="1.5" />
+  <text class="node-math" x="635" y="303" text-anchor="middle"><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">prag,id,</tspan><tspan class="mi" font-size="8">c</tspan><tspan class="mr" font-size="8" dy="-6.5" dx="-32">(2)</tspan></text>
+  <text class="node-sub" x="635" y="321" text-anchor="middle">ID mitigation</text>
 
-  <rect class="box" x="634" y="206" width="328" height="62" rx="3" />
-  <text class="hdr" x="798" y="228" text-anchor="middle">
-    Aligned Propositional Subspace&#160;&#160;<tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">prop</tspan><tspan class="mr" font-size="8" dy="-6.5" dx="-19">(2)</tspan>
-  </text>
-  <text class="txt" x="798" y="252" text-anchor="middle">
-    <tspan class="mi">L</tspan><tspan class="mr" font-size="8" dy="2.5">content</tspan><tspan dy="-2.5">&#160;=&#160;InfoNCE(</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">prop,ID</tspan><tspan dy="-2.5">,&#160;</tspan><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">prop,EN</tspan><tspan dy="-2.5">)</tspan>
-  </text>
+  <ellipse cx="965" cy="306" rx="76" ry="29" fill="url(#g2-sand)" stroke="#8a5a1e" stroke-width="1.5" />
+  <text class="node-math" x="965" y="303" text-anchor="middle"><tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">prag,en,</tspan><tspan class="mi" font-size="8">c</tspan><tspan class="mr" font-size="8" dy="-6.5" dx="-34">(2)</tspan></text>
+  <text class="node-sub" x="965" y="321" text-anchor="middle">EN polite refusal</text>
 
-  <line class="arr" x1="596" y1="176" x2="596" y2="284" />
-  <line class="arr" x1="1000" y1="176" x2="1000" y2="284" />
+  <text class="hdr" x="800" y="311" text-anchor="middle" style="font-size:16px">&#8800;</text>
 
-  <rect class="box-shade" x="540" y="288" width="236" height="58" rx="3" />
-  <text class="hdr" x="552" y="310">
-    ID Pragmatic&#160;&#160;<tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">prag,id,</tspan><tspan class="mi" font-size="8">c</tspan><tspan class="mr" font-size="8" dy="-6.5" dx="-33">(2)</tspan>
-  </text>
-  <text class="sub" x="552" y="332">Retains honorific and mitigation features</text>
+  <!-- Right arrows -->
+  <path class="arr" d="M 684 168 Q 722 198 746 222" />
+  <text class="fn" x="726" y="190" text-anchor="middle"><tspan class="mi">g</tspan><tspan class="mr" font-size="7.5" dy="2">prop</tspan></text>
+  <path class="arr" d="M 916 168 Q 878 198 854 222" />
+  <text class="fn" x="876" y="190" text-anchor="middle"><tspan class="mi">g</tspan><tspan class="mr" font-size="7.5" dy="2">prop</tspan></text>
 
-  <rect class="box-shade" x="820" y="288" width="236" height="58" rx="3" />
-  <text class="hdr" x="832" y="310">
-    EN Pragmatic&#160;&#160;<tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2.5">prag,en,</tspan><tspan class="mi" font-size="8">c</tspan><tspan class="mr" font-size="8" dy="-6.5" dx="-35">(2)</tspan>
-  </text>
-  <text class="sub" x="832" y="332">Retains explicit polite refusal framing</text>
+  <path class="arr" d="M 624 172 Q 612 226 622 275" />
+  <text class="fn" x="582" y="232" text-anchor="middle"><tspan class="mi">g</tspan><tspan class="mr" font-size="7.5" dy="2">prag</tspan><tspan dy="-2">(&#183;,id,</tspan><tspan class="mi">c</tspan>)</text>
 
-  <text class="hdr" x="798" y="322" text-anchor="middle" style="font-size:16px">&#8800;</text>
+  <path class="arr" d="M 976 172 Q 988 226 978 275" />
+  <text class="fn" x="1024" y="232" text-anchor="middle"><tspan class="mi">g</tspan><tspan class="mr" font-size="7.5" dy="2">prag</tspan><tspan dy="-2">(&#183;,en,</tspan><tspan class="mi">c</tspan>)</text>
 
-  <rect class="box" x="540" y="362" width="516" height="52" rx="3" />
-  <text class="txt" x="552" y="383">
-    <tspan font-weight="700">Planned Causal Test (Exp. D):&#160;</tspan>
-    do(<tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">prag</tspan><tspan dy="-2">&#160;&#8592;&#160;</tspan><tspan class="mi">z&#8242;</tspan><tspan class="mr" font-size="8" dy="2">prag</tspan><tspan dy="-2">) shifts register at fixed &#960;;</tspan>
-  </text>
-  <text class="txt" x="552" y="403">
-    do(<tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">prop</tspan><tspan dy="-2">&#160;&#8592;&#160;</tspan><tspan class="mi">z&#8242;</tspan><tspan class="mr" font-size="8" dy="2">prop</tspan><tspan dy="-2">) shifts proposition across languages above noise controls.</tspan>
-  </text>
+  <!-- ==================== BAND 3: OUTCOME & CAUSAL TEST ==================== -->
+  <line class="divider" x1="24" y1="358" x2="1076" y2="358" />
+  <text class="band" x="28" y="380">Effect &amp;</text>
+  <text class="sub" x="28" y="394">Causal Test</text>
 
-  <text class="sub" x="28" y="454">Figure 2. Mathematical contrast between collapsed alignment and factorized selective sharing.</text>
+  <!-- Left outcome node -->
+  <ellipse cx="295" cy="418" rx="122" ry="32" fill="url(#g2-rose)" stroke="#7f2b2b" stroke-width="1.5" />
+  <text class="node-math" x="295" y="415" text-anchor="middle">Pragmatic Flattening</text>
+  <text class="node-sub" x="295" y="433" text-anchor="middle">translationese drift &amp; negative transfer</text>
+  <path class="arr" d="M 295 312 Q 295 348 295 384" />
+  <text class="fn" x="342" y="352" text-anchor="middle">Decode(<tspan class="mi">z</tspan>)</text>
+
+  <!-- Right causal intervention nodes -->
+  <ellipse cx="670" cy="418" rx="108" ry="32" fill="url(#g2-lav)" stroke="#4c4373" stroke-width="1.5" />
+  <text class="node-math" x="670" y="415" text-anchor="middle">do(<tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">prag</tspan><tspan dy="-2">&#160;&#8592;&#160;</tspan><tspan class="mi">z&#8242;</tspan><tspan class="mr" font-size="8" dy="2">prag</tspan><tspan dy="-2">)</tspan></text>
+  <text class="node-sub" x="670" y="433" text-anchor="middle">shifts register at fixed &#960;</text>
+
+  <ellipse cx="930" cy="418" rx="108" ry="32" fill="url(#g2-lav)" stroke="#4c4373" stroke-width="1.5" />
+  <text class="node-math" x="930" y="415" text-anchor="middle">do(<tspan class="mi">z</tspan><tspan class="mr" font-size="8" dy="2">prop</tspan><tspan dy="-2">&#160;&#8592;&#160;</tspan><tspan class="mi">z&#8242;</tspan><tspan class="mr" font-size="8" dy="2">prop</tspan><tspan dy="-2">)</tspan></text>
+  <text class="node-sub" x="930" y="433" text-anchor="middle">shifts &#960; across languages</text>
+
+  <path class="arr" d="M 642 335 Q 650 362 660 384" />
+  <text class="fn" x="612" y="372" text-anchor="middle">Exp. D patch</text>
+
+  <path class="arr" d="M 822 277 Q 868 334 906 385" />
+  <text class="fn" x="920" y="348" text-anchor="middle">Exp. D patch</text>
+
+  <text class="sub" x="28" y="484">Figure 2. Node-level contrast between collapsed shared alignment (H2) and factorized selective sharing (H3).</text>
 </svg>
