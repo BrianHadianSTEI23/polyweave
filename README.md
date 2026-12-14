@@ -152,7 +152,7 @@ python3 -m pytest -q
 # 4. Reproduce Experiment E2 (38.1K LC-HBLT CPU proof-of-concept, seed 42)
 python3 scripts/run_lc_hblt_pilot.py --seed 42 --epochs 40
 
-# 5. (Optional) Recompile the IEEE LaTeX manuscript PDF (12 pages)
+# 5. (Optional) Recompile the IEEE LaTeX manuscript PDF (10 pages)
 cd paper && mkdir -p build
 pdflatex -interaction=nonstopmode -output-directory=build main.tex
 (cd build && BIBINPUTS=..: BSTINPUTS=..: bibtex main)

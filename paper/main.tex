@@ -5,7 +5,6 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
-\usepackage{xcolor}
 \usepackage[hidelinks]{hyperref}
 
 \graphicspath{{figures/}}
@@ -15,14 +14,14 @@
 \title{Language-Conditioned Hierarchical Byte Latent Modeling: Preserving Shared Communicative Content and Language-Specific Pragmatic Representations}
 
 \author{\IEEEauthorblockN{Brian Hadian}
-\IEEEauthorblockA{Independent Research Project (\texttt{PolyWeave})\\
+\IEEEauthorblockA{Independent Research Project (`PolyWeave')\\
 Repository: \href{https://github.com/BrianHadianSTEI23/polyweave}{github.com/BrianHadianSTEI23/polyweave}\\
 Email: bri.hadian@gmail.com}}
 
 \maketitle
 
 \begin{abstract}
-Multilingual language models must represent both communicative content that transfers across languages and linguistic choices that depend on language and social context. Although byte-level architectures such as the Byte Latent Transformer (BLT) provide a shared UTF-8 substrate and dynamic entropy-based computation, they do not explicitly establish how propositional information should be separated from pragmatic realization. This work introduces PolyWeave and proposes the Language-Conditioned Hierarchical Byte Latent Transformer (LC-HBLT), an architecture that combines shared byte-level computation, language-conditioned intermediate representations, and factorized propositional and pragmatic latents. We investigate this proposal through three bounded experiments on a 24-utterance Indonesian--English pilot dataset containing nine exact alignment pairs across five propositions, annotated by a single researcher. E1 evaluates frozen pretrained BLT representations, E2 implements a small trainable LC-HBLT proof-of-concept, and E3 attaches a trainable hierarchical sidecar to the frozen official \texttt{facebook/blt-1b} model using its native \texttt{facebook/blt-entropy} patcher. E3 preserves the original byte-generation pathway exactly in four live invariance checks, with a maximum absolute logit difference of zero and an overall byte-modeling result of 1.4741 bits per byte. Within the trainable sidecars, adding EMA-based hierarchical prediction improves proposition retrieval MRR from 0.527 to 0.667 relative to the non-hierarchical condition. However, the shared-only control obtains a higher MRR of 0.750 and register Macro-F1 of 0.729, while the frozen BLT baseline reaches MRR 1.000 on the small candidate bank. These results provide preliminary evidence that hierarchical prediction can improve auxiliary representation learning without modifying BLT generation, but do not validate the full LC-HBLT architecture or establish the benefit of language-specific representation factorization. The small, single-researcher dataset and absence of independent adjudication limit all conclusions to exploratory evidence.
+Multilingual language models must represent communicative content that transfers across languages alongside pragmatic realizations that depend on language and social context. Byte-level architectures such as the Byte Latent Transformer (BLT) provide a shared UTF-8 substrate and dynamic entropy-based patching, leaving open how propositional content should be separated from pragmatic realization. This work introduces PolyWeave and proposes the Language-Conditioned Hierarchical Byte Latent Transformer (LC-HBLT), combining shared byte computation, language-conditioned intermediate representations, and factorized propositional and pragmatic latents. We evaluate this proposal through three bounded pilots on a 24-utterance Indonesian--English dataset containing nine exact alignment pairs across five propositions annotated by a single researcher. E1 probes frozen pretrained `facebook/blt-1b' representations, E2 trains a compact 38.1K-parameter LC-HBLT prototype on CPU, and E3 attaches a trainable hierarchical sidecar to frozen `facebook/blt-1b' using its native `facebook/blt-entropy' patcher. In four live invariance checks, E3 preserves BLT's byte-generation logits with zero maximum absolute difference at 1.4741 bits per byte (BPB). Within trainable sidecars, adding exponential-moving-average (EMA) hierarchical prediction improves proposition retrieval MRR from 0.527 to 0.667. The shared-only control reaches 0.750 MRR and 0.7288 register Macro-F1, while frozen BLT reaches 1.000 MRR on the nine-candidate bank. These exploratory results confirm that hierarchical prediction can aid auxiliary representation learning without altering BLT generation, while full LC-HBLT validation and language-specific factorization require larger independently adjudicated data.
 \end{abstract}
 
 \begin{IEEEkeywords}
